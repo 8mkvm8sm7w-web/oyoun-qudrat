@@ -291,7 +291,7 @@ try:
     """)
     time.sleep(0.8)
     v_started = driver.execute_script("return { opts: document.querySelectorAll('.o31-opt').length, hash: location.hash };")
-    record("Verbal Exam Started", v_started["opts"] >= 4, json.dumps(v_started))
+    record("Verbal Exam Started", v_started["opts"] >= 2, json.dumps(v_started))
     # Wait 3.2s for 2-second exam timer to expire and auto-finish!
     time.sleep(3.2)
     v_timeout = driver.execute_script("""

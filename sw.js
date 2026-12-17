@@ -1,11 +1,11 @@
-/* OYOUN — BEYOND LEARNING Service Worker (v9.4.3 — Cache Bypass Hardening)
+/* OYOUN — BEYOND LEARNING Service Worker (v9.5.0 — Cache Bypass Hardening)
  * Cache strategy:
  *   - Core HTML: network-first with cache fallback
  *   - Static question banks & icons: cache-first with safe versioned cache
  *   - Requests containing ?nocache bypass both cache reads and writes
  *   - Never caches student data, backups, or localStorage payloads
  */
-const CACHE_NAME = 'oyoun-shell-v9.4.3';
+const CACHE_NAME = 'oyoun-shell-v9.5.0';
 const CORE_ASSETS = [
   './',
   './index.html',

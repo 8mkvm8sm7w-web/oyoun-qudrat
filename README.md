@@ -1,11 +1,11 @@
-# OYOUN — BEYOND LEARNING | عيون للقدرات (v9.4.3)
+# OYOUN — BEYOND LEARNING | عيون للقدرات (v9.5.0)
 
 منصة محلية-أولًا (Local-First RTL PWA) للاستعداد لاختبار القدرات العامة (كمي ولفظي)، قابلة للنشر على GitHub Pages.
 
 ## النشر
 1. ارفع جميع محتويات الحزمة إلى جذر الفرع المنشور (`main` أو `gh-pages`).
 2. احتفظ بملف `.nojekyll`.
-3. يستخدم Service Worker اسم الكاش `oyoun-shell-v9.4.3` ويحذف إصدارات `oyoun-shell-*` الأقدم تلقائيًا عند التفعيل.
+3. يستخدم Service Worker اسم الكاش `oyoun-shell-v9.5.0` ويحذف إصدارات `oyoun-shell-*` الأقدم تلقائيًا عند التفعيل.
 4. الطلب الذي يحتوي `?nocache` يتجاوز قراءة الكاش والكتابة إليه.
 
 ## نطاق الإصدار
@@ -27,6 +27,8 @@ python3 qa/test_browser_e2e.py . ./qa_out 8773
 python3 qa/test_security.py . ./qa_out 8775
 python3 qa/test_storage.py . ./qa_out 8776
 python3 qa/test_pwa_sw.py . ./qa_out 8777
+python3 qa/test_mobile_nav.py . ./qa_out ./qa_out 8793
+python3 qa/test_analytics_v95.py . ./qa_out ./qa_out 8796
 ```
 
-**Build ID:** `OYOUN-9.4.3-20261217`
+**Build ID:** `OYOUN-9.5.0-20261217`

@@ -36,6 +36,6 @@ async function runFetch(url) {
   calls.fetch.length = 0;
   await runFetch('https://oyoun.test/quant-bank.js');
   if (!calls.cacheOpen.length || !calls.cacheMatch.length || calls.fetch.length !== 1) throw new Error('normal asset cache-first path not exercised');
-  if (calls.cacheOpen[0] !== 'oyoun-shell-v9.4.3') throw new Error('wrong cache version');
-  console.log('PASS: ?nocache bypasses cache reads/writes; normal asset uses v9.4.3 cache-first path.');
+  if (calls.cacheOpen[0] !== 'oyoun-shell-v9.5.0') throw new Error('wrong cache version');
+  console.log('PASS: ?nocache bypasses cache reads/writes; normal asset uses v9.5.0 cache-first path.');
 })().catch(e => { console.error(e); process.exitCode = 1; });

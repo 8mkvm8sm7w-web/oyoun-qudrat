@@ -1,7 +1,7 @@
 {
-  "build_id": "OYOUN-9.4.3-20261217",
-  "version": "9.4.3",
-  "cache_name": "oyoun-shell-v9.4.3",
+  "build_id": "OYOUN-9.5.0-20261217",
+  "version": "9.5.0",
+  "cache_name": "oyoun-shell-v9.5.0",
   "source_bank_counts": {
     "quant": 1272,
     "verbal": 1172
@@ -27,11 +27,12 @@
   "verification": {
     "quarantine_test": "PASS",
     "service_worker_cache_test": "PASS",
+    "chromium_analytics_v95_test": "PASS (11/11, 0 console errors)",
+    "chromium_mobile_nav_test": "PASS (12/12 across 6 mobile viewports + desktop, 0 console errors)",
     "chromium_live_e2e_test": "PASS (28/28, 0 console errors, 0 network errors)",
-    "chromium_security_xss_test": "PASS (4/4, 0 XSS across all routes)",
+    "chromium_security_xss_test": "PASS (4/4, 0 XSS)",
     "chromium_storage_test": "PASS (7/7)",
-    "chromium_pwa_offline_update_test": "PASS (6/6)",
-    "diagram_visual_match_127": "COMPLETED (127/127 inspected on 8 Contact Sheets; 8 visual/cropping/mismatch notes documented without modifying banks)"
+    "chromium_pwa_offline_update_test": "PASS (6/6)"
   },
   "files": {
     ".nojekyll": {
@@ -39,12 +40,12 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "CHANGELOG.md": {
-      "bytes": 3681,
-      "sha256": "e5f53696e2e55eb8376dbce1ee34c2561823dee852a377e173a67d675607f7fb"
+      "bytes": 7584,
+      "sha256": "6dc1ba39cc54217d02efdcfb99d633b70d12d7db69749f3b44085ba860d353ec"
     },
     "README.md": {
-      "bytes": 1721,
-      "sha256": "0474d883ec0c1ae3a530f7aacfa90e715d3a1e87ff8a2fb966c85c27116f6060"
+      "bytes": 1834,
+      "sha256": "ac8a2722d9a1908f15d92635f56422224827fce8893aecc23041a8c8bda187d4"
     },
     "icon-192.png": {
       "bytes": 33651,
@@ -55,8 +56,8 @@
       "sha256": "d22ca3e5abb0e0bd7a62356e51bc73a992726032fe84ac0995ce040c4e141cf2"
     },
     "index.html": {
-      "bytes": 1444092,
-      "sha256": "2d85dd091ae6a4267badad6fe367ebed9bf7f9c6f2facd15054690f65db4dc02"
+      "bytes": 1500881,
+      "sha256": "77b0e5c9a22e7e9c2d7095b7ecffbc75fc7ded350d492980fac747723fe16a97"
     },
     "manifest.webmanifest": {
       "bytes": 802,
@@ -68,15 +69,23 @@
     },
     "sw.js": {
       "bytes": 2504,
-      "sha256": "f12ffee5e7dde0dfc945d14a5f5ad52852aa69de20479297668f20fac20d5105"
+      "sha256": "db724708461ee82e983ca1b41110419b4fb6f9a58d7aff1cb510eb3316e57b1f"
     },
     "verbal-bank.js": {
       "bytes": 13955366,
       "sha256": "4793b95c90e81629ee79514eec4589bcfab3d31e5b96126d8e53599856d03e23"
     },
+    "qa/test_analytics_v95.py": {
+      "bytes": 13536,
+      "sha256": "10245a4a843c43aa82daeaedeeacdf4da00b90e1ca27201424d24a299bc38589"
+    },
     "qa/test_browser_e2e.py": {
       "bytes": 21492,
-      "sha256": "898ca50f7b39f7162a733de077dc39aaecbf44429cdba1e9e8d60af5e2620fd3"
+      "sha256": "a324bf15df8749a24d63490af5c62d1a4726a0adceafdd069c22b7e8443debcb"
+    },
+    "qa/test_mobile_nav.py": {
+      "bytes": 13218,
+      "sha256": "52537364c0e537d20e74b3f73bf8209aff1c2b61e5d46b733799cfede51a5690"
     },
     "qa/test_pwa_sw.py": {
       "bytes": 8263,
@@ -96,7 +105,7 @@
     },
     "qa/test_sw.js": {
       "bytes": 2071,
-      "sha256": "f48c54f2488e20273295639ec0754c0ab1c758c8f1ad0a6da2bc0557f5527124"
+      "sha256": "6a8e6f95782d46e51d6617ace859611fc7b5a96e4e602d84e9c7bb3cdc8a7288"
     }
   }
 }
