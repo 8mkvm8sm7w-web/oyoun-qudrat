@@ -2,9 +2,11 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="UTF-8">
+<meta name="oyoun-build-id" content="OYOUN-9.4.3-20261217">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101B32">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="color-scheme" content="dark light">
 <title>عيون · OYOUN — BEYOND LEARNING</title>
@@ -681,8 +683,7 @@ body.oy3 #app{width:100%;max-width:none}
 .o3-kpi .v{font-size:1.9rem;letter-spacing:-.04em;font-weight:900;color:var(--oy3-text)}
 .o3-kpi .l{font-size:.82rem;color:var(--oy3-muted)}
 .o3-btn{min-height:44px;border-radius:13px;padding:10px 16px;background:var(--oy3-surface2);border-color:var(--oy3-line);color:var(--oy3-text);font-size:.9rem}
-.o3-btn.primary{background:linear-gradient(135deg,var(--oy3-primary),var(--oy3-primary2));color:#06231f;box-shadow:0 7px 18px color-mix(in srgb,var(--oy3-primary) 17%,transparent)}
-html[data-theme="dark"] .o3-btn.primary{color:#06231f}
+.o3-btn.primary{background:linear-gradient(135deg,var(--oy3-primary),var(--oy3-primary2));box-shadow:0 7px 18px color-mix(in srgb,var(--oy3-primary) 17%,transparent)}
 .o3-tile{position:relative;min-height:142px;padding:19px;border-radius:19px;background:var(--oy3-surface);border:1px solid var(--oy3-line);box-shadow:0 5px 18px rgba(20,40,70,.035);gap:9px;transition:transform .18s,border-color .18s,box-shadow .18s}
 .o3-tile:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--oy3-primary) 38%,var(--oy3-line));box-shadow:var(--oy3-shadow)}
 .o3-tile .ico{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:color-mix(in srgb,var(--oy3-primary2) 10%,var(--oy3-surface2));font-size:1.25rem}
@@ -2133,7 +2134,7 @@ input:focus, select:focus, textarea:focus {
 </head>
 <body>
 <header class="topbar"><div class="wrap">
-  <a class="brand" href="#/"><span class="logo oy8-logo" aria-hidden="true"><img src="icon-192.png" alt="" width="34" height="34" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><svg viewBox="0 0 64 64" width="26" height="26" style="display:none" fill="none" stroke="#D6AE63" stroke-width="3.5"><path d="M8 32c6-12 15-18 24-18s18 6 24 18c-6 12-15 18-24 18S14 44 8 32z"/><circle cx="32" cy="32" r="9"/><circle cx="32" cy="32" r="3.5" fill="#D6AE63" stroke="none"/></svg></span><span>عيون<small class="oy7-tagline">OYOUN · BEYOND LEARNING</small></span></a>
+  <a class="brand" href="#/"><span class="logo oy8-logo" aria-hidden="true"><img src="icon-192.png" alt="" width="34" height="34" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><svg aria-hidden="true" viewBox="0 0 64 64" width="26" height="26" style="display:none" fill="none" stroke="#D6AE63" stroke-width="3.5"><path d="M8 32c6-12 15-18 24-18s18 6 24 18c-6 12-15 18-24 18S14 44 8 32z"/><circle cx="32" cy="32" r="9"/><circle cx="32" cy="32" r="3.5" fill="#D6AE63" stroke="none"/></svg></span><span>عيون<small class="oy7-tagline">OYOUN · BEYOND LEARNING</small></span></a>
   <nav class="nav" id="nav" aria-label="التنقل الرئيسي">
     <a href="#/" data-r="home">الرئيسية</a><a href="#/practice" data-r="practice">تدريب</a><a href="#/plan" data-r="plan">خطتي</a><a href="#/progress" data-r="progress">تقدّمي</a><a href="#/about" data-r="about">البنك</a>
   </nav>
@@ -2292,6 +2293,74 @@ input:focus, select:focus, textarea:focus {
 })();
 </script>
 <script src="quant-bank.js"></script>
+<script id="oy-quarantine-registry">/* ===== OYOUN v9.4.2 — Quarantine Registry (read-only, release-controlled) =====
+   Keeps the 6 owner-designated conflicting items excluded from Bank / CAT / FSRS /
+   training / exam / stats / prediction pools WITHOUT touching either source bank.
+   Runtime disabling is intentionally unavailable; restoration requires a reviewed release. */
+(function () {
+  'use strict';
+  function norm(s) {
+    return String(s || '')
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
+      .replace(/[\s\u00A0]+/g, ' ')
+      .replace(/[\s:：،,؛;؟?.\-_()\[\]]+$/g, '')
+      .trim();
+  }
+  const ENTRIES = [
+    { bank: 'quant', idx: 3, id: 'qbxoqi3', raw_id: 'qbxoqi3', a: 2, q: 'إذا كان 2^ن = 2 + 2 + 2 + 2، فما قيمة ن؟', reason: 'مفتاح إجابة متعارض: 2+2+2+2=8=2³ أي ن=3، والمفتاح المعتمد 6 (2)' },
+    { bank: 'quant', idx: 126, id: 'q1m25ke2', raw_id: 'q1m25ke2', a: 2, q: 'إذا كان √5 × √20 = 5 × 2، أوجد قيمة √5 + √20', reason: 'مفتاح إجابة غير متطابق مع الحل الرياضي: √5+√20=3√5 والمفتاح المعتمد √3' },
+    { bank: 'quant', idx: 573, id: 'q3ru8vc', raw_id: 'q3ru8vc', a: 1, q: 'إذا كان المثلثان متطابقي الأضلاع، ما الفرق بين محيطيهما؟', reason: 'سؤال قيد المراجعة ضمن قائمة الحجر الصحي (تعارض معطيات/صورة)' },
+    { bank: 'quant', idx: 1068, id: 'q1tiawib', raw_id: 'q1tiawib', a: 0, q: 'نسبة النساء إلى الرجال في ملجأ 2 : 5 وكان عدد النساء 30 ، وكانت نسبة الرجال إلى الأطفال 7 : 3 في نفس الملجأ، قارن بين : القيمة الأولى : عدد الأطفال ، القيمة الثانية : 24 طفل', reason: 'غير موثق (verified: false) وعدد الأطفال الناتج 225/7 غير صحيح كعدد أشخاص' },
+    { bank: 'verbal', idx: 255, id: 'q6bpxot', raw_id: 'qhs5v88', a: 0, img_ref: '8cfd2f011d89', q: 'اضطراب طيف التوحد بالنسبة للتوحد يعتبر:', reason: 'تعارض مفتاح الإجابة مع مكرر verbal[556] (هنا الأعم، وهناك أخف) بدون تظليل أصلي' },
+    { bank: 'verbal', idx: 556, id: 'q1fjpoen', raw_id: 'qybmul3', a: 1, img_ref: 'db25ec072332', q: 'اضطراب طيف التوحد بالنسبة للتوحد يعتبر :', reason: 'تعارض مفتاح الإجابة مع مكرر verbal[255] (هنا أخف، وهناك الأعم)' }
+  ];
+  const ID_SET = new Set();
+  const NORM_TEXT_SET = new Set();
+  const BANK_IDX_SET = new Set();
+  ENTRIES.forEach(function (e) {
+    if (e.id) ID_SET.add(e.id);
+    if (e.raw_id) ID_SET.add(e.raw_id);
+    if (e.q) NORM_TEXT_SET.add(norm(e.q));
+    BANK_IDX_SET.add(e.bank + ':' + e.idx);
+  });
+  let _enabled = true;
+  function isQuarantined(q, meta) {
+    if (!_enabled || q == null) return false;
+    if (typeof q === 'string') return ID_SET.has(q) || NORM_TEXT_SET.has(norm(q));
+    if (typeof q !== 'object') return false;
+    if (q.id && ID_SET.has(String(q.id))) return true;
+    const raw = (q.raw && typeof q.raw === 'object') ? q.raw : q;
+    if (raw.id && ID_SET.has(String(raw.id))) return true;
+    const bank = (meta && meta.bank) || (q.section === 'verbal' || raw.section === 'لفظي' || raw.section === 'verbal' ? 'verbal' : (q.section === 'quant' ? 'quant' : null));
+    const idx = (meta && Number.isInteger(meta.idx)) ? meta.idx : (Number.isInteger(q.index) && bank === 'quant' ? q.index : (Number.isInteger(q.index) && bank === 'verbal' && typeof window.OYOUN_QUANT_COUNT === 'number' ? q.index - window.OYOUN_QUANT_COUNT : null));
+    if (bank && Number.isInteger(idx) && BANK_IDX_SET.has(bank + ':' + idx)) return true;
+    const txt = raw.q != null ? raw.q : q.q;
+    if (txt && NORM_TEXT_SET.has(norm(txt))) return true;
+    return false;
+  }
+  function filter(arr) {
+    if (!_enabled || !Array.isArray(arr)) return Array.isArray(arr) ? arr : [];
+    return arr.filter(function (q) { return !isQuarantined(q); });
+  }
+  function list() {
+    return ENTRIES.map(function (e) { return Object.assign({}, e); });
+  }
+  window.OYOUN_QUARANTINE = {
+    version: 'v9.4.2',
+    get enabled() { return _enabled; },
+    ids: ENTRIES.map(function (e) { return e.id; }),
+    rawIds: ENTRIES.map(function (e) { return e.raw_id; }),
+    count: ENTRIES.length,
+    norm: norm,
+    isQuarantined: isQuarantined,
+    filter: filter,
+    list: list
+  };
+})();
+</script>
 <script>/* Bank loader + read-only metadata layer.
    Question objects from the original bank are NEVER modified: we wrap each one
    in {id, raw, section, skill, ...} and only read raw.q / raw.options / raw.a / raw.img. */
@@ -2512,16 +2581,32 @@ const SRC_URL = '../oyoun-full-platform.html';   // original bank (live, read-on
   window.oyIsCorrect = function (a) {
     return !!(a && (a.ok === true || a.x === 1 || a.correct === true));
   };
+  function isSafeImgUrl(u) {
+    if (typeof u !== 'string') return false;
+    var s = u.trim();
+    if (!s || /[\x00-\x1f\x7f]/.test(s)) return false;
+    if (/^data:image\/(?:png|jpe?g|webp|gif)(?:;[^,]*)?,/i.test(s)) return true;
+    if (/^https?:\/\//i.test(s)) return true;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(s)) return false;
+    if (s.indexOf('//') === 0) return false;
+    return true;
+  }
+  window.oyIsSafeImgUrl = isSafeImgUrl;
   window.oyResolveImg = function (q) {
     if (!q) return null;
-    if (typeof q === 'string') return q;
-    if (q.img && typeof q.img === 'string') return q.img;
-    var r = q.raw || q;
-    if (r && r.img && typeof r.img === 'string') return r.img;
-    var P = window.OYOUN_VERBAL_PASSAGES || {};
-    if (r && r.img_ref && P[r.img_ref]) return P[r.img_ref];
-    if (r && r.passage_id && P[r.passage_id]) return P[r.passage_id];
-    return null;
+    var raw = null;
+    if (typeof q === 'string') raw = q;
+    else if (q.img && typeof q.img === 'string') raw = q.img;
+    else {
+      var r = q.raw || q;
+      if (r && r.img && typeof r.img === 'string') raw = r.img;
+      else {
+        var P = window.OYOUN_VERBAL_PASSAGES || {};
+        if (r && r.img_ref && P[r.img_ref]) raw = P[r.img_ref];
+        else if (r && r.passage_id && P[r.passage_id]) raw = P[r.passage_id];
+      }
+    }
+    return isSafeImgUrl(raw) ? raw.trim() : null;
   };
 })();
 </script>
@@ -2537,7 +2622,7 @@ const SRC_URL = '../oyoun-full-platform.html';   // original bank (live, read-on
   const C = { items: [], byId: {} };
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-  function init(items) { C.items = items; C.byId = {}; items.forEach(q => C.byId[q.id] = q); }
+  function init(items) { const clean = (window.OYOUN_QUARANTINE && window.OYOUN_QUARANTINE.filter) ? window.OYOUN_QUARANTINE.filter(items || []) : (items || []); C.items = clean; C.byId = {}; clean.forEach(q => C.byId[q.id] = q); }
   function itemB(q, c = Store.calib()) { return c[q.id] ? c[q.id].b : q.b0; }
   function resp(answers, c = Store.calib()) { return answers.filter(a => C.byId[a.id]).map(a => ({ a: 1, b: itemB(C.byId[a.id], c), c: window.CAT_C || 0, x: a.x })); }
   function recentPenalty() {
@@ -2565,7 +2650,7 @@ const SRC_URL = '../oyoun-full-platform.html';   // original bank (live, read-on
     if (!s) return null;
     const ans = Array.isArray(s.answers) ? s.answers : [];
     const done = new Set(ans.map(a => a.id));
-    if (s.kind === 'practice') return (Array.isArray(s.order) ? s.order : []).find(i => !done.has(i)) || null;
+    if (s.kind === 'practice') return (Array.isArray(s.order) ? s.order : []).find(i => !done.has(i) && !(window.OYOUN_QUARANTINE && window.OYOUN_QUARANTINE.isQuarantined(i))) || null;
     const est = ans.length ? IRT.eap(resp(ans)) : { theta: 0, se: 1 };
     const m = MODES[s.mode] || MODES.quick;
     const maxQ = Number(s.maxQ || s.len) > 0 ? Number(s.maxQ || s.len) : m.max;
@@ -2590,6 +2675,7 @@ const SRC_URL = '../oyoun-full-platform.html';   // original bank (live, read-on
   function answer(choice) {
     const s = Store.session(); if (!s || !s.current) return null;
     const q = C.byId[s.current];
+    if (!q || (window.OYOUN_QUARANTINE && window.OYOUN_QUARANTINE.isQuarantined(q))) { s.current = null; Store.set('session', s); return null; }
     const x = choice != null && choice === q.raw.a ? 1 : 0;
     const a = { id: q.id, choice, x, ms: Date.now() - (s.qStart || Date.now()) };
     s.answers.push(a);
@@ -2629,13 +2715,16 @@ const SRC_URL = '../oyoun-full-platform.html';   // original bank (live, read-on
   'use strict';
   function skillModel() {
     const c = Store.calib(); const g = {}; const wrong = {}; const seen = {};
-    Store.history().forEach(r => r.answers.forEach(a => {
+    const _isOk = a => (window.oyIsCorrect ? window.oyIsCorrect(a) : !!a.x);
+    Store.history().forEach(r => { if (!r || !Array.isArray(r.answers)) return; r.answers.forEach(a => {
+      if (!a || a.id == null) return;
+      if (window.OYOUN_QUARANTINE && window.OYOUN_QUARANTINE.isQuarantined(a.id)) return;
       const q = CAT.byId[a.id]; if (!q) return;
       (g[q.skill] = g[q.skill] || []).push(a); seen[a.id] = 1;
-      if (a.x) delete wrong[a.id]; else wrong[a.id] = 1;
-    }));
+      if (_isOk(a)) delete wrong[a.id]; else wrong[a.id] = 1;
+    }); });
     const skills = {};
-    for (const k in g) { const recent = g[k].slice(-40); const e = IRT.eap(CAT.resp(recent, c)); skills[k] = { theta: e.theta, se: e.se, n: g[k].length, c: g[k].filter(a => a.x).length }; }
+    for (const k in g) { const recent = g[k].slice(-40); const e = IRT.eap(CAT.resp(recent, c)); skills[k] = { theta: e.theta, se: e.se, n: g[k].length, c: g[k].filter(_isOk).length }; }
     return { skills, wrong, seen };
   }
 
@@ -2676,7 +2765,7 @@ const SRC_URL = '../oyoun-full-platform.html';   // original bank (live, read-on
        tahsili:    قسم التحصيلي
        otherTests: قسم الاختبارات الأخرى
    (للاختبار فقط: يمكن تعريف window.OYOUN_FEATURES قبل تحميل الصفحة لتجاوز القيم.) */
-window.OYOUN_FEATURES = Object.assign({ tahsili: true, otherTests: false }, window.OYOUN_FEATURES || {});
+window.OYOUN_FEATURES = Object.assign({}, window.OYOUN_FEATURES || {}, { tahsili: false, otherTests: false });
 (function () {
   'use strict';
   var F = window.OYOUN_FEATURES;
@@ -2715,7 +2804,7 @@ window.OYOUN_FEATURES = Object.assign({ tahsili: true, otherTests: false }, wind
         r.items.forEach(function (q) {
           if (q.raw && q.raw.__sec && Bank.SECTIONS[q.raw.__sec]) { q.section = q.raw.__sec; q.skill = q.raw.skill || q.raw.__sec; }
         });
-        r.items = r.items.filter(function (q) { return q.section === 'quant' || q.section === 'verbal' || Bank.SECTIONS[q.section]; });
+        r.items = r.items.filter(function (q) { return !(window.OYOUN_QUARANTINE && window.OYOUN_QUARANTINE.isQuarantined(q)) && (q.section === 'quant' || q.section === 'verbal' || Bank.SECTIONS[q.section]); });
         return r;
       });
     };
@@ -2805,7 +2894,7 @@ window.OYOUN_FEATURES = Object.assign({ tahsili: true, otherTests: false }, wind
         </div>
         <div class="card">
           ${last ? `<div class="muted small">آخر نطاق تقديري لدرجتك (تقريبي)</div>${Charts.gauge(last.score.score, last.score.low, last.score.high)}
-            <div class="row" style="justify-content:center"><span class="pill"><bdi dir="ltr">θ = ${last.theta.toFixed(2)} ± ${last.se.toFixed(2)}</bdi></span><a class="btn sm" href="#/result/${last.id}">التفاصيل</a></div>`
+            <div class="row" style="justify-content:center"><span class="pill"><bdi dir="ltr">θ = ${last.theta.toFixed(2)} ± ${last.se.toFixed(2)}</bdi></span><a class="btn sm" href="#/result/${esc(last.id)}">التفاصيل</a></div>`
             : `<div class="empty" style="padding:20px 6px"><div style="font-size:2.4rem">🎯</div><h3>ابدأ باختبار تشخيصي</h3><p class="small">الوضع القياسي يستغرق 20–30 دقيقة تقريبًا ويعطيك تقديرًا أوليًا لدرجتك.</p></div>`}
         </div>
       </section>
@@ -2847,9 +2936,9 @@ window.OYOUN_FEATURES = Object.assign({ tahsili: true, otherTests: false }, wind
       </div>
       <div class="bar"><i style="width:${Math.min(100, 100 * s.answers.length / total)}%"></i></div>
       ${est ? `<p class="muted small" style="margin-top:6px">دقّة القياس الحالية: الخطأ المعياري ${est.se.toFixed(2)} (يتوقف الاختبار عند ${MODES[s.mode].se} أو عند الحد الأقصى)</p>` : ''}
-      <article class="card qcard section" id="qcard" data-qid="${q.id}">
+      <article class="card qcard section" id="qcard" data-qid="${esc(q.id)}">
         <div class="qtext" id="qtext" dir="auto"></div>
-        ${q.img ? `<img loading="lazy" decoding="async" class="qimg" id="qimg" alt="شكل السؤال">` : ''}
+        ${q.img ? `<img loading="lazy" decoding="async" class="qimg" id="qimg" alt="شكل السؤال" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block'"><span class="oy-img-alt" style="display:none;color:var(--muted,#9aa9bd);font-size:.82rem;margin:6px 0">تعذّر عرض صورة السؤال</span>` : ''}
         <div class="opts ${short ? 'two' : ''}" id="opts"></div>
         <div id="fb"></div>
         <div class="qfoot"><button class="btn primary" id="confirm" disabled>تأكيد الإجابة ↵</button>
@@ -2921,7 +3010,7 @@ window.OYOUN_FEATURES = Object.assign({ tahsili: true, otherTests: false }, wind
   }
   function fillReview(d, a) {
     const q = S.byId[a.id]; const body = d.querySelector('.body'); if (!q || body.dataset.done) return; body.dataset.done = 1;
-    body.innerHTML = `<div class="qtext" dir="auto"></div>${q.img ? '<img loading="lazy" decoding="async" class="qimg" alt="شكل السؤال">' : ''}<div class="opts"></div>
+    body.innerHTML = `<div class="qtext" dir="auto"></div>${q.img ? '<img loading="lazy" decoding="async" class="qimg" alt="شكل السؤال" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\'"><span class="oy-img-alt" style="display:none;color:var(--muted,#9aa9bd);font-size:.82rem;margin:6px 0">تعذّر عرض صورة السؤال</span>' : ''}<div class="opts"></div>
       <p class="small muted" style="margin-top:8px">إجابتك: <b>${a.choice == null ? 'بدون إجابة' : LETTERS[a.choice]}</b> · الإجابة الصحيحة حسب البنك: <b>${LETTERS[q.raw.a]}</b>${a.ms ? ` · الوقت ${fmtDur(a.ms)}` : ''}${a.theta != null ? ` · θ بعده ${a.theta.toFixed(2)}` : ''}</p>${q.raw.note ? `<div class="note">ملاحظة من البنك: ${esc(q.raw.note)}</div>` : ''}`;
     body.querySelector('.qtext').textContent = q.raw.q;
     if (q.img) { const im = body.querySelector('img'); im.src = q.img; im.onclick = () => lightbox(q.img); }
@@ -3063,7 +3152,7 @@ window.OYOUN_FEATURES = Object.assign({ tahsili: true, otherTests: false }, wind
         <div class="card"><h2>المهارات (كل الإجابات)</h2>${skillRows(m.skills, lastTheta())}</div>
       </section>
       <section class="card section"><h2>السجل</h2><div style="overflow-x:auto"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الأسئلة</th><th>الصواب</th><th>الدرجة</th><th></th></tr></thead><tbody>
-        ${h.slice().reverse().map(r => `<tr><td>${fmtDate(r.date)}</td><td>${esc(r.title || '')}</td><td>${r.answers.length}</td><td>${pct(r.answers.filter(a => a.x).length, r.answers.length)}%</td><td>${r.score ? r.score.score : '—'}</td><td><a href="#/result/${r.id}">عرض</a></td></tr>`).join('')}
+        ${h.slice().reverse().map(r => `<tr><td>${fmtDate(r.date)}</td><td>${esc(r.title || '')}</td><td>${r.answers.length}</td><td>${pct(r.answers.filter(a => a.x).length, r.answers.length)}%</td><td>${r.score ? r.score.score : '—'}</td><td><a href="#/result/${esc(r.id)}">عرض</a></td></tr>`).join('')}
       </tbody></table></div></section></div>`;
   }
 
@@ -3123,9 +3212,9 @@ window.OYOUN_FEATURES = Object.assign({ tahsili: true, otherTests: false }, wind
 </script>
 <script>/* نسخ احتياطي: تصدير/استيراد كل بيانات التقدّم */
 (function(){var P='qv2.';
-function exp(){try{localStorage.length}catch(e){alert('المتصفح يمنع التخزين، افتح الملف في Safari لحفظ تقدّمك.');return;}var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf(P)===0)o[k]=localStorage.getItem(k);}
+function exp(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(P)===0)o[k]=localStorage.getItem(k);}}catch(e){alert('المتصفح يمنع التخزين، افتح الملف في Safari لحفظ تقدّمك.');return;}
 var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='oyoun-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();}
-function imp(f){var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);var n=0;for(var k in o){if(k.indexOf(P)===0&&typeof o[k]==='string'){localStorage.setItem(k,o[k]);n++;}}
+function imp(f){var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);var n=0;for(var k in o){if(Object.prototype.hasOwnProperty.call(o,k)&&k.indexOf(P)===0&&k!=='qv2.keys'&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype'&&typeof o[k]==='string'){localStorage.setItem(k,o[k]);n++;}}
 if(!n)throw 0;alert('تم استيراد '+n+' عنصر. ستُحدَّث الصفحة.');location.reload();}catch(e){alert('الملف غير صالح.');}};r.readAsText(f);}
 function add(){if(location.hash.indexOf('#/progress')!==0)return;var app=document.getElementById('app');if(!app||document.getElementById('bk'))return;
 var c=document.createElement('div');c.id='bk';c.className='card section row';
@@ -3926,7 +4015,7 @@ new MutationObserver(function(){addAll()}).observe(APP,{childList:true});window.
   function fillQuestion(el, an, i) {
     var it = an.errors.items[i], q = CAT.byId[it.id]; if (!q || el.dataset.done) return; el.dataset.done = 1;
     var raw = q.raw, p = it.primary, rid = an.attempt.rid;
-    var h = (q.img ? '<img loading="lazy" decoding="async" src="' + esc(q.img) + '" alt="" style="max-width:100%;border-radius:10px;margin:6px 0">' : '') + '<div style="margin:6px 0">' + esc(raw.q) + '</div>';
+    var h = (q.img && (!window.oyIsSafeImgUrl || window.oyIsSafeImgUrl(q.img)) ? '<img loading="lazy" decoding="async" src="' + esc(q.img) + '" alt="شكل السؤال" style="max-width:100%;border-radius:10px;margin:6px 0" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\'"><span class="oy-img-alt" style="display:none;color:var(--muted,#9aa9bd);font-size:.82rem;margin:6px 0">تعذّر عرض صورة السؤال</span>' : '') + '<div style="margin:6px 0">' + esc(raw.q) + '</div>';
     h += raw.options.map(function (o, k) { var cls = k === raw.a ? ' ok' : (k === it.choice ? ' bad' : ''); return '<div class="oyr-opt' + cls + '"><b>' + LET[k] + '</b> ' + esc(o) + (k === raw.a ? ' ✔ الإجابة الصحيحة' : k === it.choice ? ' ✘ إجابتك' : '') + '</div>'; }).join('');
     if (it.choice == null) h += '<div class="oyr-muted">لم تُجب عن هذا السؤال.</div>';
     h += '<div class="oyr-ans"><b>سبب الخطأ المحتمل:</b> ' + esc(p.label) + ' ' + lvTag(p.level) + (p.strength ? ' <span class="oyr-muted">قوة الدليل ' + p.strength + '%</span>' : '') + '<ul class="oyr-ev">' + p.evidence.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>';
@@ -3936,8 +4025,8 @@ new MutationObserver(function(){addAll()}).observe(APP,{childList:true});window.
     var ex = ''; try { ex = window.__oy31.explainFor(q, it.choice); } catch (e) {}
     if (ex) h += '<details><summary class="oyr-muted" style="cursor:pointer">شرح الفكرة التي تحتاجها (توجيه المهارة)</summary><pre style="white-space:pre-wrap;font:inherit;font-size:.86rem;margin:6px 0">' + esc(ex) + '</pre></details>';
     var cur = ((ST.get('why', {}) || {})[rid + ':' + it.id]) || null;
-    h += '<div style="margin-top:8px"><div class="oyr-muted">ما سبب الخطأ برأيك؟ (اختياري — يحسّن التحليل)</div><div class="oyr-chips">' + WHY.map(function (w) { return '<button class="oyr-btn sm' + (cur === w[0] ? ' on' : '') + '" data-why="' + w[0] + '" data-qid="' + it.id + '">' + w[1] + '</button>'; }).join('') + '</div></div>';
-    h += '<button class="oyr-btn p sm" data-sim="' + it.id + '">تدرّب على أسئلة مشابهة</button></div>';
+    h += '<div style="margin-top:8px"><div class="oyr-muted">ما سبب الخطأ برأيك؟ (اختياري — يحسّن التحليل)</div><div class="oyr-chips">' + WHY.map(function (w) { return '<button class="oyr-btn sm' + (cur === w[0] ? ' on' : '') + '" data-why="' + w[0] + '" data-qid="' + esc(it.id) + '">' + w[1] + '</button>'; }).join('') + '</div></div>';
+    h += '<button class="oyr-btn p sm" data-sim="' + esc(it.id) + '">تدرّب على أسئلة مشابهة</button></div>';
     el.innerHTML = h;
   }
 
@@ -4126,7 +4215,7 @@ function inter(S){return Math.max(1,Math.round(S/FAC*(Math.pow(.9,1/DEC)-1)))}
 function _toTs(v){if(v==null||v==='')return 0;if(typeof v==='number'){if(!isFinite(v)||v<=0)return 0;return v<1e12&&v>1e9?v*1000:v}var p=Date.parse(v);return isFinite(p)&&p>0?p:0}
 function _isOk(a){return !!(a&&(a.x===1||a.x===true||a.ok===true||a.correct===true||(window.oyIsCorrect?window.oyIsCorrect(a):false)))}
 var FSRS={retr:retr,
- review:function(sr,id,ok,ts,evKey){if(!sr||id==null||id==='')return;ts=_toTs(ts)||Date.now();var it=sr[id];
+ review:function(sr,id,ok,ts,evKey){if(!sr||id==null||id==='')return;if(window.OYOUN_QUARANTINE&&window.OYOUN_QUARANTINE.isQuarantined(id))return;ts=_toTs(ts)||Date.now();var it=sr[id];
   if(evKey&&it&&it._lastEv===evKey)return it;
   if(evKey&&it&&Array.isArray(it._ev)&&it._ev.indexOf(evKey)>-1)return it;
   if(!it||typeof it!=='object'){var d0=clamp(W[4]-W[5]*(ok?0:-2),1,10);it=sr[id]={S:ok?W[2]:W[0],D:d0,last:ts,n:1,l:ok?0:1,ok:ok?1:0,wrong:ok?0:1};it.due=ts+(ok?3:inter(it.S))*DAY;it.mastered=false;if(evKey){it._lastEv=evKey;it._ev=[evKey]}return it}
@@ -4148,7 +4237,7 @@ var BK={p0:.3,T:.1,S:.1,G:.25};
 function bkt(){var st={},ST=window.Store,h=[];
  try{var raw=ST&&typeof ST.history==='function'?ST.history():[];h=(Array.isArray(raw)?raw:[]).filter(function(r){return r&&Array.isArray(r.answers)}).slice().sort(function(a,b){return _toTs(a.date||a.ended||a.ts)-_toTs(b.date||b.ended||b.ts)})}catch(e){h=[]}
  if(!h.length){try{var saved=ST&&typeof ST.get==='function'?ST.get('bkt',null):null;if(saved&&typeof saved==='object')return saved}catch(e){}return st}
- h.forEach(function(r){var rts=_toTs(r.date||r.ended||r.ts||r.started);r.answers.forEach(function(a){if(!a)return;var q=window.CAT&&CAT.byId&&CAT.byId[a.id];var k=(q&&q.skill)||a.skill||a.sk;if(!k)return;var o=st[k]||(st[k]={p:BK.p0,n:0,ok:0,lastTs:0}),p=clamp(o.p,1e-6,1-1e-6);var hit=_isOk(a);
+ h.forEach(function(r){var rts=_toTs(r.date||r.ended||r.ts||r.started);r.answers.forEach(function(a){if(!a)return;if(window.OYOUN_QUARANTINE&&window.OYOUN_QUARANTINE.isQuarantined(a.id))return;var q=window.CAT&&CAT.byId&&CAT.byId[a.id];var k=(q&&q.skill)||a.skill||a.sk;if(!k)return;var o=st[k]||(st[k]={p:BK.p0,n:0,ok:0,lastTs:0}),p=clamp(o.p,1e-6,1-1e-6);var hit=_isOk(a);
   var num=hit?p*(1-BK.S):p*BK.S;var den=hit?(p*(1-BK.S)+(1-p)*BK.G):(p*BK.S+(1-p)*(1-BK.G));
   var post=den>0?num/den:p;o.p=clamp(post+(1-post)*BK.T,0,1);o.n++;o.ok+=hit?1:0;if(rts>o.lastTs)o.lastTs=rts})});
  try{if(ST&&typeof ST.set==='function')ST.set('bkt',st)}catch(e){}
@@ -4197,7 +4286,7 @@ var APP=document.getElementById('app'),ST=window.Store,DAY=864e5,INT=[1,3,7,14,3
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function toast(m){var t=el('div','toast',m);document.body.appendChild(t);setTimeout(function(){t.remove()},3500)}
 function dayOf(t){return Math.floor((t-new Date().getTimezoneOffset()*6e4)/DAY)}
-function G(){return ST.get('game',{xp:0,days:[],badges:[],proc:[],q:0,ok:0,best:0})}
+function G(){var g=ST.get('game',null);if(!g||typeof g!=='object'||Array.isArray(g))g={};return Object.assign({xp:0,days:[],badges:[],proc:[],q:0,ok:0,best:0},g,{xp:Number(g.xp)||0,days:Array.isArray(g.days)?g.days:[],badges:Array.isArray(g.badges)?g.badges:[],proc:Array.isArray(g.proc)?g.proc:[],q:Number(g.q)||0,ok:Number(g.ok)||0,best:Number(g.best)||0})}
 function SR(){return ST.get('srs',{})}
 function streak(g){var t=dayOf(Date.now()),d=g.days,s=d.indexOf(t)>-1?t:(d.indexOf(t-1)>-1?t-1:null),n=0;if(s==null)return 0;while(d.indexOf(s-n)>-1)n++;return n}
 var BADGES=[['first','🎯 أول اختبار',function(g){return g.proc.length>=1}],['s3','🔥 3 أيام متتالية',function(g){return streak(g)>=3}],['s7','⚡ أسبوع كامل',function(g){return streak(g)>=7}],['ok50','✅ 50 إجابة صحيحة',function(g){return g.ok>=50}],['q100','💯 100 سؤال',function(g){return g.q>=100}],['b80','🏆 درجة 80+',function(g){return g.best>=80}]];
@@ -4209,7 +4298,7 @@ function proc(){var g=G(),sr=SR(),gain=0,ch=false;
    var rts=_pTs(r.date||r.ended||r.ts||r.started)||Date.now();
    var d=dayOf(rts);if(g.days.indexOf(d)<0)g.days.push(d);
    var liveDone=!!r.srsReviewed||!!r.o31;
-   r.answers.forEach(function(a){if(!a||a.id==null)return;g.q++;
+   r.answers.forEach(function(a){if(!a||a.id==null)return;if(window.OYOUN_QUARANTINE&&window.OYOUN_QUARANTINE.isQuarantined(a.id))return;g.q++;
     var hit=!!(a.x===1||a.x===true||a.ok===true||a.correct===true||(window.oyIsCorrect?window.oyIsCorrect(a):false));
     if(hit){g.ok++;gain+=10}else gain+=2;
     if(window.FSRS&&!liveDone){var ev=rid+':'+a.id;var ex=sr[a.id];if(ex&&ex._lastSrc==='live'&&_pTs(ex.last)&&Math.abs(_pTs(ex.last)-rts)<120000)return;window.FSRS.review(sr,a.id,hit,rts,ev)}});
@@ -4378,7 +4467,7 @@ function nameStep(){
  b.onclick=ok;inp.onkeydown=function(e){if(e.key==='Enter')ok()};
  s.appendChild(inp);s.appendChild(err);s.appendChild(b);box.appendChild(s);setTimeout(function(){inp.focus()},100)}
 var saved=ST.get('studentName','');
-var eye=el('div','eye','');eye.style.cssText='background:#101B32;border:2.5px solid #D6AE63;box-shadow:0 12px 36px rgba(214,174,99,0.34);overflow:hidden;padding:0';eye.innerHTML='<img src="icon-192.png" alt="OYOUN" style="width:100%;height:100%;object-fit:cover;display:block">';box.appendChild(eye);
+var eye=el('div','eye','');eye.style.cssText='background:#101B32;border:2.5px solid #D6AE63;box-shadow:0 12px 36px rgba(214,174,99,0.34);overflow:hidden;padding:0';eye.innerHTML='<img src="icon-192.png" alt="OYOUN" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display=\'none\'">';box.appendChild(eye);
 var h=el('h1');h.setAttribute('aria-label','عيون للقدرات');'عيون للقدرات'.split(' ').forEach(function(w,i){var sp=el('span',null,w+' ');sp.style.animationDelay=(.4+i*.25)+'s';h.appendChild(sp)});box.appendChild(h);
 box.appendChild(el('p','sub',saved?('أهلاً '+saved+' 👋 جاهز تكمل؟'):'اختبار القدرات يتكيّف معك سؤال بسؤال'));
 var ch=el('div','chips');['🎯 اختبار تكيّفي','📊 تحليل مهاراتك','🗓 خطة مذاكرة'].forEach(function(t,i){var c=el('b',null,t);c.style.animationDelay=(1+i*.15)+'s';ch.appendChild(c)});box.appendChild(ch);
@@ -4442,7 +4531,7 @@ APP.removeAttribute('inert');/* fixed: legacy .ov hidden by v6/v7 */setTimeout(f
   function lastCard(scope, emptyTitle, emptyText) {
     var last = lastFor(scope);
     return '<div class="card">' + (last ? '<div class="muted small">آخر نطاق تقديري لدرجتك (تقريبي)</div>' + Charts.gauge(last.score.score, last.score.low, last.score.high) +
-      '<div class="row" style="justify-content:center"><span class="pill"><bdi dir="ltr">θ = ' + last.theta.toFixed(2) + ' ± ' + last.se.toFixed(2) + '</bdi></span><a class="btn sm" href="#/result/' + last.id + '">التفاصيل</a></div>'
+      '<div class="row" style="justify-content:center"><span class="pill"><bdi dir="ltr">θ = ' + last.theta.toFixed(2) + ' ± ' + last.se.toFixed(2) + '</bdi></span><a class="btn sm" href="#/result/' + esc(last.id) + '">التفاصيل</a></div>'
       : '<div class="empty" style="padding:20px 6px"><div style="font-size:2.4rem">🎯</div><h3>' + emptyTitle + '</h3><p class="small">' + emptyText + '</p></div>') + '</div>';
   }
 
@@ -4607,7 +4696,7 @@ APP.removeAttribute('inert');/* fixed: legacy .ov hidden by v6/v7 */setTimeout(f
       });
       /* استيراد أي مفاتيح أخرى محفوظة */
       Object.keys(d).forEach(function (k) {
-        if (['history', 'calib', 'exported', 'version'].indexOf(k) >= 0) return;
+        if (['history', 'calib', 'exported', 'version', 'keys', 'schemaVersion', 'exportedAt', 'format', '__proto__', 'constructor', 'prototype'].indexOf(k) >= 0) return;
         if (d[k] != null && typeof d[k] !== 'function') {
           try { ST.set(k, d[k]); } catch (e) {}
         }
@@ -4635,6 +4724,7 @@ APP.removeAttribute('inert');/* fixed: legacy .ov hidden by v6/v7 */setTimeout(f
     if (id == null || id === '') return;
     var sr = srsAll();
     var ts = Date.now();
+    if (window.OYOUN_QUARANTINE && window.OYOUN_QUARANTINE.isQuarantined(id)) return;
     var key = typeof elapsedOrKey === 'string' ? elapsedOrKey : (typeof evKey === 'string' ? evKey : null);
     var prev = sr[id];
     if (key && prev && (prev._lastEv === key || (Array.isArray(prev._ev) && prev._ev.indexOf(key) > -1))) return;
@@ -5831,7 +5921,7 @@ APP.removeAttribute('inert');/* fixed: legacy .ov hidden by v6/v7 */setTimeout(f
     var top = document.createElement('div');
     top.id = 'oy3-top';
     top.innerHTML = '<div class="inner">' +
-      '<a href="#/" id="oy3-brand"><span class="logo oy8-logo" style="width:34px;height:34px;border-radius:10px;overflow:hidden;background:#101B32;border:1.5px solid #D6AE63;padding:0;display:inline-grid;place-items:center"><img src="icon-192.png" alt="OYOUN" style="width:100%;height:100%;object-fit:cover;display:block"></span><span>عيون <span style="color:#D6AE63;font-weight:800;font-size:.72rem;letter-spacing:.06em">BEYOND</span></span></a>' +
+      '<a href="#/" id="oy3-brand"><span class="logo oy8-logo" style="width:34px;height:34px;border-radius:10px;overflow:hidden;background:#101B32;border:1.5px solid #D6AE63;padding:0;display:inline-grid;place-items:center"><img src="icon-192.png" alt="OYOUN" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display=\'none\'"></span><span>عيون <span style="color:#D6AE63;font-weight:800;font-size:.72rem;letter-spacing:.06em">BEYOND</span></span></a>' +
       '<nav id="oy3-nav">' +
       '<a href="#/home" data-n="home">الرئيسية</a>' +
       '<a href="#/academy" data-n="academy">المهارات</a>' +
@@ -6364,6 +6454,7 @@ APP.removeAttribute('inert');/* fixed: legacy .ov hidden by v6/v7 */setTimeout(f
       saveS31();
       var answers = [];
       (S31.order || []).forEach(function (id) {
+        if (window.OYOUN_QUARANTINE && window.OYOUN_QUARANTINE.isQuarantined(id)) return;
         var q = window.CAT && CAT.byId[id];
         if (!q) {
           answers.push({ id: id, choice: S31.answers[id], x: 0, ms: S31.times[id] || 0 });
@@ -6470,7 +6561,7 @@ APP.removeAttribute('inert');/* fixed: legacy .ov hidden by v6/v7 */setTimeout(f
       '<div class="o3-muted">' + esc(skillName(q.skill)) + ' · ' + secName(q.section) +
       (S31.marks[id] ? ' · ⚠ معلّم للمراجعة' : '') + '</div>' +
       '<div class="o31-qtext" dir="auto"></div>' +
-      (q.img ? '<img loading="lazy" decoding="async" class="o31-qimg" alt="شكل السؤال">' : '') +
+      (q.img ? '<img loading="lazy" decoding="async" class="o31-qimg" alt="شكل السؤال" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\'"><span class="oy-img-alt" style="display:none;color:var(--muted,#9aa9bd);font-size:.82rem;margin:6px 0">تعذّر عرض صورة السؤال</span>' : '') +
       '<div class="o31-opts">' + opts + '</div>' +
       '<div class="o31-conf" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px"><span class="o3-muted" style="font-size:.82rem">ثقتك (اختياري):</span>' + confHtml + '</div>' +
       '<div id="o31-fb"></div>' +
@@ -6711,7 +6802,7 @@ APP.removeAttribute('inert');/* fixed: legacy .ov hidden by v6/v7 */setTimeout(f
           '<summary style="cursor:pointer;font-weight:700;color:' + border + '">' + (i + 1) + '. ' + label + ' · ' + esc(skillName(q.skill)) + ' · ' + secName(q.section) + '</summary>' +
           '<div style="margin-top:10px">' +
           '<div class="o31-qtext" style="font-size:.95rem">' + esc((q.raw.q || '').slice(0, 280)) + ((q.raw.q || '').length > 280 ? '…' : '') + '</div>' +
-          (q.img ? '<img loading="lazy" decoding="async" src="' + q.img + '" alt="" style="max-width:100%;border-radius:10px;margin:8px 0">' : '') +
+          (q.img && (!window.oyIsSafeImgUrl || window.oyIsSafeImgUrl(q.img)) ? '<img loading="lazy" decoding="async" src="' + esc(q.img) + '" alt="شكل السؤال" style="max-width:100%;border-radius:10px;margin:8px 0" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\'"><span class="oy-img-alt" style="display:none;color:var(--muted,#9aa9bd);font-size:.82rem;margin:6px 0">تعذّر عرض صورة السؤال</span>' : '') +
           '<div class="o3-muted" style="margin:8px 0">إجابتك: <b>' + (a.choice == null ? '—' : LETTERS[a.choice]) + '</b>' +
           (st !== 'ok' ? ' · الصحيحة: <b style="color:#34d399">' + LETTERS[q.raw.a] + '</b>' : '') +
           ' · الوقت: ' + fmtMs(a.ms) + '</div>' +
@@ -6748,11 +6839,13 @@ APP.removeAttribute('inert');/* fixed: legacy .ov hidden by v6/v7 */setTimeout(f
     try { if (window.OyAnalysis && OyAnalysis.applyPlan) { var np = OyAnalysis.applyPlan(null, true); if (np) return np; } } catch (e) {}
     var by = {};
     (ST.history() || []).forEach(function (r) {
-      (r.answers || []).forEach(function (a) {
+      (r && Array.isArray(r.answers) ? r.answers : []).forEach(function (a) {
+        if (!a || a.id == null) return;
+        if (window.OYOUN_QUARANTINE && window.OYOUN_QUARANTINE.isQuarantined(a.id)) return;
         var q = CAT.byId[a.id];
         if (!q) return;
         if (!by[q.skill]) by[q.skill] = { n: 0, ok: 0, section: q.section };
-        by[q.skill].n++; if (a.x) by[q.skill].ok++;
+        by[q.skill].n++; if (window.oyIsCorrect ? window.oyIsCorrect(a) : a.x) by[q.skill].ok++;
       });
     });
     var weak = Object.keys(by).map(function (k) {
@@ -6976,10 +7069,14 @@ APP.removeAttribute('inert');/* fixed: legacy .ov hidden by v6/v7 */setTimeout(f
 
     /* وضع: practice من مراجعة/تدريب = تعلّم، cat = صارم افتراضيًا إلا quick */
     var examMode = 'strict';
-    /* التدريب الصريح/المراجعة فقط يبقى تعلّم فوري */
-    if (sess.title && /تدريب|مراجعة|موصى|مسار|أكاديمية/.test(sess.title)) examMode = 'learn';
-    if (sess.isReview) examMode = 'learn';
-    if (sess.__preferLearn) examMode = 'learn';
+    if (sess.examMode === 'exam') examMode = 'strict';
+    else if (sess.examMode === 'practice') examMode = 'learn';
+    else {
+      /* التدريب الصريح/المراجعة فقط يبقى تعلّم فوري */
+      if (sess.title && /تدريب|مراجعة|موصى|مسار|أكاديمية/.test(sess.title)) examMode = 'learn';
+      if (sess.isReview) examMode = 'learn';
+      if (sess.__preferLearn) examMode = 'learn';
+    }
 
     var S31 = {
       mode: examMode,
@@ -7236,7 +7333,9 @@ APP.removeAttribute('inert');/* fixed: legacy .ov hidden by v6/v7 */setTimeout(f
       if (!Array.isArray(rec.answers)) rec.answers = [];
       var h = ST.history();
       if (!Array.isArray(h)) h = [];
-      h.push(rec);
+      var dupIdx = h.findIndex(function (x) { return x && x.id === rec.id; });
+      if (dupIdx >= 0) h[dupIdx] = rec;
+      else h.push(rec);
       ST.set('history', h.slice(-200));
       /* نسخة مرآة */
       try { ST.set('lastRec', rec); } catch (e) {}
@@ -7513,7 +7612,7 @@ APP.removeAttribute('inert');/* fixed: legacy .ov hidden by v6/v7 */setTimeout(f
     state.sectionIndex++; startSection(); save(); busy=false; renderExam();
   }
   function finishAll(){ if(!state||state.status!=='active')return; recordCurrentTime(); state.status='finished'; state.finishedAt=Date.now(); state.sections.forEach(function(s){if(!s.finishedAt)s.finishedAt=Date.now();}); save();
-    var answers=[]; state.sections.forEach(function(s){s.order.forEach(function(id){var q=question(id);var c=Object.prototype.hasOwnProperty.call(s.answers,id)?s.answers[id]:null;answers.push({id:id,choice:c,x:!!(q&&c===q.raw.a),ms:s.times[id]||0});});});
+    var answers=[]; state.sections.forEach(function(s){s.order.forEach(function(id){if(window.OYOUN_QUARANTINE&&window.OYOUN_QUARANTINE.isQuarantined(id))return;var q=question(id);var c=Object.prototype.hasOwnProperty.call(s.answers,id)?s.answers[id]:null;answers.push({id:id,choice:c,x:!!(q&&c===q.raw.a),ms:s.times[id]||0});});});
     var rec={id:'oyoun-full-'+Date.now().toString(36),kind:'practice',mode:'strict',title:state.title,date:state.finishedAt,duration:state.finishedAt-state.createdAt,answers:answers,fullMock:{version:33,sections:state.sections.map(function(s){return {number:s.number,type:s.type,startedAt:s.startedAt,finishedAt:s.finishedAt,autoSubmitted:!!s.autoSubmitted};})}};
     try{if(window.Store&&Store.pushHistory)Store.pushHistory(rec);else if(window.Store&&Store.history&&Store.set){var h=Store.history()||[];h.push(rec);Store.set('history',h.slice(-200));}}catch(e){}
     try{if(window.Store&&Store.set)Store.set('lastFullMock33',{record:rec,state:state});}catch(e2){}
@@ -7530,7 +7629,7 @@ APP.removeAttribute('inert');/* fixed: legacy .ov hidden by v6/v7 */setTimeout(f
     var options=(q.raw.options||[]).map(function(o,i){return '<button class="oyfm-option '+(ans===i?'selected':'')+'" data-choice="'+i+'"><span>'+LETTERS[i]+'</span><b>'+esc(o)+'</b></button>';}).join('');
     var dots=s.order.map(function(qid,i){return '<button class="oyfm-dot '+(i===s.index?'current ':'')+(Object.prototype.hasOwnProperty.call(s.answers,qid)?'answered ':'')+(s.marks[qid]?'marked':'')+'" data-jump="'+i+'">'+(i+1)+'</button>';}).join('');
     var done=Object.keys(s.answers).length,prog=pct(done,24),pace=elapsed>PER_Q_TARGET*1.35?'وقت السؤال أعلى من المتوسط':elapsed<15000?'بداية سريعة':'الوقت يسير';
-    el.innerHTML='<div class="oyfm-wrap"><style>'+styles()+'</style><div class="oyfm-examhead"><div><small>المحاكي الكامل · القسم '+s.number+' من 5</small><h2>'+(s.type==='quant'?'القسم الكمي':'القسم اللفظي')+'</h2></div><div class="oyfm-clock" id="oyfm-clock">'+fmtClock(remaining)+'</div></div><div class="oyfm-meter"><i style="width:'+pct(s.index+1,24)+'%"></i></div><div class="oyfm-rowmeta"><span>السؤال '+(s.index+1)+' من 24</span><span>'+done+' مجاب · '+(24-done)+' متبقٍ</span><span>متبقي بالقسم '+fmtClock(remaining)+'</span></div><div class="oyfm-card oyfm-qcard"><div class="oyfm-qmeta"><span>'+esc(skillName(q.skill))+'</span><span>وقت السؤال: <b id="oyfm-qtime">'+fmt(elapsed)+'</b></span></div><div class="oyfm-qtext" dir="auto">'+esc(q.raw.q||'')+'</div>'+(q.img?'<img loading="lazy" decoding="async" class="oyfm-qimg" src="'+q.img+'" alt="صورة السؤال">':'')+'<div class="oyfm-options">'+options+'</div><div class="oyfm-pacing" id="oyfm-pace">'+pace+' · الهدف الاسترشادي نحو 62 ثانية</div><div class="oyfm-confidence"><span>درجة ثقتك (اختياري)</span>'+[['high','واثق'],['mid','متردد'],['guess','تخمين']].map(function(x){return '<button data-confidence="'+x[0]+'" class="'+(s.confidence[id]===x[0]?'active':'')+'">'+x[1]+'</button>';}).join('')+'</div></div><div class="oyfm-actions"><button class="oyfm-secondary" id="oyfm-prev" '+(s.index===0?'disabled':'')+'>السابق</button><button class="oyfm-mark '+(s.marks[id]?'active':'')+'" id="oyfm-mark">'+(s.marks[id]?'★ معلّم':'☆ علّم للمراجعة')+'</button><button class="oyfm-primary oyfm-next" id="oyfm-next">'+(s.index===23?'إنهاء القسم':'التالي')+'</button></div><div class="oyfm-card"><div class="oyfm-gridtitle"><b>خريطة أسئلة القسم</b><small>اضغط رقمًا للانتقال</small></div><div class="oyfm-dots">'+dots+'</div><div class="oyfm-legend"><span>● مجاب</span><span>● معلّم</span><span>● الحالي</span></div></div><div class="oyfm-foot">لا تظهر الإجابات الصحيحة حتى نهاية المحاكاة. لا يمكن العودة إلى قسم سابق بعد الانتقال منه.</div></div>';
+    el.innerHTML='<div class="oyfm-wrap"><style>'+styles()+'</style><div class="oyfm-examhead"><div><small>المحاكي الكامل · القسم '+s.number+' من 5</small><h2>'+(s.type==='quant'?'القسم الكمي':'القسم اللفظي')+'</h2></div><div class="oyfm-clock" id="oyfm-clock">'+fmtClock(remaining)+'</div></div><div class="oyfm-meter"><i style="width:'+pct(s.index+1,24)+'%"></i></div><div class="oyfm-rowmeta"><span>السؤال '+(s.index+1)+' من 24</span><span>'+done+' مجاب · '+(24-done)+' متبقٍ</span><span>متبقي بالقسم '+fmtClock(remaining)+'</span></div><div class="oyfm-card oyfm-qcard"><div class="oyfm-qmeta"><span>'+esc(skillName(q.skill))+'</span><span>وقت السؤال: <b id="oyfm-qtime">'+fmt(elapsed)+'</b></span></div><div class="oyfm-qtext" dir="auto">'+esc(q.raw.q||'')+'</div>'+(q.img&&(!window.oyIsSafeImgUrl||window.oyIsSafeImgUrl(q.img))?'<img loading="lazy" decoding="async" class="oyfm-qimg" src="'+esc(q.img)+'" alt="صورة السؤال" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\'"><span class="oy-img-alt" style="display:none;color:var(--muted,#9aa9bd);font-size:.82rem;margin:6px 0">تعذّر عرض صورة السؤال</span>':'')+'<div class="oyfm-options">'+options+'</div><div class="oyfm-pacing" id="oyfm-pace">'+pace+' · الهدف الاسترشادي نحو 62 ثانية</div><div class="oyfm-confidence"><span>درجة ثقتك (اختياري)</span>'+[['high','واثق'],['mid','متردد'],['guess','تخمين']].map(function(x){return '<button data-confidence="'+x[0]+'" class="'+(s.confidence[id]===x[0]?'active':'')+'">'+x[1]+'</button>';}).join('')+'</div></div><div class="oyfm-actions"><button class="oyfm-secondary" id="oyfm-prev" '+(s.index===0?'disabled':'')+'>السابق</button><button class="oyfm-mark '+(s.marks[id]?'active':'')+'" id="oyfm-mark">'+(s.marks[id]?'★ معلّم':'☆ علّم للمراجعة')+'</button><button class="oyfm-primary oyfm-next" id="oyfm-next">'+(s.index===23?'إنهاء القسم':'التالي')+'</button></div><div class="oyfm-card"><div class="oyfm-gridtitle"><b>خريطة أسئلة القسم</b><small>اضغط رقمًا للانتقال</small></div><div class="oyfm-dots">'+dots+'</div><div class="oyfm-legend"><span>● مجاب</span><span>● معلّم</span><span>● الحالي</span></div></div><div class="oyfm-foot">لا تظهر الإجابات الصحيحة حتى نهاية المحاكاة. لا يمكن العودة إلى قسم سابق بعد الانتقال منه.</div></div>';
     el.querySelectorAll('[data-choice]').forEach(function(b){b.onclick=function(){persistAnswer(id,+b.getAttribute('data-choice'));renderExam();};});
     el.querySelectorAll('[data-confidence]').forEach(function(b){b.onclick=function(){s.confidence[id]=b.getAttribute('data-confidence');save();renderExam();};});
     el.querySelectorAll('[data-jump]').forEach(function(b){b.onclick=function(){recordCurrentTime();s.index=+b.getAttribute('data-jump');save();renderExam();};});
@@ -7551,7 +7650,7 @@ APP.removeAttribute('inert');/* fixed: legacy .ov hidden by v6/v7 */setTimeout(f
   function renderResult(){var el=app();if(!el)return;if(!state||state.status!=='finished'){load();}if(!state||state.status!=='finished'){el.innerHTML='<div class="oyfm-wrap"><style>'+styles()+'</style><div class="oyfm-card">لا توجد نتيجة محاكاة مكتملة.<br><a href="#/full-mock-pretest">ابدأ محاكاة جديدة</a></div></div>';return;}var a=analyze(),advice=readinessAdvice(a);
     var sectionHtml=a.sectionScores.map(function(s){return '<div class="oyfm-scoresec"><div><b>القسم '+s.number+' · '+(s.type==='quant'?'كمي':'لفظي')+'</b><small>'+s.ok+'/'+s.n+' صحيح · '+s.answered+'/24 مجاب · '+fmt(s.ms)+'</small></div><strong>'+s.acc+'%</strong></div>';}).join('');
     var skillHtml=a.skills.map(function(s){return '<div class="oyfm-skill"><div><b>'+esc(s.name)+'</b><small>'+s.ok+'/'+s.n+' · متوسط '+fmt(s.avg)+'</small></div><strong>'+s.acc+'%</strong></div>';}).join('');
-    var qHtml=a.all.map(function(x,i){var cls=x.ok?'good':x.answered?'bad':'skip';return '<details class="oyfm-review '+cls+'"><summary><span>'+(i+1)+'. '+(x.ok?'صحيح':x.answered?'خطأ':'لم يُجب')+'</span><span>قسم '+x.section+' · '+esc(skillName(x.skill))+' · '+fmt(x.ms)+'</span></summary><div class="oyfm-reviewbody"><p dir="auto">'+esc(x.q)+'</p>'+(x.img?'<img loading="lazy" decoding="async" class="oyfm-qimg" src="'+x.img+'" alt="">':'')+'<div class="oyfm-reviewgrid"><div><small>إجابتك</small><b>'+(x.answered?LETTERS[x.choice]+' — '+esc(x.options[x.choice]):'لم يجب')+'</b></div><div><small>الإجابة الصحيحة</small><b>'+LETTERS[x.correct]+' — '+esc(x.options[x.correct])+'</b></div><div><small>الوقت</small><b>'+fmt(x.ms)+'</b></div><div><small>الثقة</small><b>'+(x.confidence==='high'?'واثق':x.confidence==='mid'?'متردد':x.confidence==='guess'?'تخمين':'غير مسجلة')+'</b></div><div><small>تغيير الإجابة</small><b>'+x.changes+' مرة</b></div><div><small>مؤشر الوقت</small><b>'+esc(x.pace)+'</b></div></div><p class="oyfm-explain">'+(x.ok?'إجابة صحيحة. حافظ على هذا المستوى.':x.answered?'راجع المهارة وطريقة الحل، ولا تعتبر سبب الخطأ مؤكدًا من الوقت وحده.':'تحتاج إلى تدريب على إكمال الأسئلة وإدارة وقت القسم.')+'</p>'+(window.OyExplainUI?window.OyExplainUI.html(x.id):'')+'</div></details>';}).join('');
+    var qHtml=a.all.map(function(x,i){var cls=x.ok?'good':x.answered?'bad':'skip';return '<details class="oyfm-review '+cls+'"><summary><span>'+(i+1)+'. '+(x.ok?'صحيح':x.answered?'خطأ':'لم يُجب')+'</span><span>قسم '+x.section+' · '+esc(skillName(x.skill))+' · '+fmt(x.ms)+'</span></summary><div class="oyfm-reviewbody"><p dir="auto">'+esc(x.q)+'</p>'+(x.img&&(!window.oyIsSafeImgUrl||window.oyIsSafeImgUrl(x.img))?'<img loading="lazy" decoding="async" class="oyfm-qimg" src="'+esc(x.img)+'" alt="صورة السؤال" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\'"><span class="oy-img-alt" style="display:none;color:var(--muted,#9aa9bd);font-size:.82rem;margin:6px 0">تعذّر عرض صورة السؤال</span>':'')+'<div class="oyfm-reviewgrid"><div><small>إجابتك</small><b>'+(x.answered?LETTERS[x.choice]+' — '+esc(x.options[x.choice]):'لم يجب')+'</b></div><div><small>الإجابة الصحيحة</small><b>'+LETTERS[x.correct]+' — '+esc(x.options[x.correct])+'</b></div><div><small>الوقت</small><b>'+fmt(x.ms)+'</b></div><div><small>الثقة</small><b>'+(x.confidence==='high'?'واثق':x.confidence==='mid'?'متردد':x.confidence==='guess'?'تخمين':'غير مسجلة')+'</b></div><div><small>تغيير الإجابة</small><b>'+x.changes+' مرة</b></div><div><small>مؤشر الوقت</small><b>'+esc(x.pace)+'</b></div></div><p class="oyfm-explain">'+(x.ok?'إجابة صحيحة. حافظ على هذا المستوى.':x.answered?'راجع المهارة وطريقة الحل، ولا تعتبر سبب الخطأ مؤكدًا من الوقت وحده.':'تحتاج إلى تدريب على إكمال الأسئلة وإدارة وقت القسم.')+'</p>'+(window.OyExplainUI?window.OyExplainUI.html(x.id):'')+'</div></details>';}).join('');
     el.innerHTML='<div class="oyfm-wrap"><style>'+styles()+'</style><div class="oyfm-hero"><div class="oyfm-kicker">OYOUN · PERFORMANCE REPORT</div><h1>تقرير المحاكي الكامل</h1><p>قراءة تفصيلية لأدائك في 120 سؤالًا عبر خمسة أقسام.</p><div class="oyfm-readiness"><strong>'+a.readiness+'<small>/100</small></strong><div><b>'+a.level+'</b><span>مؤشر عيون للاستعداد · مو '+a.confidence+' الثقة بالبيانات</span></div></div><div class="oyfm-disclaimer">هذا مؤشر تدريبي داخلي مبني على هذه المحاولة، وليس درجة قياس متوقعة أو ضمانًا للقبول. لا يمكن تحويله مباشرة إلى درجة رسمية.</div></div><div class="oyfm-stats"><div><b>'+a.accuracy+'%</b><small>الدقة الكلية</small></div><div><b>'+a.correct+'</b><small>صحيح</small></div><div><b>'+a.wrong+'</b><small>خطأ</small></div><div><b>'+a.skipped+'</b><small>متروك</small></div></div><div class="oyfm-card"><h2>مقارنة القسمين</h2><div class="oyfm-scoresec"><div><b>الكمي</b><small>'+a.qAnswered+' من 72 سؤالًا مجابًا · '+a.qAcc+'% دقة</small></div><strong>'+a.qAcc+'%</strong></div><div class="oyfm-scoresec"><div><b>اللفظي</b><small>'+a.vAnswered+' من 48 سؤالًا مجابًا · '+a.vAcc+'% دقة</small></div><strong>'+a.vAcc+'%</strong></div><div class="oyfm-bar"><i style="width:'+a.qAcc+'%"></i></div><div class="oyfm-bar verbal"><i style="width:'+a.vAcc+'%"></i></div></div><div class="oyfm-card"><h2>أداء الأقسام الخمسة</h2>'+sectionHtml+'</div><div class="oyfm-card"><h2>تحليل المهارات</h2>'+skillHtml+'</div><div class="oyfm-card"><h2>مؤشرات طريقة الحل</h2><div class="oyfm-patterns"><span>أخطاء بزمن قصير جدًا: <b>'+a.patterns.rush+'</b></span><span>أخطاء بزمن طويل: <b>'+a.patterns.slow+'</b></span><span>تخمينات خاطئة: <b>'+a.patterns.guessWrong+'</b></span><span>ثقة مرتفعة مع خطأ: <b>'+a.patterns.confidentWrong+'</b></span><span>تغيير الإجابة: <b>'+a.patterns.changed+'</b></span><span>أسئلة متروكة: <b>'+a.patterns.skipped+'</b></span></div><p class="oyfm-foot">هذه مؤشرات احتمالية تساعد على المراجعة، وليست تشخيصًا قطعيًا لسبب الخطأ.</p></div><div class="oyfm-card"><h2>وش تحتاج تسوي بعد الاختبار؟</h2><ol class="oyfm-advice">'+advice.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol><div class="oyfm-disclaimer">متى تكون جاهزًا؟ اعتبر نفسك أقرب للجاهزية عندما تحافظ على أداء متوازن في محاكاتين كاملتين أو أكثر، مع تحسن ثابت في المهارات الضعيفة وإكمال معظم الأسئلة ضمن الوقت. هذه قاعدة تدريبية مقترحة وليست معيارًا رسميًا.</div><a class="oyfm-primary oyfm-inline" href="#/full-mock-pretest">إعادة المحاكي بمحاولة جديدة</a> <a class="oyfm-link" href="#/tests">مركز الاختبارات</a></div><div class="oyfm-card"><h2>مراجعة كل سؤال على حدة</h2><p class="oyfm-foot">اعرض السؤال لمعرفة اختيارك والإجابة المعتمدة والوقت والثقة والتغييرات.</p>'+qHtml+'</div></div>';
   }
   function styles(){return '.oyfm-wrap{max-width:900px;margin:0 auto;padding:14px;color:var(--text,#e8edf5);font-family:inherit}.oyfm-hero,.oyfm-card{background:var(--card,rgba(20,30,48,.92));border:1px solid var(--line,rgba(148,163,184,.2));border-radius:20px;padding:18px;margin:0 0 14px;box-shadow:0 12px 35px rgba(0,0,0,.12)}.oyfm-hero{background:linear-gradient(135deg,rgba(36,91,140,.28),rgba(97,62,146,.18)),var(--card,rgba(20,30,48,.92))}.oyfm-kicker{font-size:.72rem;letter-spacing:.12em;color:#69c7ff;font-weight:800}.oyfm-hero h1{font-size:clamp(1.65rem,5vw,2.35rem);margin:8px 0}.oyfm-hero p,.oyfm-foot,.oyfm-disclaimer{color:var(--muted,#9aa9bd);line-height:1.8}.oyfm-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.oyfm-stats>div{background:rgba(125,150,180,.1);border-radius:14px;padding:12px;text-align:center}.oyfm-stats b{display:block;font-size:1.45rem}.oyfm-stats small,.oyfm-section small,.oyfm-scoresec small,.oyfm-skill small{display:block;color:var(--muted,#9aa9bd);margin-top:4px}.oyfm-card h2{font-size:1.12rem;margin:0 0 13px}.oyfm-sections{display:grid;gap:8px}.oyfm-section,.oyfm-scoresec,.oyfm-skill{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,rgba(148,163,184,.16))}.oyfm-num{width:34px;height:34px;border-radius:11px;background:rgba(80,160,220,.16);display:grid;place-items:center;font-weight:800}.oyfm-section>div,.oyfm-scoresec>div,.oyfm-skill>div{flex:1}.oyfm-tag{font-size:.68rem;color:#7dcfff;font-weight:800}.oyfm-note{background:rgba(125,150,180,.08);padding:12px;border-radius:14px;line-height:1.9;margin:14px 0}.oyfm-note ul{padding-right:20px;margin:8px 0}.oyfm-bank{color:var(--muted,#9aa9bd);font-size:.85rem;margin:12px 0}.oyfm-primary,.oyfm-secondary,.oyfm-mark,.oyfm-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}.oyfm-primary{background:linear-gradient(135deg,#168bd0,#5366d8);color:white}.oyfm-primary:disabled,.oyfm-secondary:disabled{opacity:.4;cursor:not-allowed}.oyfm-link{color:#80cfff;background:transparent}.oyfm-examhead{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card,rgba(20,30,48,.92));border:1px solid var(--line,rgba(148,163,184,.2));padding:14px;border-radius:16px}.oyfm-examhead small{color:var(--muted,#9aa9bd)}.oyfm-examhead h2{margin:3px 0}.oyfm-clock{font-size:1.6rem;font-weight:900;font-variant-numeric:tabular-nums;background:rgba(25,145,210,.15);padding:8px 12px;border-radius:12px}.oyfm-clock.danger{color:#ff7777;background:rgba(255,90,90,.12)}.oyfm-meter,.oyfm-bar{height:7px;border-radius:20px;background:rgba(148,163,184,.18);overflow:hidden;margin:10px 0}.oyfm-meter i,.oyfm-bar i{display:block;height:100%;background:#28a9e8;border-radius:20px}.oyfm-bar.verbal i{background:#a78bfa}.oyfm-rowmeta{display:flex;flex-wrap:wrap;justify-content:space-between;color:var(--muted,#9aa9bd);font-size:.8rem;margin:10px 2px}.oyfm-qmeta{display:flex;justify-content:space-between;gap:10px;color:var(--muted,#9aa9bd);font-size:.84rem}.oyfm-qtext{font-size:1.18rem;line-height:1.95;margin:18px 0;white-space:pre-wrap}.oyfm-qimg{display:block;max-width:100%;max-height:420px;object-fit:contain;margin:12px auto;border-radius:12px}.oyfm-options{display:grid;gap:9px}.oyfm-option{display:flex;align-items:flex-start;gap:12px;text-align:right;background:rgba(125,150,180,.07);color:inherit;border:1px solid var(--line,rgba(148,163,184,.2));border-radius:13px;padding:13px;font:inherit;cursor:pointer}.oyfm-option>span{flex:0 0 29px;width:29px;height:29px;border-radius:9px;display:grid;place-items:center;background:rgba(120,160,200,.15);font-weight:900}.oyfm-option b{font-weight:500;line-height:1.7}.oyfm-option.selected{border-color:#45b5f2;background:rgba(40,155,220,.14)}.oyfm-pacing{color:var(--muted,#9aa9bd);font-size:.78rem;margin-top:12px}.oyfm-confidence{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:13px;font-size:.8rem;color:var(--muted,#9aa9bd)}.oyfm-confidence button{background:transparent;color:inherit;border:1px solid var(--line,rgba(148,163,184,.2));padding:6px 10px;border-radius:9px}.oyfm-confidence button.active{border-color:#62b9ef;color:#8bd5ff}.oyfm-actions{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:12px 0}.oyfm-secondary,.oyfm-mark{background:rgba(125,150,180,.13);color:inherit}.oyfm-mark.active{color:#ffd166}.oyfm-next{min-width:112px}.oyfm-gridtitle{display:flex;justify-content:space-between;align-items:center}.oyfm-gridtitle small,.oyfm-legend{color:var(--muted,#9aa9bd);font-size:.76rem}.oyfm-dots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;margin:12px 0}.oyfm-dot{border:1px solid var(--line,rgba(148,163,184,.2));background:rgba(125,150,180,.07);color:inherit;border-radius:9px;padding:8px 2px;font-weight:700}.oyfm-dot.answered{background:rgba(40,180,130,.16);border-color:rgba(40,180,130,.6)}.oyfm-dot.marked{box-shadow:inset 0 -3px #f6c85f}.oyfm-dot.current{outline:2px solid #4bb5ee}.oyfm-legend{display:flex;gap:15px}.oyfm-foot{font-size:.78rem}.oyfm-readiness{display:flex;align-items:center;gap:14px;margin-top:15px}.oyfm-readiness>strong{font-size:2.5rem;line-height:1;color:#6fd0ff}.oyfm-readiness>strong small{font-size:.9rem}.oyfm-readiness>div b,.oyfm-readiness>div span{display:block}.oyfm-readiness>div span{font-size:.78rem;color:var(--muted,#9aa9bd);margin-top:4px}.oyfm-scoresec strong,.oyfm-skill strong{font-size:1.2rem;color:#7fd0ff}.oyfm-patterns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.oyfm-patterns span{background:rgba(125,150,180,.08);padding:10px;border-radius:10px;font-size:.85rem}.oyfm-advice{line-height:1.9;padding-right:22px}.oyfm-inline{margin-top:10px}.oyfm-review{border:1px solid var(--line,rgba(148,163,184,.2));border-radius:12px;margin:8px 0;padding:10px}.oyfm-review.good{border-right:4px solid #32c58a}.oyfm-review.bad{border-right:4px solid #ef7777}.oyfm-review.skip{border-right:4px solid #e7b957}.oyfm-review summary{display:flex;justify-content:space-between;gap:8px;cursor:pointer;font-size:.83rem}.oyfm-review summary span:last-child{color:var(--muted,#9aa9bd);text-align:left}.oyfm-reviewbody{line-height:1.8}.oyfm-reviewgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.oyfm-reviewgrid>div{background:rgba(125,150,180,.08);border-radius:9px;padding:9px;min-width:0}.oyfm-reviewgrid small,.oyfm-reviewgrid b{display:block;overflow-wrap:anywhere}.oyfm-reviewgrid small{color:var(--muted,#9aa9bd)}.oyfm-explain{color:var(--muted,#9aa9bd);font-size:.85rem}@media(max-width:540px){.oyfm-wrap{padding:9px}.oyfm-hero,.oyfm-card{padding:13px;border-radius:15px}.oyfm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.oyfm-rowmeta{gap:6px}.oyfm-dots{grid-template-columns:repeat(6,minmax(0,1fr))}.oyfm-actions{flex-wrap:wrap}.oyfm-actions>*{flex:1}.oyfm-patterns{grid-template-columns:1fr}.oyfm-review summary{display:block}.oyfm-review summary span{display:block}.oyfm-review summary span:last-child{text-align:right;margin-top:4px}}';}
@@ -7664,7 +7763,7 @@ function createChallenge(){
  if(pool.length<10){alert('بنك الأسئلة ما اكتمل تحميله.');return}
  var ids=[];[quant,verbal].forEach(function(a){a.sort(function(){return Math.random()-.5});ids=ids.concat(a.slice(0,Math.min(5,a.length)).map(function(q){return q.id}))});
  var payload={v:1,ids:ids,created:Date.now(),sender:{name:'المرسل',score:null,time:null}};
- var result=fullMock();if(result&&result.record){payload.sender.score=Math.round((result.record.answers.filter(function(a){return a.x}).length/result.record.answers.length)*100);payload.sender.time=result.record.duration}
+ var result=fullMock();if(result&&result.record&&Array.isArray(result.record.answers)&&result.record.answers.length){payload.sender.score=Math.round((result.record.answers.filter(function(a){return a.x}).length/result.record.answers.length)*100);payload.sender.time=result.record.duration}
  cryptoEncode(payload).then(function(enc){var u=new URL(location.href);u.hash='';var shareData=enc.cipher?{cipher:enc.cipher,iv:enc.iv}:enc;u.searchParams.set('oyc',btoa(unescape(encodeURIComponent(JSON.stringify(shareData)))));var link=u.toString()+'#/student-challenge'+(enc.key?'&k='+encodeURIComponent(enc.key):'');showModal('<h2>تحدي الأصدقاء</h2><p>تم تجهيز '+ids.length+' سؤالًا ثابتًا من بنكك. أرسل الرابط لصديقك؛ يحتاج أن يفتح المنصة نفسها وبنك الأسئلة نفسه.</p><div class="oy-tool-note">'+(enc.key?'بيانات التحدي مشفّرة بـ AES-GCM، ومفتاح فكها موجود في جزء الرابط.':'المتصفح لا يدعم التشفير هنا؛ الرابط مشفّر ترميزيًا فقط وليس سريًا.')+'</div><textarea id="oysd-link" style="width:100%;min-height:90px;direction:ltr" readonly>'+esc(link)+'</textarea><button class="oy-tool-btn" id="oysd-copy">نسخ الرابط</button><button class="oy-tool-btn" id="oysd-close">إغلاق</button>');$('#oysd-copy').onclick=function(){var t=$('#oysd-link');t.select();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(function(){alert('تم نسخ الرابط')}).catch(function(){document.execCommand('copy')});else document.execCommand('copy')};$('#oysd-close').onclick=closeModal;}).catch(function(){alert('تعذر تجهيز رابط التحدي في هذا المتصفح.')});
 }
 function showModal(html){closeModal();var m=document.createElement('div');m.className='oy-tool-modal';m.id='oy-tool-modal';m.innerHTML='<section>'+html+'</section>';m.addEventListener('click',function(e){if(e.target===m)closeModal()});document.body.appendChild(m)}
@@ -7672,7 +7771,7 @@ function closeModal(){var m=$('#oy-tool-modal');if(m)m.remove()}
 var challenge=null,ci=0,answers=[],started=0,selected=null,choiceChanges=0;
 function getChallenge(){
  var params=new URLSearchParams(location.search),data=params.get('oyc');if(!data)return Promise.resolve(null);
- try{var obj=JSON.parse(decodeURIComponent(escape(atob(data))));var k=(location.hash.match(/(?:^|&)k=([^&]+)/)||[])[1];if(k)obj.key=decodeURIComponent(k);return cryptoDecode(obj)}catch(e){return Promise.resolve(null)}
+ try{var obj=JSON.parse(decodeURIComponent(escape(atob(data))));if(!obj||typeof obj!=='object')return Promise.resolve(null);var k=(location.hash.match(/(?:^|&)k=([^&]+)/)||[])[1];if(k)obj.key=decodeURIComponent(k);return Promise.resolve(cryptoDecode(obj)).catch(function(){return null})}catch(e){return Promise.resolve(null)}
 }
 function challengePage(){
  var app=$('#app');if(!app||$('#oy-challenge-app',app))return;
@@ -7682,9 +7781,9 @@ function challengePage(){
 }
 function renderChallenge(){
  var app=$('#app');if(!app||!challenge)return;
- if(ci>=challenge.ids.length){var correct=answers.filter(function(a){return a.ok}).length,ms=Date.now()-started;var cmp=challenge.sender&&challenge.sender.score!=null?'<p>نتيجة المرسل: '+challenge.sender.score+'% · نتيجتك: '+Math.round(correct/answers.length*100)+'%'+(challenge.sender.time?' · وقت المرسل: '+fmt(challenge.sender.time)+' · وقتك: '+fmt(ms):'')+'</p>':'<p>لم تكن نتيجة المرسل مرفقة في الرابط؛ تظهر نتيجتك هنا فقط.</p>';app.innerHTML='<div id="oy-challenge-app"><div class="oysd-card"><h1>نتيجة التحدي</h1><div class="oysd-num">'+correct+'/'+answers.length+'</div><p>دقتك '+Math.round(correct/answers.length*100)+'% · وقتك '+fmt(ms)+'</p>'+cmp+'<a class="oysd-btn" href="#/student-dashboard">العودة للوحة الطالب</a></div></div>';return}
+ if(ci>=challenge.ids.length){if(!answers.length){app.innerHTML='<div id="oy-challenge-app"><div class="oysd-card"><h2>لا توجد أسئلة صالحة متاحة في هذا التحدي</h2><p>قد تكون أسئلة الرابط قديمة أو قيد المراجعة أو لم يكتمل تحميل البنك بعد.</p><a class="oysd-btn" href="#/student-dashboard">العودة للوحة الطالب</a></div></div>';return}var correct=answers.filter(function(a){return a.ok}).length,ms=Date.now()-started,accPct=Math.round(correct/answers.length*100);var _ss=challenge.sender&&challenge.sender.score!=null?Number(challenge.sender.score):NaN;var _st=challenge.sender&&challenge.sender.time!=null?Number(challenge.sender.time):NaN;var cmp=Number.isFinite(_ss)?'<p>نتيجة المرسل: '+esc(Math.max(0,Math.min(100,_ss)))+'% · نتيجتك: '+accPct+'%'+(Number.isFinite(_st)&&_st>0?' · وقت المرسل: '+esc(fmt(_st))+' · وقتك: '+fmt(ms):'')+'</p>':'<p>لم تكن نتيجة المرسل مرفقة في الرابط؛ تظهر نتيجتك هنا فقط.</p>';app.innerHTML='<div id="oy-challenge-app"><div class="oysd-card"><h1>نتيجة التحدي</h1><div class="oysd-num">'+correct+'/'+answers.length+'</div><p>دقتك '+accPct+'% · وقتك '+fmt(ms)+'</p>'+cmp+'<a class="oysd-btn" href="#/student-dashboard">العودة للوحة الطالب</a></div></div>';return}
  var q=byId(challenge.ids[ci]);if(!q){ci++;renderChallenge();return}
- var letters=['أ','ب','ج','د','هـ','و'];app.innerHTML='<div id="oy-challenge-app"><div class="oysd-card"><span class="oysd-chip">تحدي أصدقاء · سؤال '+(ci+1)+'/'+challenge.ids.length+'</span><h2>'+esc(q.skill||'سؤال')+'</h2><p dir="auto">'+esc(q.raw.q)+'</p>'+(q.img?'<img loading="lazy" decoding="async" src="'+q.img+'" style="max-width:100%;border-radius:12px">':'')+(q.raw.options||[]).map(function(o,i){return '<button class="oysd-option" data-c="'+i+'">'+letters[i]+' · '+esc(o)+'</button>'}).join('')+'<p class="oysd-muted">الوقت: '+fmt(Date.now()-started)+'</p></div></div>';
+ var letters=['أ','ب','ج','د','هـ','و'];app.innerHTML='<div id="oy-challenge-app"><div class="oysd-card"><span class="oysd-chip">تحدي أصدقاء · سؤال '+(ci+1)+'/'+challenge.ids.length+'</span><h2>'+esc(q.skill||'سؤال')+'</h2><p dir="auto">'+esc(q.raw.q)+'</p>'+(q.img&&(!window.oyIsSafeImgUrl||window.oyIsSafeImgUrl(q.img))?'<img loading="lazy" decoding="async" src="'+esc(q.img)+'" alt="صورة السؤال" style="max-width:100%;border-radius:12px" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\'"><span class="oy-img-alt" style="display:none;color:var(--muted,#9aa9bd);font-size:.82rem;margin:6px 0">تعذّر عرض صورة السؤال</span>':'')+(q.raw.options||[]).map(function(o,i){return '<button class="oysd-option" data-c="'+i+'">'+letters[i]+' · '+esc(o)+'</button>'}).join('')+'<p class="oysd-muted">الوقت: '+fmt(Date.now()-started)+'</p></div></div>';
  $('#oy-challenge-app').querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){var c=+b.dataset.c;answers.push({id:q.id,choice:c,ok:c===q.raw.a});ci++;renderChallenge()}});
 }
 function addQuestionTools(){
@@ -7789,7 +7888,7 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
 <script id="oy-explain-ui">
 (function(){
   'use strict';
-  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function getExp(id){
     var q=(window.CAT&&CAT.byId&&CAT.byId[id])?CAT.byId[id]:null;
     var raw=q&&q.raw?q.raw:{};
@@ -7862,8 +7961,8 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
   };
 
   function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
 
@@ -7895,6 +7994,8 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
     } catch (e) {}
     var tb = document.getElementById('oy-theme-toggle');
     if (tb) tb.textContent = (t === 'dark' ? '☀️' : '🌙');
+    var tm = document.querySelector('meta[name="theme-color"]');
+    if (tm) tm.content = (t === 'light' ? '#EAF0F8' : '#101B32');
   }
   // Apply saved theme on boot safely
   try {
@@ -8016,7 +8117,7 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
   function computeRealStats() {
     var hist = ST.history() || [];
     var allAns = [];
-    hist.forEach(function (r) { (r.answers || []).forEach(function (a) { allAns.push(a); }); });
+    hist.forEach(function (r) { (r.answers || []).forEach(function (a) { if (a && window.OYOUN_QUARANTINE && window.OYOUN_QUARANTINE.isQuarantined(a.id)) return; allAns.push(a); }); });
     var n = allAns.length;
     var ok = allAns.filter(function (a) { return window.oyIsCorrect(a); }).length;
     var acc = n ? Math.round(ok / n * 100) : null;
@@ -8053,7 +8154,7 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
       var mWeighted = 0.6 * mq + 0.4 * mv;
       var balance = Math.min(mq, mv);
       var sr = ST.get('srs', {}) || {};
-      var srKeys = Object.keys(sr);
+      var srKeys = Object.keys(sr).filter(function (k) { return !(window.OYOUN_QUARANTINE && window.OYOUN_QUARANTINE.isQuarantined(k)); });
       var rFsrs = srKeys.length ? Math.round((srKeys.filter(function (k) { return (sr[k].due || 0) > Date.now(); }).length / srKeys.length) * 100) : 70;
       readiness = Math.round(0.55 * mWeighted + 0.25 * balance + 0.20 * rFsrs);
     }
@@ -8119,7 +8220,7 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
         '<div>' +
           '<span class="o3-badge">مركز القيادة الذكي</span>' +
           '<h2 style="margin:6px 0 2px;font-size:1.25rem">' + (name ? ('أهلاً بك يا ' + esc(name) + ' 👋') : 'أهلاً بك في منصة عيون 👋') + (accId ? ' <small style="font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--oy-border-gold);color:var(--oy-gold-bright);letter-spacing:.5px">' + esc(accId) + '</small>' : '') + '</h2>' +
-          '<div style="color:var(--oy-muted);font-size:.88rem">📅 ' + esc(daysLeftTxt) + (st.lastTest ? (' · آخر اختبار: ' + (st.lastTest.score != null ? st.lastTest.score + '%' : (Math.round(((st.lastTest.answers||[]).filter(function(a){return window.oyIsCorrect(a);}).length / Math.max(1,(st.lastTest.answers||[]).length))*100) + '%'))) : '') + '</div>' +
+          '<div style="color:var(--oy-muted);font-size:.88rem">📅 ' + esc(daysLeftTxt) + (st.lastTest ? (' · آخر اختبار: ' + (st.lastTest.score != null && Number.isFinite(Number(st.lastTest.score)) ? Number(st.lastTest.score) + '%' : (Math.round(((st.lastTest.answers||[]).filter(function(a){return window.oyIsCorrect(a);}).length / Math.max(1,(st.lastTest.answers||[]).length))*100) + '%'))) : '') + '</div>' +
         '</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
           '<a href="#/plan7" class="o3-btn primary" style="padding:8px 12px;border-radius:12px;text-decoration:none">🧭 خطتي الذكية</a>' +
@@ -8133,7 +8234,7 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
         '<div style="padding:10px 12px;border-radius:12px;background:var(--oy-surface2);border:1px solid var(--oy-border)"><small style="color:var(--oy-muted)">الدقة العامة</small><div class="oy-num" style="font-size:1.25rem;font-weight:800">' + (st.acc != null ? st.acc + '%' : '—') + '</div></div>' +
         '<div style="padding:10px 12px;border-radius:12px;background:var(--oy-surface2);border:1px solid var(--oy-border)"><small style="color:var(--oy-muted)">الكمي / اللفظي / التحصيلي</small><div class="oy-num" style="font-size:1rem;font-weight:700">' + (st.qAcc!=null?st.qAcc+'%':'—') + ' · ' + (st.vAcc!=null?st.vAcc+'%':'—') + ' · ' + (st.tAcc!=null?st.tAcc+'%':'—') + '</div></div>' +
         '<div style="padding:10px 12px;border-radius:12px;background:var(--oy-surface2);border:1px solid var(--oy-border)"><small style="color:var(--oy-muted)">مؤشر الاستعداد (موثوقية ' + st.reliability + '%)</small><div class="oy-num" style="font-size:1.2rem;font-weight:800;color:var(--oy-gold-bright)">' + (st.readiness != null ? st.readiness + '%' : '—') + (st.reliability < 50 ? ' <small style="font-size:.72rem;color:var(--oy-muted)">(تقدير أولي)</small>' : '') + '</div></div>' +
-        '<div style="padding:10px 12px;border-radius:12px;background:var(--oy-surface2);border:1px solid var(--oy-border)"><small style="color:var(--oy-muted)">الهدف اليومي / الأسبوعي</small><div class="oy-num" style="font-size:1rem;font-weight:700">' + st.todayQ + '/' + (prefs.dailyGoal||20) + ' · ' + st.weekQ + '/' + (prefs.weeklyGoal||120) + '</div></div>' +
+        '<div style="padding:10px 12px;border-radius:12px;background:var(--oy-surface2);border:1px solid var(--oy-border)"><small style="color:var(--oy-muted)">الهدف اليومي / الأسبوعي</small><div class="oy-num" style="font-size:1rem;font-weight:700">' + st.todayQ + '/' + (Number(prefs.dailyGoal)||20) + ' · ' + st.weekQ + '/' + (Number(prefs.weeklyGoal)||120) + '</div></div>' +
         '<div style="padding:10px 12px;border-radius:12px;background:var(--oy-surface2);border:1px solid var(--oy-border)"><small style="color:var(--oy-muted)">إنجاز الخطة</small><div class="oy-num" style="font-size:1.2rem;font-weight:800">' + planPct + '%</div></div>' +
         '<div style="padding:10px 12px;border-radius:12px;background:var(--oy-surface2);border:1px solid var(--oy-border-gold)"><small style="color:var(--oy-muted)">السلسلة اليومية (الستريك)</small><div class="oy-num" style="font-size:1.15rem;font-weight:800;color:var(--oy-gold-bright)">🔥 ' + stk.current + ' يوم ' + (stk.freezeTokens > 0 ? '<small title="رصيد تجميد ليوم واحد" style="font-size:.75rem;color:var(--oy-ok)">🛡️ حماية</small>' : '') + '</div><small style="color:var(--oy-muted);font-size:.72rem">' + (stk.activeToday ? '✓ أنجزت تدريب اليوم' : (stk.usedFreezeYesterday ? 'تم تفعيل التجميد أمس' : 'حل سؤالاً واحداً للحفاظ عليها')) + '</small></div>' +
       '</div>' +
@@ -8169,8 +8270,9 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
     // Chronological tracking per question so we distinguish real mastery after verification
     var qTrack = {};
     hist.forEach(function (r) {
+      if (!r || !Array.isArray(r.answers)) return;
       var ts = r.date || r.ts || r.ended || r.started || 0;
-      (r.answers || []).forEach(function (a) {
+      r.answers.forEach(function (a) {
         if (!a || !a.id) return;
         var ok = window.oyIsCorrect(a);
         if (!qTrack[a.id]) {
@@ -8195,6 +8297,7 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
     Object.keys(qTrack).forEach(function (id) {
       var t = qTrack[id];
       if (!t.everWrong) return;
+      if (window.OYOUN_QUARANTINE && window.OYOUN_QUARANTINE.isQuarantined(id)) return;
       var q = window.CAT && CAT.byId ? CAT.byId[id] : null;
       if (!q || !q.raw) return;
       var cause = whyMap[id] || '';
@@ -8296,7 +8399,7 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
             '<span>' + esc(secName) + ' · ' + esc(skName) + ' · أخطاء: ' + w.wrongCount + ' · تحقق لاحق: ' + w.rightAfterLastWrong + '/2</span>' +
             '<span style="font-weight:700;color:' + w.statusColor + '">' + esc(w.statusLabel) + '</span>' +
           '</div>' +
-          (w.img ? '<div class="oy-err-img-wrap" style="margin:8px 0 12px"><img class="oy-err-img oy-zoomable" loading="lazy" src="' + esc(w.img) + '" alt="صورة أو قطعة السؤال" style="max-width:100%;max-height:380px;border-radius:12px;border:1px solid var(--oy-border);background:#fff;display:block;cursor:zoom-in"></div>' : '') +
+          (w.img && (!window.oyIsSafeImgUrl || window.oyIsSafeImgUrl(w.img)) ? '<div class="oy-err-img-wrap" style="margin:8px 0 12px"><img class="oy-err-img oy-zoomable" loading="lazy" decoding="async" src="' + esc(w.img) + '" alt="صورة أو قطعة السؤال" style="max-width:100%;max-height:380px;border-radius:12px;border:1px solid var(--oy-border);background:#fff;display:block;cursor:zoom-in" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\'"><span class="oy-img-alt" style="display:none;color:var(--muted,#9aa9bd);font-size:.82rem;margin:6px 0">تعذّر عرض صورة السؤال</span></div>' : '') +
           '<div style="font-weight:700;margin-bottom:8px;line-height:1.7" dir="auto">' + esc(w.q.raw.q) + '</div>' +
           '<div style="font-size:.88rem;color:var(--oy-ok);margin-bottom:8px">الإجابة الصحيحة: ' + esc(opts[w.q.raw.a] || '') + '</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center">' +
@@ -8513,7 +8616,7 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
     try {
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
-        if (k && /^(qv2|oy6|oy7)\./.test(k)) payload.keys[k] = localStorage.getItem(k);
+        if (k && /^(qv2|oy6|oy7|oy8|oy9)\./.test(k)) payload.keys[k] = localStorage.getItem(k);
       }
     } catch (e) {}
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -8554,8 +8657,8 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
           '<option value="practice"' + ((prefs.studyTrack || 'practice') === 'practice' ? ' selected' : '') + '>تدريب متوازن</option>' +
           '<option value="intensive"' + (prefs.studyTrack === 'intensive' ? ' selected' : '') + '>مراجعة مكثفة</option>' +
         '</select></label>' +
-        '<label>الهدف اليومي (أسئلة)<input id="oy-set-daily" type="number" min="5" max="200" value="' + (prefs.dailyGoal || 20) + '" style="width:100%;padding:8px;border-radius:10px;border:1px solid var(--oy-border);background:var(--oy-surface2);color:var(--oy-text);margin-top:4px"></label>' +
-        '<label>الهدف الأسبوعي (أسئلة)<input id="oy-set-weekly" type="number" min="20" max="1000" value="' + (prefs.weeklyGoal || 120) + '" style="width:100%;padding:8px;border-radius:10px;border:1px solid var(--oy-border);background:var(--oy-surface2);color:var(--oy-text);margin-top:4px"></label>' +
+        '<label>الهدف اليومي (أسئلة)<input id="oy-set-daily" type="number" min="5" max="200" value="' + (Number(prefs.dailyGoal) || 20) + '" style="width:100%;padding:8px;border-radius:10px;border:1px solid var(--oy-border);background:var(--oy-surface2);color:var(--oy-text);margin-top:4px"></label>' +
+        '<label>الهدف الأسبوعي (أسئلة)<input id="oy-set-weekly" type="number" min="20" max="1000" value="' + (Number(prefs.weeklyGoal) || 120) + '" style="width:100%;padding:8px;border-radius:10px;border:1px solid var(--oy-border);background:var(--oy-surface2);color:var(--oy-text);margin-top:4px"></label>' +
       '</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
         '<button type="button" id="oy-save-prefs" class="o3-btn primary" style="padding:9px 16px;border-radius:12px">حفظ الإعدادات</button>' +
@@ -8645,7 +8748,7 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
       for (var i = 0; i < hist.length; i++) {
         var r = hist[i];
         var t = r && (r.ended || r.started || r.ts || r.date);
-        if (t) daysSet.add(dayKey(t));
+        if (t) { var dk = dayKey(t); if (isFinite(dk)) daysSet.add(dk); }
       }
       var today = dayKey(Date.now());
       var freezeTokens = typeof g.freezeTokens === 'number' ? g.freezeTokens : 1;
@@ -8911,7 +9014,7 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
             '<option value="practice"' + ((prefs.studyTrack || 'practice') === 'practice' ? ' selected' : '') + '>تدريب متوازن</option>' +
             '<option value="intensive"' + (prefs.studyTrack === 'intensive' ? ' selected' : '') + '>مراجعة مكثفة</option>' +
           '</select></label>' +
-          '<label>موعد الاختبار<input id="oy-sp-date" type="date" value="' + (prefs.examDate || '') + '" style="width:100%;padding:8px;border-radius:10px;border:1px solid var(--oy-border);background:var(--oy-surface2);color:var(--oy-text);margin-top:4px"></label>' +
+          '<label>موعد الاختبار<input id="oy-sp-date" type="date" value="' + String(prefs.examDate || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }) + '" style="width:100%;padding:8px;border-radius:10px;border:1px solid var(--oy-border);background:var(--oy-surface2);color:var(--oy-text);margin-top:4px"></label>' +
           '<button type="button" id="oy-sp-gen" class="o3-btn" style="padding:9px 14px;border-radius:12px">⚡ تحديث خطتي الذكية</button>' +
         '</div>';
       app.insertBefore(bar, app.firstChild);
@@ -8980,8 +9083,8 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
   }
 
   function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
 
@@ -9178,6 +9281,7 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
       if (!r || !Array.isArray(r.answers)) return;
       r.answers.forEach(function (a) {
         if (!a) return;
+        if (a.id != null && window.OYOUN_QUARANTINE && window.OYOUN_QUARANTINE.isQuarantined(a.id)) return;
         totalQ++;
         var ok = window.oyIsCorrect(a);
         if (ok) totalOk++;
@@ -9287,7 +9391,7 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
       '<div class="oy6-modal">',
       '  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">',
       '    <div style="display:flex;align-items:center;gap:12px;">',
-      '      <div class="logo oy8-logo" style="width:46px;height:46px;border-radius:14px;overflow:hidden;background:#101B32;border:2px solid #D6AE63;box-shadow:0 6px 18px rgba(214,174,99,0.28);padding:0;display:grid;place-items:center;"><img src="icon-192.png" alt="OYOUN" style="width:100%;height:100%;object-fit:cover;display:block;"></div>',
+      '      <div class="logo oy8-logo" style="width:46px;height:46px;border-radius:14px;overflow:hidden;background:#101B32;border:2px solid #D6AE63;box-shadow:0 6px 18px rgba(214,174,99,0.28);padding:0;display:grid;place-items:center;"><img src="icon-192.png" alt="OYOUN" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display=\'none\'"></div>',
       '      <div><h2 style="margin:0;font-size:19px;font-weight:900;">' + (forceEdit ? 'إعدادات ملفك المحلي' : 'أهلاً بك في عيون') + '</h2>',
       '      <div style="font-size:12px;color:var(--ds-muted);">منصة تدريب ذكية للقدرات والتحصيلي</div></div>',
       '    </div>',
@@ -9797,7 +9901,7 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
       '    <div class="oy6-sec-head"><h2 class="oy6-sec-title">🔥 الاستمرارية والإنجازات</h2><a class="oy6-btn oy6-btn-ghost oy6-btn-sm" href="#/streak">التقويم الكامل</a></div>',
       '    <div class="oy6-cal" style="margin-bottom:12px;">' + calHtml + '</div>',
       '    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">',
-      '      <div style="font-size:12.5px;color:var(--ds-muted);">الأسبوع الحالي: <b style="color:var(--ds-text);">' + st.weekActive + ' / ' + (prof.weeklyGoalDays || 5) + '</b> أيام نشطة · الإنجازات: <b style="color:var(--ds-gold);">' + unlockedCount + '/' + achs.length + '</b> · وقت الدراسة: <b style="color:var(--ds-text);">' + st.totalMins + ' د</b></div>',
+      '      <div style="font-size:12.5px;color:var(--ds-muted);">الأسبوع الحالي: <b style="color:var(--ds-text);">' + st.weekActive + ' / ' + (Number(prof.weeklyGoalDays) || 5) + '</b> أيام نشطة · الإنجازات: <b style="color:var(--ds-gold);">' + unlockedCount + '/' + achs.length + '</b> · وقت الدراسة: <b style="color:var(--ds-text);">' + st.totalMins + ' د</b></div>',
       '      <button type="button" class="oy6-btn oy6-btn-ghost oy6-btn-sm" id="oy6-toggle-rest">' + (restSet.has(today) ? 'إلغاء يوم الراحة' : '☾ خذ اليوم راحة بدون عقاب') + '</button>',
       '    </div>',
       '  </section>',
@@ -10088,7 +10192,7 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
         '  </div>',
         '  <div class="oy6-card">',
         '    <div style="font-size:16.5px;font-weight:700;line-height:1.75;margin-bottom:12px;" dir="auto">' + esc(q.raw.q || '') + '</div>',
-        (function(){var _im=window.oyResolveImg(q);return _im?'    <img class="oy6-qimg oy-zoomable" loading="lazy" src="' + esc(_im) + '" alt="شكل السؤال">':'';})(),
+        (function(){var _im=window.oyResolveImg(q);return _im?'    <img class="oy6-qimg oy-zoomable" loading="lazy" decoding="async" src="' + esc(_im) + '" alt="شكل السؤال" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\'"><span class="oy-img-alt" style="display:none;color:var(--muted,#9aa9bd);font-size:.82rem;margin:6px 0">تعذّر عرض صورة السؤال</span>':'';})(),
         '    <div class="oy6-list" id="oy6-opts" style="margin-top:12px;">' + optsHtml + '</div>',
         cfg.mode === 'confidence'
           ? '    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--ds-line);"><div style="font-size:13px;font-weight:700;margin-bottom:8px;">ما مدى ثقتك في إجابتك؟</div><div class="oy6-choice-grid" id="oy6-conf-grid"><button type="button" class="oy6-choice" data-c="1">تخمين</button><button type="button" class="oy6-choice" data-c="2">متوسط الثقة</button><button type="button" class="oy6-choice" data-c="3">واثق تماماً</button></div></div>'
@@ -10554,7 +10658,9 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
   }
 
   function getThemeMode() {
-    return document.documentElement.dataset.themeMode || localStorage.getItem(PREF_KEY) || 'system';
+    var saved = '';
+    try { saved = localStorage.getItem(PREF_KEY) || ''; } catch (e) {}
+    return document.documentElement.dataset.themeMode || saved || 'system';
   }
 
   function applyReducedMotion(on) {
@@ -10634,7 +10740,9 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
   function enhanceSidebar() {
     var sb = document.getElementById('oy6-sidebar');
     if (!sb) return;
-    if (localStorage.getItem(SB_KEY) === '1') {
+    var sbSaved = null;
+    try { sbSaved = localStorage.getItem(SB_KEY); } catch (e) {}
+    if (sbSaved === '1') {
       document.body.classList.add('oy7-sb-collapsed');
     }
     document.documentElement.classList.remove('oy7-sb-pre');
@@ -10727,7 +10835,9 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
     if (!wrap) return;
 
     // 1. Add dismissible first-visit tip
-    if (localStorage.getItem(HINT_KEY) !== '1' && !document.getElementById('oy7-first-hint')) {
+    var hintSeen = null;
+    try { hintSeen = localStorage.getItem(HINT_KEY); } catch (e) {}
+    if (hintSeen !== '1' && !document.getElementById('oy7-first-hint')) {
       var hint = document.createElement('div');
       hint.id = 'oy7-first-hint';
       hint.innerHTML = '<span>✦ <strong>مرحباً بك في عيون — BEYOND LEARNING:</strong> يمكنك تغيير المظهر (داكن/فاتح/حسب الجهاز) من الأعلى، أو طي القائمة الجانبية للتركيز أكثر.</span><button type="button" class="oy6-btn oy6-btn-ghost" id="oy7-hint-ok" style="min-height:32px;padding:0 12px;font-size:12px;">فهمت</button>';
@@ -10756,7 +10866,14 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
           var key = 'sec_' + idx;
           var row = document.createElement('label');
           row.className = 'oy7-cust-row';
-          row.innerHTML = '<span>' + name + '</span><input type="checkbox" ' + (hidden.indexOf(key) === -1 ? 'checked' : '') + ' style="width:18px;height:18px;accent-color:var(--ds-gold);">';
+          var sp = document.createElement('span');
+          sp.textContent = name;
+          var cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = hidden.indexOf(key) === -1;
+          cb.style.cssText = 'width:18px;height:18px;accent-color:var(--ds-gold);';
+          row.appendChild(sp);
+          row.appendChild(cb);
           row.querySelector('input').addEventListener('change', function (ev) {
             var h = getHiddenSections();
             if (ev.target.checked) h = h.filter(function (k) { return k !== key; });
@@ -10824,10 +10941,10 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
   if (window.__OY_UNIFIED_V71) return;
   window.__OY_UNIFIED_V71 = 1;
 
-  var PREFIX_RE = /^(qv2|oy6|oy7)\./;
+  var PREFIX_RE = /^(qv2|oy6|oy7|oy8|oy9)\./;
   var esc = function (s) {
-    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   };
   var isOk = function (a) { return window.oyIsCorrect ? window.oyIsCorrect(a) : !!(a && (a.ok === true || a.x === 1 || a.correct === true)); };
@@ -10878,7 +10995,7 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
       if (hasPrefixed) {
         sourceFormat = 'flat-prefixed';
         Object.keys(data).forEach(function (k) {
-          if (PREFIX_RE.test(k)) normalized[k] = typeof data[k] === 'string' ? data[k] : JSON.stringify(data[k]);
+          if (!BAD_KEYS[k] && PREFIX_RE.test(k)) normalized[k] = typeof data[k] === 'string' ? data[k] : JSON.stringify(data[k]);
         });
       } else if (Array.isArray(data.history) || data.calib || data.srs || data.settings) {
         sourceFormat = 'legacy-store';
@@ -10938,7 +11055,9 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
         Object.keys(rollback).forEach(function (k) {
           localStorage.setItem(k, rollback[k]);
         });
-      } catch (re) {}
+      } catch (re) {
+        throw new Error('فشلت الاستعادة وتعذّر التراجع الكامل للحالة السابقة: ' + err.message + ' | ' + re.message);
+      }
       throw new Error('فشلت الاستعادة وتم التراجع الآمن للحالة السابقة: ' + err.message);
     }
   }
@@ -11051,6 +11170,7 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
     hist.forEach(function (r) {
       (r.answers || []).forEach(function (a) {
         if (!a || !a.id) return;
+        if (window.OYOUN_QUARANTINE && window.OYOUN_QUARANTINE.isQuarantined(a.id)) return;
         var q = window.CAT && CAT.byId ? CAT.byId[a.id] : null;
         var sec = (q && q.section) || 'quant';
         var sk = (q && q.skill) || 'arith';
@@ -11333,11 +11453,12 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
     var prevOverflow = '';
 
     function isSafeImgUrl(u) {
+      if (typeof window.oyIsSafeImgUrl === 'function') return window.oyIsSafeImgUrl(u);
       if (!u || typeof u !== 'string') return false;
-      var s = u.trim();
-      if (/^data:image\//i.test(s)) return true;
+      var s = u.replace(/[\x00-\x20\x7f]+/g, '');
+      if (/^data:image\/(?:png|jpe?g|webp|gif);/i.test(s)) return true;
       if (/^https?:\/\//i.test(s)) return true;
-      if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) return true;
+      if (!/^\/\//.test(s) && !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) return true;
       return false;
     }
 
@@ -11379,14 +11500,18 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
       });
       bar.appendChild(btn);
 
-      var img = document.createElement('img');
-      img.decoding = 'async';
-      img.alt = alt || 'معاينة مكبّرة';
-      img.src = src;
-
       var hint = document.createElement('div');
       hint.className = 'oy-lb-hint';
       hint.textContent = 'اضغط «إغلاق» أو خارج الصورة أو زر Esc للرجوع';
+
+      var img = document.createElement('img');
+      img.decoding = 'async';
+      img.alt = alt || 'معاينة مكبّرة';
+      img.onerror = function () {
+        img.style.display = 'none';
+        hint.textContent = 'تعذّر عرض صورة السؤال — اضغط «إغلاق» أو خارج الصورة أو زر Esc للرجوع';
+      };
+      img.src = src;
 
       lb.appendChild(bar);
       lb.appendChild(img);
@@ -11421,8 +11546,8 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
     };
 
     document.addEventListener('click', function (ev) {
-      var img = ev.target && ev.target.closest ? ev.target.closest('.oy-zoomable, .oyfm-qimg') : null;
-      if (!img || !img.src) return;
+      var img = ev.target && ev.target.closest ? ev.target.closest('.oy-zoomable, .oyfm-qimg, .qimg, .o31-qimg') : null;
+      if (!img || !img.src || ev.defaultPrevented || typeof img.onclick === 'function') return;
       ev.preventDefault();
       window.oyOpenLightbox(img.src, img.alt || 'معاينة مكبّرة');
     });
@@ -11827,6 +11952,7 @@ html.oy8-sb-col .oy8-sb-user { justify-content: center; padding: 8px; }
 .oy8-hm-cell.l1 { background: rgba(214, 174, 99, 0.22); border-color: rgba(214, 174, 99, 0.45); color: var(--ds-text); }
 .oy8-hm-cell.l2 { background: rgba(34, 160, 107, 0.28); border-color: rgba(34, 160, 107, 0.55); color: var(--ds-text); }
 .oy8-hm-cell.l3 { background: rgba(34, 160, 107, 0.58); border-color: #22A06B; color: #FFFFFF; }
+html[data-theme="light"] .oy8-hm-cell.l3 { color: #101B32; }
 
 /* Knowledge Map Tree & Drawer */
 .oy8-km-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
@@ -11944,11 +12070,36 @@ html.oy8-sb-col .oy8-sb-user { justify-content: center; padding: 8px; }
 .oy-u-bar, .bar { background: var(--ds-surface-3) !important; }
 .oy-u-bar > span, .bar > i { background: linear-gradient(90deg, #B58C3E, #D6AE63, #E8C984) !important; }
 
+/* Unified keyboard focus-visible ring across Dark/Light themes */
+.oy8-nav-item:focus-visible, .oy8-btn:focus-visible, .oy8-btn-sm:focus-visible, .oy8-tab:focus-visible, .oyfm-dot:focus-visible, .bnav button:focus-visible, .oy-cmd-item:focus-visible, button:focus-visible, [role="tab"]:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--ds-gold);
+  outline-offset: 2px;
+  box-shadow: var(--ring);
+}
+#oy-cmd-input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 -2px 0 var(--ds-gold);
+}
+
 /* Font scale accessibility support */
 html[data-oy8-fs="lg"] { font-size: 112%; }
 html[data-oy8-fs="xl"] { font-size: 124%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+/* Touch targets accessibility >= 44px on coarse pointers & narrow viewports */
+@media (pointer: coarse), (max-width: 720px) {
+  .oy6-btn-sm,
+  .oy8-btn-sm,
+  .oyfm-dot,
+  body.oy3 #app .oyfm-dot,
+  .oy6-btn-icon,
+  body.oy3 .btn {
+    min-height: 44px !important;
+  }
+  .oy6-btn-icon {
+    min-width: 44px !important;
+  }
 }
 </style>
 
@@ -12030,8 +12181,8 @@ html[data-oy8-fs="xl"] { font-size: 124%; }
         });
       }
     } catch (e) {}
-    if (!c.quant && Array.isArray(window.OYOUN_QUANT_BANK)) c.quant = window.OYOUN_QUANT_BANK.length;
-    if (!c.verbal && Array.isArray(window.OYOUN_VERBAL_BANK)) c.verbal = window.OYOUN_VERBAL_BANK.length;
+    if (!c.quant && Array.isArray(window.OYOUN_QUANT_BANK)) c.quant = (window.OYOUN_QUARANTINE && window.OYOUN_QUARANTINE.enabled) ? window.OYOUN_QUANT_BANK.filter(function (x, i) { return !window.OYOUN_QUARANTINE.isQuarantined(x, { bank: 'quant', idx: i }); }).length : window.OYOUN_QUANT_BANK.length;
+    if (!c.verbal && Array.isArray(window.OYOUN_VERBAL_BANK)) c.verbal = (window.OYOUN_QUARANTINE && window.OYOUN_QUARANTINE.enabled) ? window.OYOUN_VERBAL_BANK.filter(function (x, i) { return !window.OYOUN_QUARANTINE.isQuarantined(x, { bank: 'verbal', idx: i }); }).length : window.OYOUN_VERBAL_BANK.length;
     return c;
   }
 
@@ -12242,7 +12393,9 @@ html[data-oy8-fs="xl"] { font-size: 124%; }
 
   function mountDualShell() {
     document.body.classList.add('oy8-shell-on');
-    if (localStorage.getItem(SB_COL_KEY) === '1') document.documentElement.classList.add('oy8-sb-col');
+    var sbColSaved = null;
+    try { sbColSaved = localStorage.getItem(SB_COL_KEY); } catch (e) {}
+    if (sbColSaved === '1') document.documentElement.classList.add('oy8-sb-col');
 
     if (!document.getElementById('oy8-sidebar')) {
       var sb = document.createElement('aside');
@@ -12627,7 +12780,7 @@ html[data-oy8-fs="xl"] { font-size: 124%; }
           '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>مهارات متقنة</span><span style="color:var(--ds-ok)">✓</span></div><div class="oy8-kpi-val">' + masteredTotal + '</div></div>' +
           '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>تحتاج تحسين</span><span style="color:var(--ds-err)">⚠</span></div><div class="oy8-kpi-val">' + mCounts.review + '</div></div>' +
           '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>الاستمرارية</span><span style="color:var(--ds-gold)">★</span></div><div class="oy8-kpi-val">' + (st.streak || 0) + ' يوم</div></div>' +
-          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>نحو الهدف (' + (prof.targetScore || 90) + '%)</span><span>🎯</span></div><div class="oy8-kpi-val">' + (stats.totalQ ? Math.min(100, Math.round((stats.accuracy / Math.max(1, prof.targetScore || 90)) * 100)) + '%' : '—') + '</div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>نحو الهدف (' + (Number(prof.targetScore) || 90) + '%)</span><span>🎯</span></div><div class="oy8-kpi-val">' + (stats.totalQ ? Math.min(100, Math.round((stats.accuracy / Math.max(1, Number(prof.targetScore) || 90)) * 100)) + '%' : '—') + '</div></div>' +
         '</section>' +
 
         /* Charts Row 1: Line + Donut */
@@ -13001,7 +13154,9 @@ html[data-oy8-fs="xl"] { font-size: 124%; }
   function renderSettings() {
     var app = document.getElementById('app'); if (!app) return;
     var snap = getSnap(), prof = snap.prof, prefs = getPrefs(), bc = getBankCounts();
-    var mode = document.documentElement.dataset.themeMode || localStorage.getItem('oy7.themeMode') || 'dark';
+    var savedMode = '';
+    try { savedMode = localStorage.getItem('oy7.themeMode') || ''; } catch (e) {}
+    var mode = document.documentElement.dataset.themeMode || savedMode || 'dark';
     var fs = prefs.fontScale || 'md';
     var rm = document.documentElement.classList.contains('oy7-rm');
 
@@ -13621,7 +13776,7 @@ body.oy3 #oy3-main { padding-top: 0 !important; padding-bottom: 0 !important; ma
     // 2. Ensure header .logo ALWAYS contains the real OYOUN eye emblem (never bare text 'ع')
     document.querySelectorAll('header.topbar .logo, #oy3-brand .logo').forEach(function (el) {
       if (!el.querySelector('img')) {
-        el.innerHTML = '<img src="icon-192.png" alt="OYOUN" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">';
+        el.innerHTML = '<img src="icon-192.png" alt="OYOUN" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block" onerror="this.style.display=\'none\'">';
         el.style.padding = '0';
         el.style.overflow = 'hidden';
       }
@@ -13779,8 +13934,32 @@ body.oy3 #oy3-main { padding-top: 0 !important; padding-bottom: 0 !important; ma
 
 /* Print Friendly */
 @media print {
-  .oyr-er-nav, .oy8-sidebar, .oy8-bnav, .topbar, .oyr-er-actions { display: none !important; }
-  body { margin: 0 !important; background: #fff !important; color: #101B32 !important; }
+  .oyr-er-nav, .oy8-sidebar, .oy8-bnav, .topbar, .oyr-er-actions,
+  #oy3-top, .bnav, #oy-toast-box, .oy-cmd-overlay, .oy-lightbox {
+    display: none !important;
+  }
+  html, html[data-theme="dark"], body, main#app {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+    color: #101B32 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .card, .oy6-card, .oy8-card, .oyr-er-card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    background: #FFFFFF !important;
+    color: #101B32 !important;
+    border-color: #D6AE63 !important;
+    box-shadow: none !important;
+  }
+  html[data-theme="dark"] .card *,
+  html[data-theme="dark"] .oy6-card *,
+  html[data-theme="dark"] .oy8-card *,
+  html[data-theme="dark"] .oyr-er-card * {
+    color: #101B32 !important;
+  }
 }
 </style>
 
@@ -14423,6 +14602,7 @@ body.oy3 #oy3-main { padding-top: 0 !important; padding-bottom: 0 !important; ma
     var recSec = r.sec || r.section || (r.scope === 'verbal' || r.scope === 'quant' ? r.scope : null);
     r.answers.forEach(function (a) {
       if (!a) return;
+      if (window.OYOUN_QUARANTINE && window.OYOUN_QUARANTINE.isQuarantined(a.id)) return;
       n++;
       var isOk = isAnsOk(a);
       if (isOk) ok++;
@@ -14503,6 +14683,7 @@ body.oy3 #oy3-main { padding-top: 0 !important; padding-bottom: 0 !important; ma
       var recSec = r.sec || r.section || (r.scope === 'verbal' || r.scope === 'quant' ? r.scope : null);
       r.answers.forEach(function (a) {
         if (!a) return;
+        if (window.OYOUN_QUARANTINE && window.OYOUN_QUARANTINE.isQuarantined(a.id)) return;
         var q = a.id != null ? byId[a.id] : null;
         var sk = a.skill || a.sk || (q && q.skill) || null;
         if (!sk) return;

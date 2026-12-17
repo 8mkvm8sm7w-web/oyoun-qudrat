@@ -1,10 +1,11 @@
-/* OYOUN — BEYOND LEARNING Service Worker (v8.3 — Complete Final Polish)
+/* OYOUN — BEYOND LEARNING Service Worker (v9.4.3 — Cache Bypass Hardening)
  * Cache strategy:
  *   - Core HTML: network-first with cache fallback
  *   - Static question banks & icons: cache-first with safe versioned cache
+ *   - Requests containing ?nocache bypass both cache reads and writes
  *   - Never caches student data, backups, or localStorage payloads
  */
-const CACHE_NAME = 'oyoun-shell-v9.3.2';
+const CACHE_NAME = 'oyoun-shell-v9.4.3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -17,14 +18,18 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(CORE_ASSETS.map((asset) => new Request(asset, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME && k.startsWith('oyoun-shell-')).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(
+        keys.filter((key) => key !== CACHE_NAME && key.startsWith('oyoun-shell-')).map((key) => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
@@ -32,10 +37,18 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
+
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  // Never intercept backup/restore query URLs or data blobs
+
+  // Restore/backup flows must remain outside the Service Worker cache.
   if (url.searchParams.has('oy_restore')) return;
+
+  // Explicit cache-bypass: do not read from or write to any cache.
+  if (url.searchParams.has('nocache')) {
+    event.respondWith(fetch(req));
+    return;
+  }
 
   const isHtml = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
   if (isHtml) {
@@ -44,25 +57,29 @@ self.addEventListener('fetch', (event) => {
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           }
           return res;
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
+        .catch(() => caches.open(CACHE_NAME).then((cache) =>
+          cache.match(req).then((cached) => cached || cache.match('./index.html'))
+        ))
     );
     return;
   }
 
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
-        if (res && res.ok && !url.searchParams.has('nocache')) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, copy));
-        }
-        return res;
-      });
-    })
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            cache.put(req, copy);
+          }
+          return res;
+        });
+      })
+    )
   );
 });
