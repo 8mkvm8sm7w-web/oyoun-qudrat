@@ -4284,7 +4284,7 @@ var ch=el('div','chips');['🎯 اختبار تكيّفي','📊 تحليل مه
 var go=el('button','btn primary go',saved?'أكمل ←':'ابدأ رحلتك ←');go.onclick=function(){saved?close():nameStep()};box.appendChild(go);
 if(saved){var ch2=el('button','btn ghost sm','مو أنا، غيّر الاسم');ch2.style.marginTop='12px';ch2.onclick=nameStep;box.appendChild(ch2)}
 var recBtn=el('button','btn ghost sm','لدي كود استعادة من متصفح آخر');recBtn.style.marginTop='8px';recBtn.onclick=function(){if(window.OySync&&window.OySync.promptImport){window.OySync.promptImport();}else{var c=prompt('الصق كود الاستعادة (OYN1:...):');if(c&&window.OySync)window.OySync.importCode(c,true);}};box.appendChild(recBtn);
-APP.setAttribute('inert','');document.body.appendChild(ov);setTimeout(function(){try{go.focus()}catch(e){}},180);
+APP.removeAttribute('inert');/* fixed: legacy .ov hidden by v6/v7 */setTimeout(function(){try{go.focus()}catch(e){}},180);
 })();
 </script>
 <script>/* ===== إضافة: واجهة القسم اللفظي + الاختبار الكامل + الأقسام المقفلة =====
@@ -8811,6 +8811,11 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
   'use strict';
   if (window.__OY6_CORE) return;
   window.__OY6_CORE = 1;
+  try {
+    var __appFix = document.getElementById('app');
+    if (__appFix) { __appFix.removeAttribute('inert'); __appFix.inert = false; }
+    document.querySelectorAll('.ov').forEach(function (el) { el.remove(); });
+  } catch (e) {}
 
   var mem = {};
   var ST = window.Store || {

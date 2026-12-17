@@ -4,7 +4,7 @@
  *   - Static question banks & icons: cache-first with safe versioned cache
  *   - Never caches student data, backups, or localStorage payloads
  */
-const CACHE_NAME = 'oyoun-shell-v7.3.0';
+const CACHE_NAME = 'oyoun-shell-v7.3.1';
 const CORE_ASSETS = [
   './',
   './index.html',
