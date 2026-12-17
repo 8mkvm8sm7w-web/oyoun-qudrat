@@ -13525,7 +13525,7 @@ body.oy3 #oy3-main { padding-top: 0 !important; padding-bottom: 0 !important; ma
         sec: secVal,
         skill: skVal,
         timeSec: tSec,
-        exp: a.exp_short || a.exp || (qObj && (qObj.exp_short || qObj.exp)) || '',
+        exp: a.exp_full || a.exp_short || a.exp || (qObj && (qObj.exp_full || qObj.exp_short || qObj.exp)) || '',
         why: a.why || a.reason || null
       };
     });
@@ -13920,6 +13920,353 @@ body.oy3 #oy3-main { padding-top: 0 !important; padding-bottom: 0 !important; ma
   window.addEventListener('hashchange', function () { setTimeout(mountEliteResults, 140); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mountEliteResults, 200); });
   else setTimeout(mountEliteResults, 200);
+})();
+</script>
+
+
+<style id="oy-v9-css">
+/* OYOUN v9.0 — Learning Intelligence, Comparison, Gaps & Bank QA Styles */
+.oy9-card {
+  background: var(--ds-surface); border: 1px solid var(--ds-line);
+  border-radius: 20px; padding: 20px; box-shadow: var(--ds-shadow-sm);
+  margin-top: 16px; color: var(--ds-text);
+}
+.oy9-card.gold { border-color: var(--ds-line-gold); box-shadow: var(--ds-shadow-gold); }
+.oy9-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.oy9-head h3 { margin: 0; font-size: 1.05rem; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+.oy9-delta { font-weight: 900; font-variant-numeric: tabular-nums; }
+.oy9-delta.up { color: var(--ds-ok); }
+.oy9-delta.down { color: var(--ds-err); }
+.oy9-delta.flat { color: var(--ds-muted); }
+.oy9-gap-row {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: 12px 14px; border-radius: 14px; margin-bottom: 8px;
+  background: var(--ds-surface-2); border: 1.5px solid color-mix(in srgb, var(--ds-warn) 45%, transparent);
+}
+.oy9-g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.oy9-g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 820px) { .oy9-g2, .oy9-g4 { grid-template-columns: 1fr; } }
+</style>
+
+
+<script id="oy-v9-platform">
+/* ==========================================================================
+   OYOUN v9.0 — Learning Intelligence, Attempt Comparison, Gaps & Bank QA
+   Scope: Qudurat (Quant & Verbal). Local-only, zero external dependencies.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var BANK_AUDIT = {"quant": {"bank": "quant-bank.js", "total": 1272, "missing_id": 1272, "dup_ids": 0, "dup_texts": 0, "missing_skill": 775, "missing_exp": 632, "bad_opts": 0, "bad_ans": 0, "top_skills": [["compare", 95], ["geo", 77], ["alg", 76], ["word", 72], ["arith", 66], ["stats", 61], ["pct", 41], ["seq", 9]]}, "verbal": {"bank": "verbal-bank.js", "total": 1172, "missing_id": 1172, "dup_ids": 0, "dup_texts": 5, "missing_skill": 0, "missing_exp": 0, "bad_opts": 0, "bad_ans": 0, "top_skills": [["reading", 449], ["analogy", 364], ["error", 183], ["completion", 176]]}};
+  var TARGETS_KEY = 'oy9.trackTargets';
+
+  /* ---- 1. Oy9Perf: lightweight local timing marks ---- */
+  var t0 = (window.performance && window.performance.now) ? window.performance.now() : Date.now();
+  var marks = { bootStart: t0 };
+  window.Oy9Perf = {
+    mark: function (name) {
+      marks[name] = ((window.performance && window.performance.now) ? window.performance.now() : Date.now()) - t0;
+    },
+    get: function () { return Object.assign({}, marks); }
+  };
+
+  /* ---- 2. Oy9Safe: safe JSON & corrupted localStorage guard ---- */
+  window.Oy9Safe = {
+    parse: function (str, fallback) {
+      if (str == null || str === '') return fallback;
+      try {
+        var v = JSON.parse(str);
+        return v === null || v === undefined ? fallback : v;
+      } catch (e) {
+        return fallback;
+      }
+    },
+    getLS: function (key, fallback) {
+      try { return window.Oy9Safe.parse(localStorage.getItem(key), fallback); }
+      catch (e) { return fallback; }
+    },
+    setLS: function (key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+      catch (e) { return false; }
+    }
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function pct(ok, n) { return n > 0 ? Math.round((ok / n) * 100) : 0; }
+
+  /* ---- 3. Qudurat Prerequisite Graph (Quant & Verbal ONLY) ---- */
+  var QUDURAT_PREREQS = [
+    { id: 'pct', name: 'النسب والتناسب', sec: 'quant', prereqs: ['arith'] },
+    { id: 'alg', name: 'الجبر والمعادلات', sec: 'quant', prereqs: ['arith'] },
+    { id: 'geo', name: 'الهندسة', sec: 'quant', prereqs: ['alg'] },
+    { id: 'stats', name: 'الإحصاء وتحليل البيانات', sec: 'quant', prereqs: ['pct'] },
+    { id: 'seq', name: 'المتتاليات والأنماط', sec: 'quant', prereqs: ['alg'] },
+    { id: 'compare', name: 'المقارنات الكمية', sec: 'quant', prereqs: ['pct', 'geo'] },
+    { id: 'word', name: 'المسائل اللفظية', sec: 'quant', prereqs: ['alg', 'pct'] },
+    { id: 'analogy', name: 'التناظر اللفظي', sec: 'verbal', prereqs: ['odd'] },
+    { id: 'error', name: 'الخطأ السياقي', sec: 'verbal', prereqs: ['completion'] },
+    { id: 'reading', name: 'استيعاب المقروء', sec: 'verbal', prereqs: ['analogy', 'error'] }
+  ];
+  var SK_NAMES = {
+    arith: 'الحساب', pct: 'النسب والتناسب', alg: 'الجبر والمعادلات', geo: 'الهندسة',
+    stats: 'الإحصاء وتحليل البيانات', seq: 'المتتاليات والأنماط', compare: 'المقارنات الكمية',
+    word: 'المسائل اللفظية', odd: 'المفردة الشاذة', analogy: 'التناظر اللفظي',
+    completion: 'إكمال الجمل', error: 'الخطأ السياقي', reading: 'استيعاب المقروء'
+  };
+
+  /* ---- 4. Skill Confidence & Freshness Meter ---- */
+  function skillConfidence(n, lastTs) {
+    var days = lastTs ? Math.floor((Date.now() - lastTs) / 86400000) : null;
+    if (!n || n < 3) return { tier: 'low0', label: 'بيانات غير كافية', cls: 'oy8-pill', n: n || 0, days: days };
+    if (n < 6) return { tier: 'low', label: 'ثقة منخفضة', cls: 'oy8-pill-warn', n: n, days: days };
+    if (n < 12) return { tier: 'mid', label: 'ثقة متوسطة', cls: 'oy8-pill-info', n: n, days: days };
+    if (days !== null && days > 21) return { tier: 'stale', label: 'تحتاج تنشيط', cls: 'oy8-pill-warn', n: n, days: days };
+    return { tier: 'high', label: 'ثقة عالية', cls: 'oy8-pill-ok', n: n, days: days };
+  }
+
+  /* ---- 5. Prerequisite Gap Detector ---- */
+  function detectGaps(skillMap) {
+    var gaps = [];
+    QUDURAT_PREREQS.forEach(function (node) {
+      var blockedBy = [];
+      node.prereqs.forEach(function (pid) {
+        var pm = skillMap[pid];
+        if (pm && pm.n >= 3 && pct(pm.ok, pm.n) < 60) {
+          blockedBy.push({ id: pid, name: SK_NAMES[pid] || pid, acc: pct(pm.ok, pm.n), n: pm.n });
+        }
+      });
+      if (blockedBy.length) {
+        gaps.push({ skill: node.id, name: node.name, sec: node.sec, blockedBy: blockedBy });
+      }
+    });
+    return gaps;
+  }
+
+  /* ---- 6. Attempt Comparison Engine ---- */
+  function summarizeAttempt(r) {
+    if (!r || !Array.isArray(r.answers) || !r.answers.length) return null;
+    var n = r.answers.length, ok = 0, qN = 0, qOk = 0, vN = 0, vOk = 0, tSum = 0, tN = 0;
+    var bySk = {};
+    r.answers.forEach(function (a) {
+      var isOk = a.x === true || a.correct === true || (window.oyIsCorrect ? window.oyIsCorrect(a) : false);
+      if (isOk) ok++;
+      var sec = a.sec || 'quant';
+      if (sec === 'verbal') { vN++; if (isOk) vOk++; }
+      else if (sec === 'quant') { qN++; if (isOk) qOk++; }
+      var t = Number(a.time != null ? a.time : (a.ms != null ? a.ms / 1000 : NaN));
+      if (t > 0 && t < 900) { tSum += t; tN++; }
+      var sk = a.skill || a.sk;
+      if (sk) {
+        if (!bySk[sk]) bySk[sk] = { n: 0, ok: 0 };
+        bySk[sk].n++; if (isOk) bySk[sk].ok++;
+      }
+    });
+    return {
+      n: n, ok: ok, acc: pct(ok, n),
+      qAcc: qN ? pct(qOk, qN) : null,
+      vAcc: vN ? pct(vOk, vN) : null,
+      avgSec: tN ? Math.round(tSum / tN) : null,
+      ts: r.ended || r.started || r.ts || 0,
+      bySk: bySk
+    };
+  }
+
+  function compareLastTwo(history) {
+    if (!Array.isArray(history) || history.length < 2) return null;
+    var curr = summarizeAttempt(history[history.length - 1]);
+    var prev = summarizeAttempt(history[history.length - 2]);
+    if (!curr || !prev) return null;
+    var improved = [], declined = [];
+    Object.keys(curr.bySk).forEach(function (sk) {
+      if (!prev.bySk[sk]) return;
+      var d = pct(curr.bySk[sk].ok, curr.bySk[sk].n) - pct(prev.bySk[sk].ok, prev.bySk[sk].n);
+      if (d >= 10) improved.push({ name: SK_NAMES[sk] || sk, delta: d });
+      else if (d <= -10) declined.push({ name: SK_NAMES[sk] || sk, delta: d });
+    });
+    return {
+      curr: curr, prev: prev,
+      accDelta: curr.acc - prev.acc,
+      qDelta: (curr.qAcc != null && prev.qAcc != null) ? curr.qAcc - prev.qAcc : null,
+      vDelta: (curr.vAcc != null && prev.vAcc != null) ? curr.vAcc - prev.vAcc : null,
+      speedDelta: (curr.avgSec != null && prev.avgSec != null) ? curr.avgSec - prev.avgSec : null,
+      improved: improved, declined: declined
+    };
+  }
+
+  /* ---- 7. Split Quant / Verbal Goals ---- */
+  function getTargets() {
+    return window.Oy9Safe.getLS(TARGETS_KEY, { quant: 85, verbal: 85 });
+  }
+  function saveTargets(obj) {
+    var t = {
+      quant: Math.min(100, Math.max(50, Number(obj.quant) || 85)),
+      verbal: Math.min(100, Math.max(50, Number(obj.verbal) || 85))
+    };
+    window.Oy9Safe.setLS(TARGETS_KEY, t);
+    return t;
+  }
+
+  function deltaBadge(d, unit, invert) {
+    if (d == null) return '<span class="oy9-delta flat">—</span>';
+    var good = invert ? d < 0 : d > 0;
+    var bad = invert ? d > 0 : d < 0;
+    var cls = good ? 'up' : bad ? 'down' : 'flat';
+    var arrow = d > 0 ? '▲ +' : d < 0 ? '▼ ' : '● ';
+    return '<span class="oy9-delta ' + cls + '">' + arrow + d + (unit || '%') + '</span>';
+  }
+
+  function collectSkillMap(hist) {
+    var m = {};
+    (hist || []).forEach(function (r) {
+      var ts = r.ended || r.started || r.ts || 0;
+      (r.answers || []).forEach(function (a) {
+        var sk = a.skill || a.sk;
+        if (!sk) return;
+        if (!m[sk]) m[sk] = { n: 0, ok: 0, lastTs: 0 };
+        m[sk].n++;
+        if (a.x === true || a.correct === true || (window.oyIsCorrect && window.oyIsCorrect(a))) m[sk].ok++;
+        if (ts > m[sk].lastTs) m[sk].lastTs = ts;
+      });
+    });
+    return m;
+  }
+
+  function getHistory() {
+    try {
+      if (window.Oy6 && typeof Oy6.getRealStats === 'function') return Oy6.getRealStats().history || [];
+      if (window.Store && typeof Store.history === 'function') return Store.history() || [];
+    } catch (e) {}
+    return [];
+  }
+
+  /* ---- Inject Attempt Comparison & Gaps Cards onto Dashboard ---- */
+  function injectDashboardV9() {
+    var h = (location.hash || '#/').split('?')[0];
+    if (['#/dashboard', '#/progress', '#/student-dashboard', '#/stats'].indexOf(h) === -1) return;
+    var page = document.querySelector('#app .oy8-page');
+    if (!page || document.getElementById('oy9-intel-panel')) return;
+
+    var hist = getHistory();
+    var cmp = compareLastTwo(hist);
+    var sm = collectSkillMap(hist);
+    var gaps = detectGaps(sm);
+    var targets = getTargets();
+
+    var cmpHtml = cmp
+      ? '<div class="oy9-g4">' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>تغيّر الدقة</span></div><div class="oy8-kpi-val">' + deltaBadge(cmp.accDelta, '%') + '</div><div class="oy8-kpi-foot">' + cmp.prev.acc + '% ← ' + cmp.curr.acc + '%</div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>الكمي</span></div><div class="oy8-kpi-val">' + deltaBadge(cmp.qDelta, '%') + '</div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>اللفظي</span></div><div class="oy8-kpi-val">' + deltaBadge(cmp.vDelta, '%') + '</div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>السرعة (ث/س)</span></div><div class="oy8-kpi-val">' + deltaBadge(cmp.speedDelta, 'ث', true) + '</div></div>' +
+        '</div>' +
+        ((cmp.improved.length || cmp.declined.length)
+          ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">' +
+              cmp.improved.map(function (x) { return '<span class="oy8-pill oy8-pill-ok">▲ تحسّنت: ' + esc(x.name) + ' (+' + x.delta + '%)</span>'; }).join('') +
+              cmp.declined.map(function (x) { return '<span class="oy8-pill oy8-pill-err">▼ تراجعت: ' + esc(x.name) + ' (' + x.delta + '%)</span>'; }).join('') +
+            '</div>' : '')
+      : '<p class="oy8-sub">أكمل اختبارين على الأقل لتظهر مقارنة التطوّر بين آخر محاولتين تلقائيًا.</p>';
+
+    var gapsHtml = gaps.length
+      ? gaps.map(function (g) {
+          return '<div class="oy9-gap-row"><div><b>' + esc(g.name) + '</b><div class="oy8-sub">المتطلب السابق الذي يحتاج تعزيزًا: ' +
+            g.blockedBy.map(function (b) { return esc(b.name) + ' (' + b.acc + '% من ' + b.n + ' س)'; }).join('، ') +
+            '</div></div><a class="oy8-btn oy8-btn-sm oy8-btn-gold" href="#/knowledge">عالج الفجوة</a></div>';
+        }).join('')
+      : '<p class="oy8-sub">لا توجد فجوات متطلبات سابقة مكتشفة حاليًا (تُفحص الفجوات عند توفر 3 محاولات فأكثر في المهارة الأساسية).</p>';
+
+    var wrap = document.createElement('div');
+    wrap.id = 'oy9-intel-panel';
+    wrap.innerHTML =
+      '<section class="oy9-card gold">' +
+        '<div class="oy9-head"><h3>⇄ مقارنة آخر محاولتين (القدرات)</h3><span class="oy8-pill oy8-pill-gold">v9.0 Analytics</span></div>' +
+        cmpHtml +
+      '</section>' +
+      '<section class="oy9-card">' +
+        '<div class="oy9-head"><h3>⚠ محرك اكتشاف الفجوات التعليمية</h3><span class="oy8-pill oy8-pill-info">متطلبات سابقة</span></div>' +
+        gapsHtml +
+      '</section>' +
+      '<section class="oy9-card">' +
+        '<div class="oy9-head"><h3>🎯 أهدافك المتدرّجة للكمي واللفظي</h3><span class="oy8-sub">تقديرات إرشادية غير مضمونة</span></div>' +
+        '<div class="oy9-g2">' +
+          '<div class="oy8-field"><label>هدف القسم الكمي (%)</label><input id="oy9-tg-q" type="number" min="50" max="100" value="' + targets.quant + '"></div>' +
+          '<div class="oy8-field"><label>هدف القسم اللفظي (%)</label><input id="oy9-tg-v" type="number" min="50" max="100" value="' + targets.verbal + '"></div>' +
+        '</div>' +
+        '<button type="button" class="oy8-btn oy8-btn-gold oy8-btn-sm" id="oy9-tg-save">✓ حفظ الأهداف</button>' +
+        ' <a class="oy8-btn oy8-btn-sm" href="#/bank-qa" style="margin-right:6px">🛠 تقرير جودة البنك (مطور)</a>' +
+      '</section>';
+    page.appendChild(wrap);
+
+    var sb = document.getElementById('oy9-tg-save');
+    if (sb) sb.onclick = function () {
+      saveTargets({ quant: document.getElementById('oy9-tg-q').value, verbal: document.getElementById('oy9-tg-v').value });
+      if (window.Oy6 && Oy6.toast) Oy6.toast('✓ تم حفظ أهداف الكمي واللفظي');
+    };
+  }
+
+  /* ---- Developer Question Bank Quality Center (#/bank-qa) ---- */
+  function renderBankQA() {
+    var app = document.getElementById('app'); if (!app) return;
+    var q = BANK_AUDIT.quant || {}, v = BANK_AUDIT.verbal || {};
+    app.innerHTML =
+      '<div class="oy8-page" dir="rtl">' +
+        '<section class="oy8-card oy8-card-gold">' +
+          '<span class="oy8-pill oy8-pill-gold">Developer Internal Tool · Read-Only</span>' +
+          '<h1 style="margin:8px 0 4px;font-size:1.5rem;font-weight:900">مركز جودة بنك الأسئلة (القدرات)</h1>' +
+          '<p class="oy8-sub">فحص قراءة فقط دون تعديل أي سؤال أو إجابة أو شرح ثابت. بنكا الكمي واللفظي محميان ببصمة SHA-256.</p>' +
+        '</section>' +
+        '<div class="oy9-g2">' +
+          '<div class="oy8-card"><h3>📐 بنك الكمي (quant-bank.js)</h3>' +
+            '<div class="oy8-g2" style="margin-top:10px">' +
+              '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>إجمالي الأسئلة</span></div><div class="oy8-kpi-val">' + (q.total || 0) + '</div></div>' +
+              '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>تكرار نصوص</span></div><div class="oy8-kpi-val" style="color:var(--ds-ok)">' + (q.dup_texts || 0) + '</div></div>' +
+              '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>بلا تصنيف مهارة</span></div><div class="oy8-kpi-val" style="color:var(--ds-warn)">' + (q.missing_skill || 0) + '</div></div>' +
+              '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>بلا شرح</span></div><div class="oy8-kpi-val" style="color:var(--ds-warn)">' + (q.missing_exp || 0) + '</div></div>' +
+            '</div>' +
+            '<p class="oy8-sub" style="margin-top:10px">خيارات تالفة: <b>' + (q.bad_opts || 0) + '</b> · مؤشر إجابة خاطئ: <b>' + (q.bad_ans || 0) + '</b></p>' +
+          '</div>' +
+          '<div class="oy8-card"><h3>📖 بنك اللفظي (verbal-bank.js)</h3>' +
+            '<div class="oy8-g2" style="margin-top:10px">' +
+              '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>إجمالي الأسئلة</span></div><div class="oy8-kpi-val">' + (v.total || 0) + '</div></div>' +
+              '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>تكرار نصوص</span></div><div class="oy8-kpi-val" style="color:var(--ds-warn)">' + (v.dup_texts || 0) + '</div></div>' +
+              '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>بلا تصنيف مهارة</span></div><div class="oy8-kpi-val" style="color:var(--ds-ok)">' + (v.missing_skill || 0) + '</div></div>' +
+              '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>بلا شرح</span></div><div class="oy8-kpi-val" style="color:var(--ds-ok)">' + (v.missing_exp || 0) + '</div></div>' +
+            '</div>' +
+            '<p class="oy8-sub" style="margin-top:10px">خيارات تالفة: <b>' + (v.bad_opts || 0) + '</b> · مؤشر إجابة خاطئ: <b>' + (v.bad_ans || 0) + '</b></p>' +
+          '</div>' +
+        '</div>' +
+        '<a class="oy8-btn oy8-btn-sm" href="#/dashboard" style="align-self:flex-start">← العودة للوحة الطالب</a>' +
+      '</div>';
+  }
+
+  window.Oy9Intel = {
+    skillConfidence: skillConfidence,
+    detectGaps: detectGaps,
+    compareLastTwo: compareLastTwo,
+    getTargets: getTargets,
+    saveTargets: saveTargets,
+    renderBankQA: renderBankQA,
+    BANK_AUDIT: BANK_AUDIT
+  };
+
+  function onRoute() {
+    var h = (location.hash || '#/').split('?')[0];
+    if (h === '#/bank-qa') setTimeout(renderBankQA, 100);
+    else if (['#/dashboard', '#/progress', '#/student-dashboard', '#/stats'].indexOf(h) !== -1) setTimeout(injectDashboardV9, 240);
+  }
+  var appEl = document.getElementById('app');
+  if (appEl) {
+    new MutationObserver(function () {
+      var h = (location.hash || '#/').split('?')[0];
+      if (['#/dashboard', '#/progress', '#/student-dashboard', '#/stats'].indexOf(h) !== -1) setTimeout(injectDashboardV9, 80);
+    }).observe(appEl, { childList: true });
+  }
+  window.addEventListener('hashchange', onRoute);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { window.Oy9Perf.mark('domReady'); onRoute(); });
+  else { window.Oy9Perf.mark('domReady'); onRoute(); }
 })();
 </script>
 
