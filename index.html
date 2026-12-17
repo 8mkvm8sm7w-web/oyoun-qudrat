@@ -2901,7 +2901,7 @@ window.OYOUN_FEATURES = Object.assign({ tahsili: true, otherTests: false }, wind
     }, 250);
   }
 
-  function lightbox(src) { const d = document.createElement('div'); d.className = 'lightbox'; d.innerHTML = '<img loading="lazy" decoding="async" alt="">'; d.firstChild.src = src; d.onclick = () => d.remove(); document.body.appendChild(d); }
+  function lightbox(src) { if (window.oyOpenLightbox) return window.oyOpenLightbox(src); }
 
   function skillRows(skills, overall) {
     const rows = Object.entries(skills).sort((a, b) => a[1].theta - b[1].theta);
@@ -6487,8 +6487,7 @@ APP.removeAttribute('inert');/* fixed: legacy .ov hidden by v6/v7 */setTimeout(f
       var im = app.querySelector('.o31-qimg');
       im.src = q.img;
       im.onclick = function () {
-        var w = window.open('');
-        if (w) { w.document.write('<img loading="lazy" decoding="async" src="' + q.img + '" style="max-width:100%">'); }
+        if (window.oyOpenLightbox) window.oyOpenLightbox(q.img);
       };
     }
 
@@ -10808,8 +10807,12 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
 .oy-u-bar>span{display:block;height:100%;background:linear-gradient(90deg,#D6AE63,#f0ce66);border-radius:99px}
 .oy-u-note{font-size:.8rem;color:var(--oy-muted,#94a3b8);padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px dashed rgba(212,175,55,.35)}
 .oy-u-nav{display:flex;flex-wrap:wrap;gap:6px}
-.oy-lightbox{position:fixed;inset:0;background:rgba(5,10,20,.9);z-index:12000;display:flex;align-items:center;justify-content:center;padding:18px;cursor:zoom-out}
-.oy-lightbox img{max-width:95vw;max-height:92vh;border-radius:12px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.oy-lightbox,.lightbox{position:fixed;inset:0;background:rgba(7,13,26,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(68px + env(safe-area-inset-top,0px)) 16px calc(52px + env(safe-area-inset-bottom,0px));box-sizing:border-box;cursor:zoom-out;overscroll-behavior:contain}
+.oy-lightbox img,.lightbox img{max-width:96vw;max-height:calc(100vh - 140px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 140px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));object-fit:contain;border-radius:12px;background:#fff;padding:6px;box-shadow:0 20px 60px rgba(0,0,0,.65);cursor:default}
+.oy-lb-bar{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));inset-inline-start:12px;inset-inline-end:12px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;z-index:100000}
+.oy-lb-close{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:96px;padding:0 18px;border-radius:999px;border:1.5px solid #D6AE63;background:#101B32;color:#EAF0F8;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.oy-lb-close:hover,.oy-lb-close:focus-visible{background:#D6AE63;color:#101B32;outline:none}
+.oy-lb-hint{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(16,27,50,.88);border:1px solid rgba(214,174,99,.35);color:#EAF0F8;font-size:13px;white-space:nowrap;pointer-events:none;z-index:100000}
 .oy-bk-modal{position:fixed;inset:0;background:rgba(5,10,20,.78);z-index:12050;display:flex;align-items:center;justify-content:center;padding:16px}
 .oy-bk-box{max-width:520px;width:100%;background:var(--oy-surface,var(--ds-surface));border:1px solid rgba(212,175,55,.5);border-radius:18px;padding:20px;color:var(--oy-text,#f8fafc);max-height:90vh;overflow:auto}
 .oy-u-slider{width:100%;accent-color:#D6AE63}
@@ -11322,16 +11325,108 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
     calc();
   }
 
-  /* ---------- 8) Image Lightbox & Route Integration ---------- */
-  document.addEventListener('click', function (ev) {
-    var img = ev.target && ev.target.closest ? ev.target.closest('.oy-zoomable') : null;
-    if (!img || !img.src) return;
-    var lb = document.createElement('div');
-    lb.className = 'oy-lightbox';
-    lb.innerHTML = '<img src="' + esc(img.src) + '" alt="معاينة مكبّرة">';
-    lb.onclick = function () { lb.remove(); };
-    document.body.appendChild(lb);
-  });
+  /* ---------- 8) Unified Image Lightbox & Route Integration ---------- */
+  (function () {
+    var activeLb = null;
+    var activeKeyFn = null;
+    var activePopFn = null;
+    var prevOverflow = '';
+
+    function isSafeImgUrl(u) {
+      if (!u || typeof u !== 'string') return false;
+      var s = u.trim();
+      if (/^data:image\//i.test(s)) return true;
+      if (/^https?:\/\//i.test(s)) return true;
+      if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) return true;
+      return false;
+    }
+
+    function closeLightbox(fromPop) {
+      if (!activeLb) return;
+      var el = activeLb;
+      activeLb = null;
+      if (activeKeyFn) { document.removeEventListener('keydown', activeKeyFn); activeKeyFn = null; }
+      if (activePopFn) { window.removeEventListener('popstate', activePopFn); activePopFn = null; }
+      document.body.style.overflow = prevOverflow;
+      if (el.parentNode) el.parentNode.removeChild(el);
+      if (!fromPop && el.dataset && el.dataset.oyPushed === '1') {
+        try { if (history.state && history.state.oyLightbox) history.back(); } catch (e) {}
+      }
+    }
+
+    window.oyCloseLightbox = closeLightbox;
+    window.oyOpenLightbox = function (src, alt) {
+      if (!isSafeImgUrl(src)) return null;
+      closeLightbox(true);
+
+      var lb = document.createElement('div');
+      lb.className = 'oy-lightbox';
+      lb.setAttribute('role', 'dialog');
+      lb.setAttribute('aria-modal', 'true');
+      lb.setAttribute('aria-label', 'معاينة الصورة المكبّرة');
+
+      var bar = document.createElement('div');
+      bar.className = 'oy-lb-bar';
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'oy-lb-close';
+      btn.setAttribute('aria-label', 'إغلاق الصورة');
+      btn.textContent = '✕ إغلاق';
+      btn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        closeLightbox(false);
+      });
+      bar.appendChild(btn);
+
+      var img = document.createElement('img');
+      img.decoding = 'async';
+      img.alt = alt || 'معاينة مكبّرة';
+      img.src = src;
+
+      var hint = document.createElement('div');
+      hint.className = 'oy-lb-hint';
+      hint.textContent = 'اضغط «إغلاق» أو خارج الصورة أو زر Esc للرجوع';
+
+      lb.appendChild(bar);
+      lb.appendChild(img);
+      lb.appendChild(hint);
+
+      lb.addEventListener('click', function (ev) {
+        if (ev.target === lb || ev.target === bar) closeLightbox(false);
+      });
+
+      prevOverflow = document.body.style.overflow || '';
+      document.body.style.overflow = 'hidden';
+      activeLb = lb;
+      document.body.appendChild(lb);
+
+      activeKeyFn = function (ev) {
+        if (ev.key === 'Escape' || ev.key === 'Esc') {
+          ev.preventDefault();
+          closeLightbox(false);
+        }
+      };
+      document.addEventListener('keydown', activeKeyFn);
+
+      try {
+        history.pushState({ oyLightbox: 1 }, '');
+        lb.dataset.oyPushed = '1';
+        activePopFn = function () { closeLightbox(true); };
+        window.addEventListener('popstate', activePopFn);
+      } catch (e) {}
+
+      try { btn.focus(); } catch (e) {}
+      return lb;
+    };
+
+    document.addEventListener('click', function (ev) {
+      var img = ev.target && ev.target.closest ? ev.target.closest('.oy-zoomable, .oyfm-qimg') : null;
+      if (!img || !img.src) return;
+      ev.preventDefault();
+      window.oyOpenLightbox(img.src, img.alt || 'معاينة مكبّرة');
+    });
+  })();
 
   var EXTRA_ROUTES = {
     '#/knowledge': renderKnowledgeMap,
