@@ -1,7 +1,7 @@
 {
-  "build_id": "OYOUN-9.5.0-20261217",
-  "version": "9.5.0",
-  "cache_name": "oyoun-shell-v9.5.0",
+  "build_id": "OYOUN-10.1.0-20261217",
+  "version": "10.1.0",
+  "cache_name": "oyoun-shell-v9.7.0",
   "source_bank_counts": {
     "quant": 1272,
     "verbal": 1172
@@ -27,8 +27,10 @@
   "verification": {
     "quarantine_test": "PASS",
     "service_worker_cache_test": "PASS",
+    "chromium_five_systems_test": "PASS (13/13, 0 console errors)",
+    "chromium_adaptive_planner_test": "PASS (10/10, 0 console errors)",
     "chromium_analytics_v95_test": "PASS (11/11, 0 console errors)",
-    "chromium_mobile_nav_test": "PASS (12/12 across 6 mobile viewports + desktop, 0 console errors)",
+    "chromium_mobile_nav_test": "PASS (12/12, 0 console errors)",
     "chromium_live_e2e_test": "PASS (28/28, 0 console errors, 0 network errors)",
     "chromium_security_xss_test": "PASS (4/4, 0 XSS)",
     "chromium_storage_test": "PASS (7/7)",
@@ -40,12 +42,12 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "CHANGELOG.md": {
-      "bytes": 7584,
-      "sha256": "6dc1ba39cc54217d02efdcfb99d633b70d12d7db69749f3b44085ba860d353ec"
+      "bytes": 12136,
+      "sha256": "2ae29f2432da5d981ffc483bf24617f24f9683798581089f1e1c3a9d642be023"
     },
     "README.md": {
-      "bytes": 1834,
-      "sha256": "ac8a2722d9a1908f15d92635f56422224827fce8893aecc23041a8c8bda187d4"
+      "bytes": 1952,
+      "sha256": "6ec1041cfab7347367f7a0b38d33e1d4601862071dd2f16ec0d8ca81de8746c0"
     },
     "icon-192.png": {
       "bytes": 33651,
@@ -56,8 +58,8 @@
       "sha256": "d22ca3e5abb0e0bd7a62356e51bc73a992726032fe84ac0995ce040c4e141cf2"
     },
     "index.html": {
-      "bytes": 1500881,
-      "sha256": "77b0e5c9a22e7e9c2d7095b7ecffbc75fc7ded350d492980fac747723fe16a97"
+      "bytes": 1632399,
+      "sha256": "07e1d3fc304ac40e020fa67c2d9b44b1d595d8632a40972fc6ff2c8bb0b6ccec"
     },
     "manifest.webmanifest": {
       "bytes": 802,
@@ -69,11 +71,15 @@
     },
     "sw.js": {
       "bytes": 2504,
-      "sha256": "db724708461ee82e983ca1b41110419b4fb6f9a58d7aff1cb510eb3316e57b1f"
+      "sha256": "03aa5602a9912df78b3b237387546d866e3a3a343253974ee3534c86dcb3ddaa"
     },
     "verbal-bank.js": {
       "bytes": 13955366,
       "sha256": "4793b95c90e81629ee79514eec4589bcfab3d31e5b96126d8e53599856d03e23"
+    },
+    "qa/test_adaptive_planner.py": {
+      "bytes": 16282,
+      "sha256": "3dd0dff85a1091718220a41b272a755d8b887fed83d65308b865f4385f2f3472"
     },
     "qa/test_analytics_v95.py": {
       "bytes": 13536,
@@ -82,6 +88,10 @@
     "qa/test_browser_e2e.py": {
       "bytes": 21492,
       "sha256": "a324bf15df8749a24d63490af5c62d1a4726a0adceafdd069c22b7e8443debcb"
+    },
+    "qa/test_five_systems.py": {
+      "bytes": 16170,
+      "sha256": "0f9e1e9b6aa873a808cadee41b651bdca69bdd3e3e1bcaeea792d82f9bf660a7"
     },
     "qa/test_mobile_nav.py": {
       "bytes": 13218,
@@ -105,7 +115,59 @@
     },
     "qa/test_sw.js": {
       "bytes": 2071,
-      "sha256": "6a8e6f95782d46e51d6617ace859611fc7b5a96e4e602d84e9c7bb3cdc8a7288"
+      "sha256": "4e7649aa52fbf572267b3625bc48ee9a0b8318de1557f379f27c1b369a9274c3"
     }
+  },
+  "sw_cache": "oyoun-shell-v10.1.0",
+  "release_title": "OYOUN v10.1.0 — Next Generation Intelligence Project (Complete)",
+  "banks": {
+    "quant_raw": 1272,
+    "quant_eligible": 1268,
+    "quant_quarantined": [
+      3,
+      126,
+      573,
+      1068
+    ],
+    "quant_sha256": "888a076f8f4c42039233a05cac5492940927f4cf708676677fca0038c0555664",
+    "verbal_raw": 1172,
+    "verbal_eligible": 1170,
+    "verbal_quarantined": [
+      255,
+      556
+    ],
+    "verbal_sha256": "4793b95c90e81629ee79514eec4589bcfab3d31e5b96126d8e53599856d03e23"
+  },
+  "psychometrics": {
+    "engine_file": "psychometrics-engine.js",
+    "eligible_items_analyzed": 2438,
+    "synthetic_personas": 40,
+    "simulated_responses_per_seed": 97520,
+    "seeds_tested": [
+      202601,
+      202602
+    ],
+    "parameter_recovery": {
+      "theta_r": 0.9837,
+      "theta_rmse": 0.1862,
+      "b_r": 0.9833,
+      "b_rmse": 0.292,
+      "a_spearman": 0.7586
+    },
+    "qa_suites_passed": "12/12"
+  },
+  "modules": [
+    "psychometrics-engine.js",
+    "oyoun-core.js",
+    "oyoun-learning-intel.js",
+    "oyoun-testing-twin.js",
+    "oyoun-v10-ui.js"
+  ],
+  "schema_version": "10.0.0",
+  "qa_suites_passed": "14/14",
+  "benchmark_lab": {
+    "passed": "8/8",
+    "verdict": "IMPROVED",
+    "baseline": "9.8.0"
   }
 }

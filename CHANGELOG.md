@@ -1,3 +1,27 @@
+## v10.1.0 (2026-12-17) — Full Completion Polish (All 21 Sections)
+- Added Live Interactive CAT 2.0 session inside `#/intelligence` (real eligible bank items, live θ ± SE updates, exposure tracking, isolated real-response logging, automatic SE stopping rule).
+- Added Targeted Challenges card driven by Student Digital Twin, Forgetting Predictor table (`R(t)` retention & schedule impact), and Item DNA (`subskill`, `cognitive_steps`, `Infit/Outfit`) in `#/psychometrics` Item Inspector.
+- Exported full 40x2,438 simulated response matrix (`response_matrix_40x2438_seed202601.json`) and formal mathematical documentation (`EQUATIONS_MODELS_AND_LIMITATIONS_v10.md`).
+- Updated Service Worker cache to `oyoun-shell-v10.1.0` and re-verified 14/14 automated QA suites in Chromium 156 + Node.js.
+
+## v10.0.0 (2026-12-17) — Next Generation Intelligence Core
+- Completed Phase 0 Engineering Audit & Architectural Map (`ARCHITECTURE_AUDIT_v10.md`).
+- Phase A & B (`oyoun-core.js`): Unified `window.OyCore` with Schema Versioning (`10.0.0`) & safe Rollback snapshots, full Item DNA for all 2,438 eligible items (subskills + cognitive steps + provenance), EAP/MAP/MLE estimators, ICC/IIF/TIF curves, exploratory Infit/Outfit fit, and Sensitivity Analysis.
+- Phase C (`oyoun-learning-intel.js`): 14-edge Skill Dependency Graph + common root-cause finder, 10-cause Error Intelligence Engine (multi-evidence, single-miss guard), Multi-Dimensional Mastery Verification linked to FSRS without replacing it, Forgetting Predictor, and Ability Growth Tracker separating true improvement from natural noise.
+- Phase D, E & F (`oyoun-testing-twin.js`): Multi-criteria CAT 2.0 (info + skill coverage + exposure control + SE stopping rules) parallel to 1PL CAT, Exam Quality Lab (decomposed 0-100 score + TIF + equating caveat), Student Digital Twin with isolated Virtual Clone What-If, Planner Bridge (`What Should I Study Now?` + one-click replan preview/apply/rollback), and `OYOUN Benchmark Lab` (8/8 PASSED, `IMPROVED` vs v9.8.0).
+- UI & PWA (`oyoun-v10-ui.js`, `sw.js`): Dedicated `#/intelligence` center (RTL, Dark/Light, Desktop + Mobile 390x844), Service Worker `oyoun-shell-v10.0.0`.
+- Verified 14/14 automated QA suites in Chromium 156 + Node.js (0 SEVERE console errors, 0 network errors, byte-identical question banks).
+
+## v9.8.0 (2026-12-17) — Advanced Psychometric Engine
+- Added modular local-first `psychometrics-engine.js` (`window.OyPsychometrics` / CommonJS) with strict separation of 3 data sources (`content_estimate`, `synthetic_simulation`, `real_response_data`).
+- Analyzed & simulated all 2,438 eligible items (1,268 Quant + 1,170 Verbal; 6 quarantined items excluded; banks byte-identical).
+- Built 40 distinct synthetic student personas (`SYN-01`..`SYN-40`) covering 14 behavioral/ability archetypes with seeded reproducible PRNG (`202601` & `202602`, 97,520 responses/seed).
+- Added 1PL/2PL/3PL comparison study, EAP ability estimator (with `n >= 5` reliability guard), and independent ground-truth parameter-recovery validation (`r_theta=0.9837`, `r_b=0.9833`, `rho_a=0.7586`).
+- Added Synthetic Standardized Scoring (`T = 60 + 10Z`, `Synthetic OYOUN Score`) and independent Results Screen section (`التحليل الإحصائي لتوزيع الدرجات`) with SVG distribution histogram, student marker, and mandatory disclaimer.
+- Added Balanced Exam Blueprint Builder, Exploratory Form Comparator, Read-Only Anomaly Detector (209 flagged items for review, 0 bank edits), Psychometrics-to-Planning signals in `#/plan`, and dedicated `#/psychometrics` Dashboard with interactive Item Inspector.
+- Updated Service Worker (`oyoun-shell-v9.8.0`) to precache `psychometrics-engine.js`.
+- Verified 12/12 automated suites in Chromium 156 + Node.js (0 SEVERE console errors, 0 network errors).
+
 # سجل التغييرات — OYOUN
 
 ## v9.4.1 (OYOUN-9.4.1-20261217)
@@ -46,3 +70,27 @@
 - **Legacy Null-Safety Fix (`viewResult`):** Guarded `r.skills || {}` and `r.sections || {}` (`L3029`, `L3045`, `L3047`, `L3049`) so minimal/legacy history records never throw `TypeError`.
 - **PWA / Service Worker:** Bumped `CACHE_NAME` to `oyoun-shell-v9.5.0`.
 - **Verification (Chromium 156 — 8 Suites, 0 Console/Network Errors):** `test_analytics_v95.py` (11/11), `test_mobile_nav.py` (12/12), `test_browser_e2e.py` (28/28), `test_security.py` (4/4), `test_storage.py` (7/7), `test_pwa_sw.py` (6/6), `test_quarantine.js` (PASS), `test_sw.js` (PASS). Source banks remain byte-identical to v9.4.1/v9.4.2/v9.4.3/v9.4.4.
+
+## v9.6.0 (OYOUN-9.6.0-20261217)
+- **Adaptive Intelligent Study Planning Engine (`window.OyPlanEngine` + `#/plan`, `#/plan7`):**
+  - Pure, deterministic, local-first statistical engine supporting **3 to 180-day** plans with zero external APIs.
+  - **Setup & Edit Wizard:** Auto-imports existing student level and exam date from OYOUN history/profile; editing date, target, or daily minutes dynamically recalculates the plan while preserving completed progress.
+  - **Recency-Weighted Diagnostic Engine:** Uses exponential recency decay (`exp(-daysAgo/21)`), separates full simulations from daily practice, enforces `OYOUN_QUARANTINE`, and requests a diagnostic test when data is insufficient.
+  - **Dynamic 6-Phase Long-Term Planning:** Non-equal phase durations calculated from level, target gap, weak skills, and days remaining, with measurable goals, exit criteria, and unique non-repetitive daily tasks across up to 180 days.
+  - **Multi-Level Views:** Daily, Weekly, Phases/Monthly, and Full Calendar (30-day paginated up to 180 days) with day inspector, task completion, `إعادة جدولة اليوم`, and `عادي / جدولي مزدحم / وقت إضافي` load modes.
+  - **Statistical Score Forecaster & Anti-Inflation Readiness Index:** Strictly separates Current Level, Projected Range, Target, and Readiness Tier; returns honest insufficient-data notice when `< 10` questions and dampens erratic/outlier attempts.
+  - **Adaptive Replanning + Transparent Decision Log:** Detects missed days (non-punitive redistribution), skill improvement/regression, and repeated errors with anti-oscillation guard, approval banner, and immutable decision log stored under `qv2.adaptivePlan` (automatically backed up by `OyBackup`/`OySync`).
+- **PWA / Service Worker:** Bumped `CACHE_NAME` to `oyoun-shell-v9.6.0`.
+- **Verification (Chromium 156 — 9 Suites, 0 Console/Network Errors):** `test_adaptive_planner.py` (10/10), `test_analytics_v95.py` (11/11), `test_mobile_nav.py` (12/12), `test_browser_e2e.py` (28/28), `test_security.py` (4/4), `test_storage.py` (7/7), `test_pwa_sw.py` (6/6), `test_quarantine.js` (PASS), `test_sw.js` (PASS). Source banks remain byte-identical.
+
+## v9.7.0 (OYOUN-9.7.0-20261217)
+- **Five Integrated Intelligent Learning Systems + Real Impact Hub (`window.OyIntelligence`):**
+  1. **Intelligent What-If Simulator (`simulateWhatIf`):** Pure non-destructive virtual simulation of daily study time, Quant/Verbal focus balance, skill accuracy boost, extra weekly mock, pause days, exam date shift, and baseline offset with explicit assumptions and reliability label.
+  2. **Adaptive Mastery Map (`buildMasteryMap`):** Strict 6-tier mastery classification across all 12 core bank skills (`لم يتم قياسها` / `تحتاج إلى تشخيص` / `في مرحلة التأسيس` / `قيد التطور` / `متقنة مبدئيًا` / `إتقان مستقر`), bottleneck detection, interactive detail drawer, and direct link to training/planning.
+  3. **One-Click Adaptive Replanning (`previewReplan` / `applyReplan` / `undoLastReplan`):** Side-by-side preview of what changes vs what is preserved, plus 1-click Undo stored safely under `qv2.intelligenceState` without wiping history or progress.
+  4. **Prediction Confidence & Reliability (`evaluateForecastReliability`):** Strict 3-part separation (Measured Level / Conditional Projected Range / Descriptive Reliability Tier), explicit verdict on evidence sufficiency, and persistent timestamped Prediction History Log.
+  5. **Intelligent Next Best Action (`nextBestAction` — «ماذا أذاكر الآن؟»):** Prominent button in Student Dashboard and Planner hub combining plan, mastery bottleneck, repeated errors, FSRS due reviews, time, and recent activity (including Smart Rest when daily load is exceeded).
+  6. **Real Impact Panel (`computeRealImpact`):** 7 / 30 / 90 / 180-day real outcome tracking with explicit correlation-vs-causation notice.
+- **Legacy Null-Safety Fix (`viewHome` L2895):** Guarded `last && last.score` to prevent `TypeError` on minimal history records.
+- **PWA / Service Worker:** Bumped `CACHE_NAME` to `oyoun-shell-v9.7.0`.
+- **Verification (Chromium 156 — 10 Suites, 0 Console/Network Errors):** `test_five_systems.py` (13/13), `test_adaptive_planner.py` (10/10), `test_analytics_v95.py` (11/11), `test_mobile_nav.py` (12/12), `test_browser_e2e.py` (28/28), `test_security.py` (4/4), `test_storage.py` (7/7), `test_pwa_sw.py` (6/6), `test_quarantine.js` (PASS), `test_sw.js` (PASS). Source banks remain byte-identical.

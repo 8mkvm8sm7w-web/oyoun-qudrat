@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="oyoun-build-id" content="OYOUN-9.5.0-20261217">
+<meta name="oyoun-build-id" content="OYOUN-10.1.0-20261217">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101B32">
 <link rel="manifest" href="manifest.webmanifest">
@@ -2293,6 +2293,11 @@ input:focus, select:focus, textarea:focus {
 })();
 </script>
 <script src="quant-bank.js"></script>
+<script src="psychometrics-engine.js"></script>
+<script src="oyoun-core.js"></script>
+<script src="oyoun-learning-intel.js"></script>
+<script src="oyoun-testing-twin.js"></script>
+<script src="oyoun-v10-ui.js"></script>
 <script id="oy-quarantine-registry">/* ===== OYOUN v9.4.2 — Quarantine Registry (read-only, release-controlled) =====
    Keeps the 6 owner-designated conflicting items excluded from Bank / CAT / FSRS /
    training / exam / stats / prediction pools WITHOUT touching either source bank.
@@ -2893,7 +2898,7 @@ window.OYOUN_FEATURES = Object.assign({}, window.OYOUN_FEATURES || {}, { tahsili
           <div class="modes">${Object.entries(MODES).map(([k, m]) => `<button class="mode ${k === 'std' ? 'rec' : ''}" data-mode="${k}"><b>${m.name}</b><span>${m.desc}</span></button>`).join('')}</div>
         </div>
         <div class="card">
-          ${last ? `<div class="muted small">آخر نطاق تقديري لدرجتك (تقريبي)</div>${Charts.gauge(last.score.score, last.score.low, last.score.high)}
+          ${last && last.score ? `<div class="muted small">آخر نطاق تقديري لدرجتك (تقريبي)</div>${Charts.gauge(last.score.score, last.score.low, last.score.high)}
             <div class="row" style="justify-content:center"><span class="pill"><bdi dir="ltr">θ = ${last.theta.toFixed(2)} ± ${last.se.toFixed(2)}</bdi></span><a class="btn sm" href="#/result/${esc(last.id)}">التفاصيل</a></div>`
             : `<div class="empty" style="padding:20px 6px"><div style="font-size:2.4rem">🎯</div><h3>ابدأ باختبار تشخيصي</h3><p class="small">الوضع القياسي يستغرق 20–30 دقيقة تقريبًا ويعطيك تقديرًا أوليًا لدرجتك.</p></div>`}
         </div>
@@ -15834,6 +15839,2745 @@ body.oy3 #oy3-main { padding-top: 0 !important; padding-bottom: 0 !important; ma
   }
   setTimeout(runEnhancers, 350);
   setTimeout(runEnhancers, 900);
+})();
+</script>
+
+<style id="oy-v96-planner-css">
+/* ==========================================================================
+   OYOUN v9.6.0 — ADAPTIVE INTELLIGENT STUDY PLANNING ENGINE UI
+   Midnight Navy #101B32 | Royal Gold #D6AE63 | Deep Slate #202D47 | Soft Cloud #EAF0F8
+   ========================================================================== */
+.oyp-wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 16px; }
+.oyp-card {
+  background: var(--ds-surface); border: 1px solid var(--ds-line);
+  border-radius: 20px; padding: 18px; box-shadow: var(--ds-shadow-sm);
+}
+.oyp-card.gold { border-color: var(--ds-line-gold); }
+.oyp-hero {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ds-surface) 92%, #D6AE63 8%), var(--ds-surface));
+  border: 1.5px solid var(--ds-line-gold); border-radius: 22px; padding: 20px;
+}
+.oyp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.oyp-head h1, .oyp-head h2, .oyp-head h3 { margin: 0; font-weight: 900; color: var(--ds-text); }
+.oyp-sub { font-size: 0.83rem; color: var(--ds-muted); line-height: 1.6; }
+.oyp-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+.oyp-kpi {
+  background: var(--ds-surface-2); border: 1px solid var(--ds-line); border-radius: 14px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 4px;
+}
+.oyp-kpi small { font-size: 0.76rem; color: var(--ds-muted); font-weight: 700; }
+.oyp-kpi strong { font-size: 1.25rem; font-weight: 900; color: var(--ds-text); font-variant-numeric: tabular-nums; }
+.oyp-g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.oyp-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.oyp-tabs {
+  display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 4px;
+  border-radius: 14px; background: var(--ds-surface-2); border: 1px solid var(--ds-line);
+}
+.oyp-tab {
+  border: 0; background: transparent; color: var(--ds-muted); padding: 8px 13px;
+  border-radius: 10px; font: inherit; font-size: 0.82rem; font-weight: 800;
+  cursor: pointer; min-height: 40px; transition: background 0.18s ease, color 0.18s ease;
+}
+.oyp-tab.active { background: var(--ds-gold-soft); color: var(--ds-gold); }
+.oyp-task {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 13px 14px; border-radius: 15px; border: 1px solid var(--ds-line);
+  background: var(--ds-surface-2); margin-bottom: 10px;
+}
+.oyp-task.done { border-color: color-mix(in srgb, #22A06B 55%, transparent); opacity: 0.84; }
+.oyp-task-l { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 220px; }
+.oyp-chk {
+  width: 24px; height: 24px; min-width: 24px; border-radius: 8px; border: 2px solid var(--ds-line-strong);
+  background: transparent; color: #fff; font-weight: 900; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; margin-top: 2px;
+}
+.oyp-task.done .oyp-chk { background: #22A06B; border-color: #22A06B; }
+.oyp-badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+  font-size: 0.74rem; font-weight: 800; border: 1px solid var(--ds-line); background: var(--ds-surface);
+}
+.oyp-badge.high { color: #E05252; border-color: color-mix(in srgb, #E05252 45%, transparent); }
+.oyp-badge.med { color: #D6AE63; border-color: var(--ds-line-gold); }
+.oyp-badge.ok { color: #22A06B; border-color: color-mix(in srgb, #22A06B 45%, transparent); }
+.oyp-badge.info { color: #4386D8; border-color: color-mix(in srgb, #4386D8 45%, transparent); }
+.oyp-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.oyp-field { display: flex; flex-direction: column; gap: 5px; }
+.oyp-field label { font-size: 0.8rem; font-weight: 800; color: var(--ds-text-2); }
+.oyp-field input, .oyp-field select {
+  padding: 9px 12px; border-radius: 12px; border: 1px solid var(--ds-line-strong);
+  background: var(--ds-surface-2); color: var(--ds-text); font: inherit; font-size: 0.86rem; min-height: 44px;
+}
+.oyp-days-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.oyp-day-chip {
+  padding: 6px 11px; border-radius: 999px; border: 1px solid var(--ds-line-strong);
+  background: var(--ds-surface-2); color: var(--ds-muted); font: inherit; font-size: 0.78rem; font-weight: 800;
+  cursor: pointer; min-height: 36px;
+}
+.oyp-day-chip.on { background: var(--ds-gold-soft); color: var(--ds-gold); border-color: #D6AE63; }
+.oyp-phase {
+  border-radius: 16px; padding: 14px; border: 1px solid var(--ds-line); background: var(--ds-surface-2);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.oyp-phase.cur { border-color: #D6AE63; background: color-mix(in srgb, #D6AE63 8%, var(--ds-surface-2)); }
+.oyp-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.oyp-cal-cell {
+  border-radius: 11px; padding: 7px 4px; border: 1px solid var(--ds-line); background: var(--ds-surface-2);
+  text-align: center; cursor: pointer; font-size: 0.74rem; font-weight: 800;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px;
+}
+.oyp-cal-cell.rest { opacity: 0.55; border-style: dashed; }
+.oyp-cal-cell.exam { border-color: #4386D8; background: color-mix(in srgb, #4386D8 14%, var(--ds-surface-2)); }
+.oyp-cal-cell.sel { border-color: #D6AE63; box-shadow: 0 0 0 2px color-mix(in srgb, #D6AE63 35%, transparent); }
+.oyp-cal-cell.all-done { border-color: #22A06B; background: color-mix(in srgb, #22A06B 14%, var(--ds-surface-2)); }
+.oyp-det {
+  border: 1px solid var(--ds-line); border-radius: 16px; padding: 12px 14px; background: var(--ds-surface);
+}
+.oyp-det summary { cursor: pointer; font-weight: 900; font-size: 0.94rem; color: var(--ds-text); list-style: none; display: flex; align-items: center; justify-content: space-between; }
+.oyp-log-item {
+  border-right: 3px solid #D6AE63; padding: 8px 12px; margin-top: 8px;
+  background: var(--ds-surface-2); border-radius: 10px; font-size: 0.82rem; line-height: 1.6;
+}
+.oyp-banner {
+  padding: 13px 15px; border-radius: 15px; border: 1.5px solid #D6AE63;
+  background: color-mix(in srgb, #D6AE63 11%, var(--ds-surface-2));
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+}
+@media (max-width: 760px) {
+  .oyp-g2, .oyp-g3 { grid-template-columns: 1fr; }
+  .oyp-cal-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+</style>
+
+<script id="oy-v96-planner-engine">
+/* ==========================================================================
+   OYOUN v9.6.0 — ADAPTIVE INTELLIGENT STUDY PLANNING & FORECASTING ENGINE
+   Pure deterministic statistical engine (window.OyPlanEngine) + UI (#/plan, #/plan7)
+   - Storage key: qv2.adaptivePlan (automatically backed up by OyBackup & OySync)
+   - Zero external APIs, zero bank mutations, strict 6-question quarantine compliance
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var SCHEMA_VERSION = 1;
+  var STORAGE_KEY = 'qv2.adaptivePlan';
+  var DAY_MS = 86400000;
+  var DAY_NAMES = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+  var CORE_SKILLS = [
+    { id: 'arith', name: 'الحساب', sec: 'quant', weight: 1.15 },
+    { id: 'alg', name: 'الجبر', sec: 'quant', weight: 1.15 },
+    { id: 'geo', name: 'الهندسة', sec: 'quant', weight: 1.2 },
+    { id: 'pct', name: 'النسب والتناسب', sec: 'quant', weight: 1.1 },
+    { id: 'word', name: 'المسائل اللفظية', sec: 'quant', weight: 1.15 },
+    { id: 'compare', name: 'المقارنات الكمية', sec: 'quant', weight: 1.1 },
+    { id: 'stats', name: 'الإحصاء والرسوم', sec: 'quant', weight: 1.0 },
+    { id: 'seq', name: 'المتتاليات والأنماط', sec: 'quant', weight: 0.9 },
+    { id: 'analogy', name: 'التناظر اللفظي', sec: 'verbal', weight: 1.2 },
+    { id: 'completion', name: 'إكمال الجمل', sec: 'verbal', weight: 1.1 },
+    { id: 'error', name: 'الخطأ السياقي', sec: 'verbal', weight: 1.15 },
+    { id: 'reading', name: 'استيعاب المقروء', sec: 'verbal', weight: 1.25 }
+  ];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function clamp(v, lo, hi) { var n = Number(v); if (!Number.isFinite(n)) return lo; return Math.max(lo, Math.min(hi, n)); }
+  function isoDay(ts) { return new Date(ts).toISOString().slice(0, 10); }
+  function addDaysIso(iso, d) {
+    var base = Date.parse(iso + 'T12:00:00Z');
+    if (!Number.isFinite(base)) base = Date.now();
+    return isoDay(base + d * DAY_MS);
+  }
+  function daysBetween(fromIso, toIso) {
+    var a = Date.parse(fromIso + 'T00:00:00Z'), b = Date.parse(toIso + 'T00:00:00Z');
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return 30;
+    return Math.round((b - a) / DAY_MS);
+  }
+  function fmtDateAr(isoOrTs) {
+    var t = typeof isoOrTs === 'number' ? isoOrTs : Date.parse(String(isoOrTs) + (String(isoOrTs).length === 10 ? 'T12:00:00Z' : ''));
+    if (!Number.isFinite(t)) return '—';
+    try { return new Date(t).toLocaleDateString('ar-SA', { year: 'numeric', month: 'short', day: 'numeric' }); }
+    catch (e) { return isoDay(t); }
+  }
+  function isQuar(id) {
+    return !!(window.OYOUN_QUARANTINE && window.OYOUN_QUARANTINE.isQuarantined && window.OYOUN_QUARANTINE.isQuarantined(id));
+  }
+
+  function safeLoadPlan() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var p = JSON.parse(raw);
+      if (!p || typeof p !== 'object' || Array.isArray(p) || !p.config || !Array.isArray(p.days)) return null;
+      if (!p.schemaVersion) p.schemaVersion = SCHEMA_VERSION;
+      if (!p.completed || typeof p.completed !== 'object') p.completed = {};
+      if (!Array.isArray(p.decisionLog)) p.decisionLog = [];
+      return p;
+    } catch (e) { return null; }
+  }
+  function safeSavePlan(plan) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(plan)); return true; }
+    catch (e) { return false; }
+  }
+
+  /* =====================================================================
+     1. DIAGNOSTIC ENGINE (Recency-Weighted, Quarantine-Safe)
+     ===================================================================== */
+  function diagnose(attemptsOverride, srsOverride, nowTs) {
+    var now = nowTs || Date.now();
+    var atts = Array.isArray(attemptsOverride)
+      ? attemptsOverride
+      : (window.OyAnalytics && window.OyAnalytics.getAttempts ? window.OyAnalytics.getAttempts(0) : []);
+    var srs = srsOverride || (function () {
+      try { return (window.Store && window.Store.get ? window.Store.get('srs', {}) : {}) || {}; } catch (e) { return {}; }
+    })();
+
+    var totalQ = 0, totalOk = 0, weightedSum = 0, weightTot = 0;
+    var qN = 0, qOk = 0, qWS = 0, qWT = 0;
+    var vN = 0, vOk = 0, vWS = 0, vWT = 0;
+    var simAtts = [], pracAtts = [];
+    var sk = {};
+    CORE_SKILLS.forEach(function (c) {
+      sk[c.id] = { id: c.id, name: c.name, sec: c.sec, weight: c.weight, n: 0, ok: 0, bad: 0, wOk: 0, wN: 0, repeatErr: 0, ms: 0, timed: 0, due: 0 };
+    });
+
+    var qWrongCounts = {};
+    var accList = [];
+    var totalSecSum = 0, totalTimed = 0;
+
+    atts.forEach(function (a) {
+      if (!a || !a.total) return;
+      var ageDays = Math.max(0, (now - (a.date || now)) / DAY_MS);
+      var recW = Math.exp(-ageDays / 21); // exponential recency weight (21-day half-window)
+      var isSim = (a.total >= 15 || a.kind === 'cat' || /شامل|محاك|صارم/.test(a.title || ''));
+      if (isSim) simAtts.push(a); else pracAtts.push(a);
+      var attW = recW * (isSim ? 1.6 : 1.0);
+      totalQ += a.total;
+      totalOk += a.ok;
+      weightedSum += a.acc * attW;
+      weightTot += attW;
+      accList.push({ acc: a.acc, date: a.date || now, isSim: isSim, total: a.total });
+
+      if (a.bySec && a.bySec.quant && a.bySec.quant.n > 0) {
+        qN += a.bySec.quant.n; qOk += a.bySec.quant.ok;
+        var qa = (a.bySec.quant.ok / a.bySec.quant.n) * 100;
+        qWS += qa * attW; qWT += attW;
+      }
+      if (a.bySec && a.bySec.verbal && a.bySec.verbal.n > 0) {
+        vN += a.bySec.verbal.n; vOk += a.bySec.verbal.ok;
+        var va = (a.bySec.verbal.ok / a.bySec.verbal.n) * 100;
+        vWS += va * attW; vWT += attW;
+      }
+
+      (a.answers || []).forEach(function (x) {
+        if (!x || isQuar(x.id)) return;
+        var s = sk[x.skill];
+        if (!s) {
+          s = sk[x.skill] = { id: x.skill, name: x.skill, sec: x.sec || 'quant', weight: 1.0, n: 0, ok: 0, bad: 0, wOk: 0, wN: 0, repeatErr: 0, ms: 0, timed: 0, due: 0 };
+        }
+        s.n++; s.wN += recW;
+        if (x.ok) { s.ok++; s.wOk += recW; }
+        else {
+          s.bad++;
+          qWrongCounts[x.id] = (qWrongCounts[x.id] || 0) + 1;
+          if (qWrongCounts[x.id] === 2) s.repeatErr++;
+        }
+        if (x.secTime > 0) { s.ms += x.secTime * 1000; s.timed++; totalSecSum += x.secTime; totalTimed++; }
+      });
+    });
+
+    // FSRS due count per skill
+    var byId = (window.CAT && window.CAT.byId) || {};
+    var totalDue = 0;
+    Object.keys(srs || {}).forEach(function (id) {
+      if (isQuar(id)) return;
+      var it = srs[id];
+      if (it && typeof it.due === 'number' && it.due > 0 && it.due <= now) {
+        totalDue++;
+        var qObj = byId[id];
+        if (qObj && sk[qObj.skill]) sk[qObj.skill].due++;
+      }
+    });
+
+    // Stability (inverse of stdDev on recent attempts)
+    var stability = null;
+    if (accList.length >= 2) {
+      var recent = accList.slice(-8).map(function (x) { return x.acc; });
+      var mean = recent.reduce(function (a, b) { return a + b; }, 0) / recent.length;
+      var variance = recent.reduce(function (a, b) { return a + Math.pow(b - mean, 2); }, 0) / recent.length;
+      var sd = Math.sqrt(variance);
+      stability = Math.round(clamp(100 - sd * 2.2, 15, 100));
+    }
+
+    // Trend slope (% change per attempt, damped)
+    var trendSlope = 0;
+    if (accList.length >= 2) {
+      var pts = accList.slice(-10);
+      var n = pts.length, sx = 0, sy = 0, sxy = 0, sxx = 0;
+      for (var i = 0; i < n; i++) { sx += i; sy += pts[i].acc; sxy += i * pts[i].acc; sxx += i * i; }
+      var denom = n * sxx - sx * sx;
+      if (denom > 0) trendSlope = clamp((n * sxy - sx * sy) / denom, -8, 8);
+    }
+
+    var skillsArr = Object.keys(sk).map(function (k) {
+      var s = sk[k];
+      s.acc = s.n > 0 ? Math.round((s.ok / s.n) * 100) : null;
+      s.weightedAcc = s.wN > 0 ? Math.round((s.wOk / s.wN) * 100) : null;
+      s.avgSec = s.timed > 0 ? Math.round((s.ms / s.timed) / 1000) : null;
+      s.reliable = s.n >= 3;
+      return s;
+    });
+
+    var coveredCore = skillsArr.filter(function (s) { return s.n >= 3; }).length;
+    var diagConfPct = Math.round(clamp((Math.min(totalQ, 120) / 120) * 55 + (Math.min(atts.length, 6) / 6) * 25 + (coveredCore / CORE_SKILLS.length) * 20, 0, 96));
+    var diagConfLbl = diagConfPct >= 70 ? 'مرتفعة' : (diagConfPct >= 35 ? 'متوسطة' : 'منخفضة');
+    var needsDiagnostic = totalQ < 15 || atts.length < 1;
+
+    var lastAttDate = atts.length ? (atts[atts.length - 1].date || 0) : 0;
+    var daysSinceLast = lastAttDate ? Math.floor((now - lastAttDate) / DAY_MS) : null;
+
+    return {
+      now: now,
+      attemptCount: atts.length,
+      simCount: simAtts.length,
+      pracCount: pracAtts.length,
+      totalQ: totalQ,
+      totalOk: totalOk,
+      overallAcc: totalQ > 0 ? Math.round((totalOk / totalQ) * 100) : null,
+      weightedAcc: weightTot > 0 ? Math.round(weightedSum / weightTot) : null,
+      quantAcc: qWT > 0 ? Math.round(qWS / qWT) : (qN > 0 ? Math.round((qOk / qN) * 100) : null),
+      verbalAcc: vWT > 0 ? Math.round(vWS / vWT) : (vN > 0 ? Math.round((vOk / vN) * 100) : null),
+      quantN: qN, verbalN: vN,
+      avgSec: totalTimed > 0 ? Math.round(totalSecSum / totalTimed) : null,
+      stability: stability,
+      trendSlope: Math.round(trendSlope * 10) / 10,
+      totalDue: totalDue,
+      totalRepeatErr: skillsArr.reduce(function (a, s) { return a + s.repeatErr; }, 0),
+      coveredCore: coveredCore,
+      totalCore: CORE_SKILLS.length,
+      confidencePct: diagConfPct,
+      confidenceLabel: diagConfLbl,
+      needsDiagnostic: needsDiagnostic,
+      daysSinceLast: daysSinceLast,
+      lastAttemptId: atts.length ? atts[atts.length - 1].id : null,
+      skills: skillsArr
+    };
+  }
+
+  /* =====================================================================
+     2. SMART PRIORITY ENGINE (Multi-Factor Skill Ranking)
+     ===================================================================== */
+  function rankSkills(diag, config, daysLeft) {
+    var scope = (config && config.examScope) || 'both';
+    var urgency = daysLeft <= 14 ? 1.25 : (daysLeft <= 45 ? 1.1 : 1.0);
+
+    return diag.skills.filter(function (s) {
+      return scope === 'both' || s.sec === scope;
+    }).map(function (s) {
+      var effAcc = s.weightedAcc != null ? s.weightedAcc : (s.sec === 'verbal' ? (config.verbalSelf || 60) : (config.quantSelf || 60));
+      var masteryGap = Math.max(0, 100 - effAcc);
+      var untestedBonus = s.n === 0 ? 18 : (s.n < 3 ? 10 : 0);
+      var repeatPenalty = Math.min(25, s.repeatErr * 9);
+      var dueBonus = Math.min(18, s.due * 4);
+      var errRate = s.n > 0 ? ((s.bad / s.n) * 20) : 8;
+      // Strong skill maintenance floor so strong skills are not ignored nor over-drilled
+      var isStrong = s.reliable && effAcc >= 85 && s.repeatErr === 0;
+      var rawScore = isStrong
+        ? (15 + dueBonus * 0.6)
+        : ((masteryGap * 0.55 + errRate + repeatPenalty + dueBonus + untestedBonus) * (s.weight || 1) * urgency);
+      var score = Math.round(clamp(rawScore, 5, 100));
+
+      var reasons = [];
+      if (s.n === 0) reasons.push('لم تُختبر بعد وتحتاج قياسًا أوليًا');
+      else if (!s.reliable) reasons.push('عينة صغيرة (' + s.n + ' أسئلة فقط)');
+      if (s.weightedAcc != null && s.weightedAcc < 65) reasons.push('دقة منخفضة (' + s.weightedAcc + '%)');
+      else if (isStrong) reasons.push('مهارة قوية (' + s.weightedAcc + '%) — صيانة خفيفة فقط');
+      if (s.repeatErr > 0) reasons.push(s.repeatErr + ' أخطاء متكررة');
+      if (s.due > 0) reasons.push(s.due + ' مراجعات مستحقة (FSRS)');
+      if (!reasons.length) reasons.push('فرصة تحسن متوازنة لرفع الدرجة');
+
+      var tier = score >= 65 ? 'high' : (score >= 35 ? 'med' : 'ok');
+      return {
+        id: s.id, name: s.name, sec: s.sec, n: s.n, acc: s.weightedAcc,
+        repeatErr: s.repeatErr, due: s.due, reliable: s.reliable, isStrong: isStrong,
+        priorityScore: score, tier: tier, reason: reasons.join(' · ')
+      };
+    }).sort(function (a, b) { return b.priorityScore - a.priorityScore; });
+  }
+
+  /* =====================================================================
+     3. STATISTICAL SCORE FORECASTER (Current vs Projected vs Target)
+     ===================================================================== */
+  function forecast(diag, config, daysLeft) {
+    var target = clamp(config && config.targetScore ? config.targetScore : 90, 50, 100);
+    // Strict insufficient data check: NEVER invent a score
+    if (!diag || diag.totalQ < 10 || diag.attemptCount < 1) {
+      return {
+        sufficient: false,
+        message: 'بيانات غير كافية للتنبؤ الموثوق — أكمل اختبارًا تشخيصيًا (10 أسئلة على الأقل) لحساب مستواك وتوقعك بدقة.',
+        currentLevel: null,
+        projected: null,
+        target: target,
+        gapToTarget: null,
+        confidence: { pct: diag ? diag.confidencePct : 0, label: 'غير كافية' },
+        direction: 'unknown',
+        factors: ['يلزم 10 أسئلة محلولة على الأقل لبدء التقدير الإحصائي.']
+      };
+    }
+
+    var current = diag.weightedAcc != null ? diag.weightedAcc : diag.overallAcc;
+    // Separate simulation reliability from daily practice
+    var hasSim = diag.simCount >= 1;
+    var margin = Math.round(clamp(14 - (Math.min(diag.totalQ, 150) / 150) * 6 - (hasSim ? 2 : 0) - ((diag.stability || 50) / 100) * 3, 3, 14));
+
+    // Projected improvement: damped trend + realistic ceiling, NEVER hours alone
+    var effectiveWeeks = clamp(daysLeft / 7, 0.5, 24);
+    var headroom = Math.max(0, 98 - current);
+    var trendContribution = diag.attemptCount >= 2 ? clamp(diag.trendSlope * Math.min(effectiveWeeks, 6) * 0.45, -8, 12) : 0;
+    var planConsistencyFactor = clamp(((config.studyDays || [0,1,2,3,4]).length / 5) * (clamp(config.dailyMinutes || 45, 15, 180) / 60), 0.4, 1.25);
+    var baseGain = diag.attemptCount >= 2 ? Math.min(headroom * 0.45, effectiveWeeks * 0.75 * planConsistencyFactor) : 0;
+    var projMid = diag.attemptCount >= 2
+      ? Math.round(clamp(current + (baseGain * 0.5 + trendContribution * 0.5), 25, 99))
+      : null;
+
+    var projected = projMid != null ? {
+      low: Math.round(clamp(projMid - margin, 20, 99)),
+      mid: projMid,
+      high: Math.round(clamp(projMid + margin, 25, 100))
+    } : null;
+
+    var confPct = Math.round(clamp(diag.confidencePct * (hasSim ? 1.0 : 0.78), 15, 94));
+    var confLbl = confPct >= 72 ? 'مرتفعة' : (confPct >= 42 ? 'متوسطة' : 'أولية (تحتاج محاكاة شاملة)');
+    var direction = diag.attemptCount < 2 ? 'flat' : (diag.trendSlope > 0.6 ? 'up' : (diag.trendSlope < -0.6 ? 'down' : 'flat'));
+
+    var factors = [];
+    factors.push('حجم العينة: ' + diag.totalQ + ' سؤال عبر ' + diag.attemptCount + ' محاولات (' + diag.simCount + ' محاكاة/شاملة، ' + diag.pracCount + ' تدريبية).');
+    if (diag.stability != null) factors.push('ثبات الأداء بين المحاولات: ' + diag.stability + '%.');
+    if (!hasSim) factors.push('لا توجد محاكاة شاملة بعد — تم خفض موثوقية التوقع لأن التدريب اليومي أقل دقة من المحاكاة.');
+    if (diag.attemptCount < 2) factors.push('يلزم محاولتان على الأقل لرصد الاتجاه الزمني وبناء التوقع المستقبلي.');
+    factors.push('الوقت المتبقي للاختبار: ' + Math.max(0, daysLeft) + ' يوم.');
+
+    return {
+      sufficient: true,
+      message: null,
+      currentLevel: current,
+      projected: projected,
+      target: target,
+      gapToTarget: projected ? (target - projected.mid) : (target - current),
+      confidence: { pct: confPct, label: confLbl },
+      direction: direction,
+      factors: factors
+    };
+  }
+
+  /* =====================================================================
+     4. MULTI-FACTOR EXAM READINESS INDEX
+     ===================================================================== */
+  function computeReadiness(diag, fc, config) {
+    var target = clamp(config && config.targetScore ? config.targetScore : 90, 50, 100);
+    var reasons = [], actions = [];
+
+    if (!diag || diag.totalQ < 10) {
+      return {
+        score: 0, tier: 'يحتاج تأسيسًا', color: '#E05252',
+        reasons: ['لم تُسجّل بيانات كافية بعد (' + (diag ? diag.totalQ : 0) + ' سؤال).'],
+        actions: ['ابدأ باختبار تشخيصي لقياس مستواك الحقيقي في الكمي واللفظي.']
+      };
+    }
+
+    var perfRatio = clamp(((diag.weightedAcc || 0) / Math.max(1, target)) * 100, 0, 100);
+    var covRatio = (diag.coveredCore / Math.max(1, diag.totalCore)) * 100;
+    var stab = diag.stability != null ? diag.stability : 45;
+    var simScore = Math.min(100, diag.simCount * 35);
+    var repeatPen = Math.min(20, diag.totalRepeatErr * 3);
+    var timeScore = diag.avgSec == null ? 60 : (diag.avgSec <= 65 ? 90 : (diag.avgSec <= 95 ? 70 : 45));
+
+    var raw = perfRatio * 0.36 + stab * 0.16 + covRatio * 0.18 + simScore * 0.16 + timeScore * 0.08 + diag.confidencePct * 0.06 - repeatPen;
+    var score = Math.round(clamp(raw, 5, 98));
+
+    // Hard anti-inflation cap: NEVER grant high readiness from 1 exam or without simulations
+    if (diag.attemptCount < 2 || diag.totalQ < 30) score = Math.min(score, 54);
+    else if (diag.simCount < 1 || diag.coveredCore < 4) score = Math.min(score, 72);
+
+    var tier, color;
+    if (score >= 85) { tier = 'جاهزية مرتفعة'; color = '#22A06B'; }
+    else if (score >= 72) { tier = 'جاهزية جيدة'; color = '#22A06B'; }
+    else if (score >= 56) { tier = 'يقترب من الجاهزية'; color = '#D6AE63'; }
+    else if (score >= 38) { tier = 'في مرحلة التطور'; color = '#4386D8'; }
+    else { tier = 'يحتاج تأسيسًا'; color = '#E05252'; }
+
+    reasons.push('الأداء المرجّح الحالي: ' + (diag.weightedAcc || 0) + '% مقابل الهدف ' + target + '%.');
+    reasons.push('تغطية المهارات الأساسية: ' + diag.coveredCore + ' من ' + diag.totalCore + ' مهارة.');
+    reasons.push('اختبارات المحاكاة/الشاملة المكتملة: ' + diag.simCount + '.');
+    if (diag.totalRepeatErr > 0) reasons.push('أخطاء متكررة غير محسومة: ' + diag.totalRepeatErr + '.');
+
+    if (diag.simCount < 1) actions.push('أكمل اختبارًا شاملًا/محاكاة لرفع موثوقية الجاهزية.');
+    if (diag.coveredCore < 6) actions.push('درّب المهارات الأساسية غير المغطاة بعد.');
+    if (diag.totalRepeatErr > 0) actions.push('راجع الأخطاء المتكررة في دفتر الأخطاء.');
+    if ((diag.weightedAcc || 0) < target) actions.push('ارفع الدقة بـ ' + (target - (diag.weightedAcc || 0)) + '% للوصول للهدف.');
+    if (!actions.length) actions.push('حافظ على وتيرة المراجعة النهائية والمحاكاة الدورية.');
+
+    return { score: score, tier: tier, color: color, reasons: reasons, actions: actions };
+  }
+
+  /* =====================================================================
+     5. DYNAMIC LONG-TERM PLAN GENERATOR (3 to 180 Days, 6 Dynamic Phases)
+     ===================================================================== */
+  function buildPhases(totalDays, diag, config, ranked) {
+    var gap = Math.max(0, (config.targetScore || 90) - (diag.weightedAcc != null ? diag.weightedAcc : 60));
+    var weakCount = ranked.filter(function (s) { return s.tier === 'high'; }).length;
+
+    // Dynamic weights (NOT equal!) driven by level, gap, weak skills, and totalDays
+    var weights = [
+      { id: 'diag', name: 'التشخيص والتأسيس', w: diag.needsDiagnostic ? 0.18 : 0.08, goal: 'تحديد المستوى الفعلي وتثبيت القواعد التأسيسية', exit: 'إكمال التشخيص وتغطية 4 مهارات أساسية على الأقل' },
+      { id: 'build', name: 'بناء المهارات', w: gap > 20 ? 0.26 : 0.18, goal: 'بناء الإتقان في المهارات الكمية واللفظية الأعلى أولوية', exit: 'وصول متوسط المهارات الأساسية إلى 70%+' },
+      { id: 'speed', name: 'رفع الدقة والسرعة', w: 0.18, goal: 'تحسين إدارة الوقت وخفض متوسط زمن السؤال دون التضحية بالدقة', exit: 'استقرار الدقة فوق 75% بزمن متوازن' },
+      { id: 'remedy', name: 'معالجة نقاط الضعف', w: weakCount >= 4 ? 0.22 : 0.16, goal: 'إغلاق الفجوات المتكررة وتجاوز الأخطاء المزمنة', exit: 'خفض الأخطاء المتكررة وتثبيت المراجعات المستحقة' },
+      { id: 'sim', name: 'المحاكاة الشاملة', w: totalDays >= 21 ? 0.16 : 0.18, goal: 'محاكاة ظروف الاختبار الكامل وقياس الثبات', exit: 'إكمال اختبارين شاملين على الأقل بنتيجة مستقرة' },
+      { id: 'final', name: 'المراجعة النهائية والاستعداد', w: 0.12, goal: 'تثبيت القوانين ومراجعة الأخطاء الختامية دون إرهاق', exit: 'جاهزية متوازنة قبل موعد الاختبار' }
+    ];
+
+    // On very short plans (< 12 days), merge into 3 focused stages so no phase is 0 days
+    if (totalDays < 12) {
+      weights = [
+        { id: 'diag', name: 'التشخيص ومعالجة أهم نقاط الضعف', w: 0.4, goal: 'حصر أهم الثغرات والتركيز على أعلى المهارات أثرًا', exit: 'تحديد ومعالجة أعلى 3 مهارات ضعفًا' },
+        { id: 'sim', name: 'المحاكاة الشاملة', w: 0.35, goal: 'اختبار عملي بظروف الزمن الحقيقي', exit: 'إكمال محاكاة شاملة ومراجعة أخطائها' },
+        { id: 'final', name: 'المراجعة النهائية والاستعداد', w: 0.25, goal: 'تثبيت خفيف ومراجعة الأخطاء المتكررة', exit: 'استعداد ذهني هادئ ليوم الاختبار' }
+      ];
+    }
+
+    var wSum = weights.reduce(function (a, b) { return a + b.w; }, 0);
+    var phases = [];
+    var cursor = 1;
+    for (var i = 0; i < weights.length; i++) {
+      var remainingPhases = weights.length - i - 1;
+      var d = i === weights.length - 1
+        ? Math.max(1, totalDays - cursor + 1)
+        : Math.max(1, Math.min(totalDays - cursor - remainingPhases + 1, Math.round((weights[i].w / wSum) * totalDays)));
+      var endDay = Math.min(totalDays, cursor + d - 1);
+      var actualDays = Math.max(1, endDay - cursor + 1);
+      var targetSkills = ranked.slice(i === 3 ? 0 : (i % 3), (i === 3 ? 0 : (i % 3)) + 4).map(function (s) { return s.name; });
+      phases.push({
+        id: weights[i].id, name: weights[i].name,
+        startDay: cursor, endDay: endDay, days: actualDays,
+        measurableGoal: weights[i].goal,
+        targetSkills: targetSkills,
+        checkpointExams: Math.max(1, Math.floor(actualDays / 7)),
+        exitCriteria: weights[i].exit,
+        replanCriteria: 'تغيّر الدقة بأكثر من ±10% أو غياب يومين متتاليين أو تعديل الموعد'
+      });
+      cursor = endDay + 1;
+      if (cursor > totalDays) break;
+    }
+    return phases;
+  }
+
+  function generatePlan(rawConfig, diagOverride, prevPlan, reasonEntry) {
+    var todayIso = isoDay(Date.now());
+    var cfg = Object.assign({
+      examType: 'qudurat',
+      examScope: 'both',
+      examDate: addDaysIso(todayIso, 30),
+      currentScoreSelf: null,
+      targetScore: 90,
+      quantSelf: 60,
+      verbalSelf: 60,
+      dailyMinutes: 45,
+      studyDays: [0, 1, 2, 3, 4], // Sun..Thu
+      preferredTime: 'evening',
+      hasCommitments: false,
+      sessionStyle: 'short', // short | long
+      loadMode: 'normal', // normal | busy | extra
+      startDate: todayIso
+    }, rawConfig || {});
+
+    cfg.targetScore = clamp(cfg.targetScore, 50, 100);
+    cfg.dailyMinutes = clamp(cfg.dailyMinutes, 15, 240);
+    if (!Array.isArray(cfg.studyDays) || !cfg.studyDays.length) cfg.studyDays = [0, 1, 2, 3, 4];
+
+    var totalDays = clamp(daysBetween(todayIso, cfg.examDate), 3, 180);
+    cfg.examDate = addDaysIso(todayIso, totalDays);
+    cfg.startDate = todayIso;
+
+    var diag = diagOverride || diagnose();
+    var ranked = rankSkills(diag, cfg, totalDays);
+    var fc = forecast(diag, cfg, totalDays);
+    var ready = computeReadiness(diag, fc, cfg);
+    var phases = buildPhases(totalDays, diag, cfg, ranked);
+
+    // Load multiplier for busy / normal / extra
+    var loadMult = cfg.loadMode === 'busy' ? 0.55 : (cfg.loadMode === 'extra' ? 1.35 : 1.0);
+    if (cfg.hasCommitments && cfg.loadMode === 'normal') loadMult = 0.85;
+    var effMins = Math.max(15, Math.round(cfg.dailyMinutes * loadMult));
+    var maxSessionsPerDay = cfg.loadMode === 'busy' ? 1 : (cfg.sessionStyle === 'short' ? (effMins >= 40 ? 2 : 1) : 1);
+
+    var highSkills = ranked.filter(function (s) { return s.tier === 'high'; });
+    var medSkills = ranked.filter(function (s) { return s.tier === 'med'; });
+    var strongSkills = ranked.filter(function (s) { return s.isStrong; });
+    if (!highSkills.length) highSkills = ranked.slice(0, 4);
+    if (!medSkills.length) medSkills = ranked.slice(0, 6);
+
+    var days = [];
+    var simInterval = totalDays <= 14 ? 5 : (totalDays <= 45 ? 7 : 14);
+    var qCursor = 0, vCursor = 0, mCursor = 0, sCursor = 0;
+
+    for (var dayNum = 1; dayNum <= totalDays; dayNum++) {
+      var dIso = addDaysIso(todayIso, dayNum - 1);
+      var dow = new Date(dIso + 'T12:00:00Z').getUTCDay();
+      var isStudyDay = cfg.studyDays.indexOf(dow) !== -1 || dayNum === 1 || dayNum === totalDays;
+      var phase = phases.find(function (p) { return dayNum >= p.startDay && dayNum <= p.endDay; }) || phases[phases.length - 1];
+      var tasks = [];
+
+      if (isStudyDay) {
+        var isCheckpoint = (dayNum === 1 && diag.needsDiagnostic) || (dayNum > 1 && dayNum < totalDays && dayNum % simInterval === 0) || (phase.id === 'sim' && dayNum % 4 === 0);
+        if (dayNum === 1 && diag.needsDiagnostic) {
+          tasks.push({
+            id: 'd' + dayNum + '_diag', type: 'diagnostic', title: 'اختبار تشخيصي مبدئي (كمي + لفظي)',
+            skillId: 'mixed', skillName: 'تشخيص شامل', sec: cfg.examScope,
+            qCount: 15, minutes: Math.min(effMins, 25), priority: 'high',
+            goal: 'قياس مستواك الحقيقي لبناء أولويات دقيقة وتفعيل توقع الدرجة',
+            href: '#/tests'
+          });
+        } else if (isCheckpoint) {
+          tasks.push({
+            id: 'd' + dayNum + '_sim', type: 'simulation', title: 'اختبار قياس دوري (' + phase.name + ')',
+            skillId: 'mixed', skillName: 'محاكاة وقياس', sec: cfg.examScope,
+            qCount: cfg.loadMode === 'busy' ? 15 : (phase.id === 'sim' ? 30 : 20),
+            minutes: Math.min(effMins, phase.id === 'sim' ? 40 : 25), priority: 'high',
+            goal: 'قياس التقدم الفعلي وتحديث التوقع وإعادة ضبط الأولويات تلقائيًا',
+            href: '#/tests'
+          });
+        } else if (phase.id === 'final') {
+          tasks.push({
+            id: 'd' + dayNum + '_fin', type: 'review', title: 'مراجعة ختامية هادئة ودفتر الأخطاء',
+            skillId: 'errors', skillName: 'تثبيت ومراجعة', sec: cfg.examScope,
+            qCount: Math.max(8, Math.round(effMins / 2.5)), minutes: Math.min(effMins, 30), priority: 'med',
+            goal: 'تثبيت القوانين ومراجعة الأخطاء السابقة دون إجهاد',
+            href: '#/errors'
+          });
+        } else {
+          // Non-repetitive rotating skill focus based on phase + priority pool
+          var pool = (phase.id === 'remedy' || phase.id === 'build') ? highSkills : medSkills;
+          var primary = pool[(dayNum + qCursor) % pool.length] || ranked[0];
+          qCursor++;
+          var q1 = Math.max(6, Math.min(25, Math.round((effMins / maxSessionsPerDay) / 2.2)));
+          tasks.push({
+            id: 'd' + dayNum + '_t1', type: phase.id === 'speed' ? 'speed' : 'drill',
+            title: (phase.id === 'speed' ? 'تدريب دقة وسرعة: ' : 'تركيز مهارة: ') + primary.name,
+            skillId: primary.id, skillName: primary.name, sec: primary.sec,
+            qCount: q1, minutes: Math.round(effMins / maxSessionsPerDay),
+            priority: primary.tier, goal: primary.reason,
+            href: primary.sec === 'verbal' ? '#/verbal' : '#/tests'
+          });
+
+          if (maxSessionsPerDay >= 2) {
+            // Balance second session between FSRS review, alternate section, or strong-skill maintenance
+            if ((dayNum % 3 === 0 && diag.totalDue > 0) || phase.id === 'remedy') {
+              tasks.push({
+                id: 'd' + dayNum + '_t2', type: 'fsrs', title: 'مراجعة الأخطاء والتثبيت المتباعد',
+                skillId: 'errors', skillName: 'دفتر الأخطاء + FSRS', sec: cfg.examScope,
+                qCount: Math.max(5, Math.min(12, diag.totalDue || 8)),
+                minutes: Math.max(10, Math.round(effMins * 0.4)), priority: 'med',
+                goal: 'معالجة الأخطاء المتكررة قبل نسيانها دون تعديل جدول FSRS',
+                href: '#/errors'
+              });
+            } else if (dayNum % 5 === 0 && strongSkills.length) {
+              var stSk = strongSkills[sCursor++ % strongSkills.length];
+              tasks.push({
+                id: 'd' + dayNum + '_t2', type: 'maintain', title: 'صيانة مهارة قوية: ' + stSk.name,
+                skillId: stSk.id, skillName: stSk.name, sec: stSk.sec,
+                qCount: 6, minutes: 10, priority: 'ok',
+                goal: 'حفاظ خفيف على الإتقان دون استهلاك وقت المهارات الأضعف',
+                href: stSk.sec === 'verbal' ? '#/verbal' : '#/tests'
+              });
+            } else {
+              var altPool = ranked.filter(function (s) { return s.sec !== primary.sec; });
+              var secondary = (altPool.length ? altPool : ranked)[(dayNum + vCursor) % (altPool.length ? altPool.length : ranked.length)] || primary;
+              vCursor++;
+              tasks.push({
+                id: 'd' + dayNum + '_t2', type: 'mixed', title: 'تدريب متوازن: ' + secondary.name,
+                skillId: secondary.id, skillName: secondary.name, sec: secondary.sec,
+                qCount: Math.max(6, Math.min(18, Math.round((effMins * 0.45) / 2.2))),
+                minutes: Math.max(12, Math.round(effMins * 0.45)), priority: secondary.tier,
+                goal: 'موازنة الكمي واللفظي وبناء المرونة الذهنية',
+                href: secondary.sec === 'verbal' ? '#/verbal' : '#/tests'
+              });
+            }
+          }
+        }
+      }
+
+      days.push({
+        day: dayNum, date: dIso, dow: dow, dayName: DAY_NAMES[dow],
+        isRest: !isStudyDay, phaseId: phase.id, phaseName: phase.name,
+        isCheckpoint: tasks.some(function (t) { return t.type === 'simulation' || t.type === 'diagnostic'; }),
+        totalMinutes: tasks.reduce(function (a, t) { return a + t.minutes; }, 0),
+        tasks: tasks
+      });
+    }
+
+    var completed = (prevPlan && prevPlan.completed && typeof prevPlan.completed === 'object') ? Object.assign({}, prevPlan.completed) : {};
+    var log = (prevPlan && Array.isArray(prevPlan.decisionLog)) ? prevPlan.decisionLog.slice(-40) : [];
+    log.unshift(reasonEntry || {
+      at: Date.now(),
+      trigger: prevPlan ? 'تحديث الخطة' : 'إنشاء الخطة الأولية',
+      whatChanged: 'توليد خطة تكيفية لمدة ' + totalDays + ' يومًا موزعة على ' + phases.length + ' مراحل.',
+      reason: diag.needsDiagnostic ? 'لا توجد بيانات كافية بعد — تم إدراج تشخيص أولي في اليوم الأول.' : ('مبنية على سجلك الحقيقي (' + diag.totalQ + ' سؤال · دقة مرجّحة ' + (diag.weightedAcc || 0) + '%).'),
+      evidence: 'الكمي: ' + (diag.quantAcc != null ? diag.quantAcc + '%' : '—') + ' · اللفظي: ' + (diag.verbalAcc != null ? diag.verbalAcc + '%' : '—') + ' · الهدف: ' + cfg.targetScore + '%',
+      expectedImpact: 'توجيه الجهد نحو أعلى المهارات أولوية مع مراجعات متباعدة ومحاكاة دورية.'
+    });
+
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      createdAt: (prevPlan && prevPlan.createdAt) || Date.now(),
+      updatedAt: Date.now(),
+      lastReplanAt: Date.now(),
+      baselineAcc: diag.weightedAcc,
+      baselineAttemptId: diag.lastAttemptId,
+      baselineTotalQ: diag.totalQ,
+      config: cfg,
+      totalDays: totalDays,
+      phases: phases,
+      priorities: ranked,
+      days: days,
+      completed: completed,
+      decisionLog: log.slice(0, 40)
+    };
+  }
+
+  /* =====================================================================
+     6. ADAPTIVE REPLANNING EVALUATOR (Anti-Oscillation + Non-Punitive)
+     ===================================================================== */
+  function evaluateReplan(plan, diagOverride) {
+    if (!plan || !plan.config) return { needed: false, major: false, reasons: [] };
+    var diag = diagOverride || diagnose();
+    var reasons = [];
+    var major = false;
+
+    // 1. Exam date passed or changed significantly
+    var remDays = daysBetween(isoDay(Date.now()), plan.config.examDate);
+    if (remDays > 0 && daysBetween(plan.config.startDate, isoDay(Date.now())) >= 2) {
+      // Check if missed >= 2 recent study days without completions
+      var todayIso = isoDay(Date.now());
+      var missed = plan.days.filter(function (d) {
+        return d.date < todayIso && !d.isRest && d.tasks.length && d.tasks.every(function (t) { return !plan.completed[t.id]; });
+      }).length;
+      if (missed >= 2) {
+        reasons.push('تم رصد غياب عن ' + missed + ' أيام دراسة سابقة — ستُعاد جدولة المهام المستقبلية بواقعية دون تكديس المهام الفائتة.');
+        major = true;
+      }
+    }
+
+    // 2. New attempt with meaningful performance shift (anti-oscillation: >= 10% delta OR new simulation)
+    var hasNewAtt = diag.lastAttemptId && diag.lastAttemptId !== plan.baselineAttemptId;
+    var hoursSinceReplan = (Date.now() - (plan.lastReplanAt || 0)) / 3600000;
+    if (hasNewAtt && diag.weightedAcc != null) {
+      var delta = plan.baselineAcc != null ? (diag.weightedAcc - plan.baselineAcc) : 15;
+      if (Math.abs(delta) >= 10) {
+        reasons.push(delta > 0
+          ? ('تحسن ملحوظ في الأداء بمقدار +' + delta + '% — يمكن ترقية المهام وتقليص التركيز على المهارات المتقنة.')
+          : ('تراجع الأداء بمقدار ' + delta + '% — يوصى بتكثيف معالجة نقاط الضعف والمراجعة المتباعدة.'));
+        major = true;
+      } else if (diag.totalQ - (plan.baselineTotalQ || 0) >= 15 && hoursSinceReplan >= 24) {
+        reasons.push('إكمال ' + (diag.totalQ - (plan.baselineTotalQ || 0)) + ' سؤالًا جديدًا — تحديث أولويات المهارات وفق أحدث سجلاتك.');
+      }
+    }
+
+    // 3. Repeated errors spike in a skill
+    var topRepeat = diag.skills.find(function (s) { return s.repeatErr >= 2; });
+    if (topRepeat && hasNewAtt) {
+      reasons.push('تكررت الأخطاء في مهارة «' + topRepeat.name + '» (' + topRepeat.repeatErr + ' أسئلة مكررة) — رفع أولويتها في الجدول القادم.');
+    }
+
+    return {
+      needed: reasons.length > 0,
+      major: major,
+      reasons: reasons,
+      evidence: 'الأسئلة: ' + diag.totalQ + ' · الدقة المرجّحة: ' + (diag.weightedAcc != null ? diag.weightedAcc + '%' : '—') + ' · الأخطاء المتكررة: ' + diag.totalRepeatErr
+    };
+  }
+
+  function rescheduleToday(plan) {
+    if (!plan || !Array.isArray(plan.days)) return plan;
+    var todayIso = isoDay(Date.now());
+    var idx = plan.days.findIndex(function (d) { return d.date === todayIso; });
+    if (idx < 0 || !plan.days[idx].tasks.length) return plan;
+    var pending = plan.days[idx].tasks.filter(function (t) { return !plan.completed[t.id]; });
+    if (!pending.length) return plan;
+    var nextStudy = plan.days.slice(idx + 1).find(function (d) { return !d.isRest; });
+    if (!nextStudy) return plan;
+    // Move highest-priority pending task only (non-punitive, no pile-up)
+    var topTask = Object.assign({}, pending[0], { id: nextStudy.day + '_resched_' + Date.now().toString(36).slice(-4) });
+    plan.days[idx].isRest = true;
+    plan.days[idx].tasks = plan.days[idx].tasks.filter(function (t) { return !!plan.completed[t.id]; });
+    plan.days[idx].totalMinutes = plan.days[idx].tasks.reduce(function (a, t) { return a + t.minutes; }, 0);
+    if (nextStudy.tasks.length < 3) {
+      nextStudy.tasks.unshift(topTask);
+      nextStudy.totalMinutes += topTask.minutes;
+    }
+    plan.updatedAt = Date.now();
+    plan.decisionLog.unshift({
+      at: Date.now(), trigger: 'إعادة جدولة اليوم',
+      whatChanged: 'تحويل اليوم إلى راحة مرنة ونقل أهم مهمة («' + topTask.title + '») إلى يوم ' + nextStudy.dayName + ' (' + nextStudy.date + ').',
+      reason: 'طلب الطالب إعادة جدولة اليوم دون فقدان التقدم.',
+      evidence: 'تم الاحتفاظ بجميع المهام المنجزة سابقًا.',
+      expectedImpact: 'حماية الاستمرارية ومنع الضغط أو تكديس المهام.'
+    });
+    safeSavePlan(plan);
+    return plan;
+  }
+
+  window.OyPlanEngine = {
+    SCHEMA_VERSION: SCHEMA_VERSION,
+    STORAGE_KEY: STORAGE_KEY,
+    CORE_SKILLS: CORE_SKILLS,
+    load: safeLoadPlan,
+    save: safeSavePlan,
+    diagnose: diagnose,
+    rankSkills: rankSkills,
+    forecast: forecast,
+    computeReadiness: computeReadiness,
+    generatePlan: generatePlan,
+    evaluateReplan: evaluateReplan,
+    rescheduleToday: rescheduleToday
+  };
+
+  /* =====================================================================
+     7. PLANNER UI (#/plan & #/plan7)
+     ===================================================================== */
+  var UI_TAB = 'today'; // today | week | month | full
+  var SHOW_WIZARD = false;
+  var SEL_DAY = 1;
+  var CAL_MONTH_OFFSET = 0;
+
+  function defaultWizardConfig(plan, diag) {
+    var prof = {};
+    try { prof = JSON.parse(localStorage.getItem('oy6.profile') || '{}') || {}; } catch (e) {}
+    var prefs = (window.Store && window.Store.get ? window.Store.get('userPrefs', {}) : {}) || {};
+    var base = (plan && plan.config) || {};
+    return {
+      examScope: base.examScope || 'both',
+      examDate: base.examDate || prof.examDate || prefs.examDate || addDaysIso(isoDay(Date.now()), 30),
+      targetScore: Number(base.targetScore || prof.targetScore) || 90,
+      quantSelf: diag.quantAcc != null ? diag.quantAcc : (Number(base.quantSelf) || 60),
+      verbalSelf: diag.verbalAcc != null ? diag.verbalAcc : (Number(base.verbalSelf) || 60),
+      dailyMinutes: Number(base.dailyMinutes) || 45,
+      studyDays: Array.isArray(base.studyDays) && base.studyDays.length ? base.studyDays : [0, 1, 2, 3, 4],
+      preferredTime: base.preferredTime || 'evening',
+      hasCommitments: !!base.hasCommitments,
+      sessionStyle: base.sessionStyle || 'short',
+      loadMode: base.loadMode || 'normal'
+    };
+  }
+
+  function renderWizard(cfg, diag, hasExisting) {
+    return '<section class="oyp-card gold" id="oyp-wizard">' +
+      '<div class="oyp-head"><div><span class="oy8-pill oy8-pill-gold">معالج التخطيط التكيفي</span>' +
+        '<h2 style="margin-top:6px">' + (hasExisting ? 'تعديل إعدادات خطتك الدراسية' : 'ابنِ خطتك الدراسية الذكية (من 3 أيام حتى 6 أشهر)') + '</h2>' +
+        '<p class="oyp-sub">' + (diag.totalQ > 0 ? ('تم استيراد مستواك تلقائيًا من سجلك (' + diag.totalQ + ' سؤال · الدقة ' + (diag.weightedAcc || 0) + '%) — لا تحتاج لإعادة إدخال ما نعرفه.') : 'أجب عن الأساسيات فقط؛ ويمكنك تعديل أي بند لاحقًا لتُعاد حساب الخطة فورًا.') + '</p></div>' +
+        (hasExisting ? '<button type="button" class="oy8-btn oy8-btn-sm" id="oyp-wiz-cancel">إلغاء</button>' : '') +
+      '</div>' +
+      '<div class="oyp-form">' +
+        '<div class="oyp-field"><label>نطاق الاختبار</label><select id="oyp-f-scope">' +
+          '<option value="both"' + (cfg.examScope === 'both' ? ' selected' : '') + '>قدرات شامل (كمي + لفظي)</option>' +
+          '<option value="quant"' + (cfg.examScope === 'quant' ? ' selected' : '') + '>القسم الكمي فقط</option>' +
+          '<option value="verbal"' + (cfg.examScope === 'verbal' ? ' selected' : '') + '>القسم اللفظي فقط</option>' +
+        '</select></div>' +
+        '<div class="oyp-field"><label>تاريخ الاختبار المستهدف (حتى 180 يومًا)</label><input id="oyp-f-date" type="date" value="' + esc(cfg.examDate) + '"></div>' +
+        '<div class="oyp-field"><label>الدرجة المستهدفة (%)</label><input id="oyp-f-target" type="number" min="50" max="100" value="' + clamp(cfg.targetScore, 50, 100) + '"></div>' +
+        '<div class="oyp-field"><label>الوقت المتاح يوميًا (دقيقة)</label><input id="oyp-f-mins" type="number" min="15" max="240" step="5" value="' + clamp(cfg.dailyMinutes, 15, 240) + '"></div>' +
+        '<div class="oyp-field"><label>تقديرك في الكمي (%)' + (diag.quantAcc != null ? ' — من سجلك' : '') + '</label><input id="oyp-f-qself" type="number" min="20" max="100" value="' + clamp(cfg.quantSelf, 20, 100) + '"></div>' +
+        '<div class="oyp-field"><label>تقديرك في اللفظي (%)' + (diag.verbalAcc != null ? ' — من سجلك' : '') + '</label><input id="oyp-f-vself" type="number" min="20" max="100" value="' + clamp(cfg.verbalSelf, 20, 100) + '"></div>' +
+        '<div class="oyp-field"><label>تفضيل الجلسات</label><select id="oyp-f-style">' +
+          '<option value="short"' + (cfg.sessionStyle === 'short' ? ' selected' : '') + '>جلسات قصيرة مركّزة (15–25 د)</option>' +
+          '<option value="long"' + (cfg.sessionStyle === 'long' ? ' selected' : '') + '>جلسة واحدة ممتدة (35–60 د)</option>' +
+        '</select></div>' +
+        '<div class="oyp-field"><label>وقت الدراسة المفضل</label><select id="oyp-f-ptime">' +
+          '<option value="morning"' + (cfg.preferredTime === 'morning' ? ' selected' : '') + '>صباحًا</option>' +
+          '<option value="afternoon"' + (cfg.preferredTime === 'afternoon' ? ' selected' : '') + '>بعد الظهر</option>' +
+          '<option value="evening"' + (cfg.preferredTime === 'evening' ? ' selected' : '') + '>مساءً</option>' +
+        '</select></div>' +
+        '<div class="oyp-field"><label>الالتزامات والاختبارات المدرسية</label><select id="oyp-f-comm">' +
+          '<option value="0"' + (!cfg.hasCommitments ? ' selected' : '') + '>جدول مرن بلا ضغط دراسي حالي</option>' +
+          '<option value="1"' + (cfg.hasCommitments ? ' selected' : '') + '>لدي اختبارات/التزامات مدرسية</option>' +
+        '</select></div>' +
+      '</div>' +
+      '<div style="margin-top:12px"><label style="display:block;font-size:0.8rem;font-weight:800;margin-bottom:6px;color:var(--ds-text-2)">أيام الدراسة الأسبوعية (اضغط لتحديد أيام الدراسة والراحة)</label>' +
+        '<div class="oyp-days-pick">' + DAY_NAMES.map(function (nm, i) {
+          var on = cfg.studyDays.indexOf(i) !== -1;
+          return '<button type="button" class="oyp-day-chip' + (on ? ' on' : '') + '" data-dow="' + i + '">' + nm + '</button>';
+        }).join('') + '</div></div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px">' +
+        '<button type="button" class="oy8-btn oy8-btn-gold" id="oyp-wiz-build">✦ ' + (hasExisting ? 'إعادة حساب وتحديث الخطة' : 'إنشاء خطتي التكيفية الآن') + '</button>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function renderTaskRow(t, completed) {
+    var done = !!completed[t.id];
+    var pLbl = t.priority === 'high' ? 'أولوية عالية' : (t.priority === 'med' ? 'أولوية متوسطة' : 'صيانة');
+    return '<div class="oyp-task' + (done ? ' done' : '') + '">' +
+      '<div class="oyp-task-l">' +
+        '<button type="button" class="oyp-chk" data-tid="' + esc(t.id) + '" aria-label="تبديل إنجاز المهمة">' + (done ? '✓' : '') + '</button>' +
+        '<div><div style="font-weight:900;font-size:0.92rem">' + esc(t.title) + '</div>' +
+          '<div class="oyp-sub">' + esc(t.goal) + '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' +
+            '<span class="oyp-badge ' + esc(t.priority) + '">' + pLbl + '</span>' +
+            '<span class="oyp-badge info">' + t.qCount + ' سؤال · ' + t.minutes + ' د</span>' +
+            '<span class="oyp-badge">' + esc(t.skillName) + '</span>' +
+          '</div></div></div>' +
+      '<a class="oy8-btn oy8-btn-sm' + (done ? '' : ' oy8-btn-gold') + '" href="' + esc(t.href || '#/tests') + '">' + (done ? 'إعادة' : 'ابدأ') + '</a>' +
+    '</div>';
+  }
+
+  function renderPlannerPage() {
+    var h = (location.hash || '').split('?')[0];
+    if (h !== '#/plan' && h !== '#/plan7') return;
+    var app = document.getElementById('app');
+    if (!app) return;
+
+    var diag = diagnose();
+    var plan = safeLoadPlan();
+    if (!plan || SHOW_WIZARD) {
+      var cfg = defaultWizardConfig(plan, diag);
+      app.innerHTML = '<div class="oyp-wrap" dir="rtl">' + renderWizard(cfg, diag, !!plan) + '</div>';
+      wireWizard(app, plan, diag);
+      return;
+    }
+
+    var todayIso = isoDay(Date.now());
+    var daysLeft = Math.max(0, daysBetween(todayIso, plan.config.examDate));
+    var fc = forecast(diag, plan.config, daysLeft);
+    var ready = computeReadiness(diag, fc, plan.config);
+    var ranked = rankSkills(diag, plan.config, daysLeft);
+    var replan = evaluateReplan(plan, diag);
+
+    // Find today's index in plan.days
+    var todayIdx = plan.days.findIndex(function (d) { return d.date === todayIso; });
+    if (todayIdx < 0) todayIdx = 0;
+    var todayObj = plan.days[todayIdx] || plan.days[0];
+    var curPhase = plan.phases.find(function (p) { return todayObj.day >= p.startDay && todayObj.day <= p.endDay; }) || plan.phases[0];
+
+    var allTasks = [];
+    plan.days.forEach(function (d) { d.tasks.forEach(function (t) { allTasks.push(t); }); });
+    var doneCount = allTasks.filter(function (t) { return !!plan.completed[t.id]; }).length;
+    var planPct = allTasks.length ? Math.round((doneCount / allTasks.length) * 100) : 0;
+    var nextExamDay = plan.days.slice(todayIdx).find(function (d) { return d.isCheckpoint; });
+
+    // Build tab content
+    var tabHtml = '';
+    if (UI_TAB === 'today') {
+      tabHtml = '<div class="oyp-head"><h3>📌 مهام اليوم — ' + esc(todayObj.dayName + ' (' + fmtDateAr(todayObj.date) + ')') + '</h3>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
+          '<button type="button" class="oy8-btn oy8-btn-sm" id="oyp-resched-today">↻ إعادة جدولة اليوم</button>' +
+        '</div></div>' +
+        (todayObj.isRest && !todayObj.tasks.length
+          ? '<div class="oy95-note">🌿 اليوم يوم راحة مجدول لتثبيت الفهم. يمكنك استغلاله بمراجعة خفيفة أو الاستمتاع بيومك!</div>'
+          : todayObj.tasks.map(function (t) { return renderTaskRow(t, plan.completed); }).join(''));
+    } else if (UI_TAB === 'week') {
+      var weekDays = plan.days.slice(todayIdx, todayIdx + 7);
+      var wkMins = weekDays.reduce(function (a, d) { return a + d.totalMinutes; }, 0);
+      var wkQ = 0, wkV = 0;
+      weekDays.forEach(function (d) { d.tasks.forEach(function (t) { if (t.sec === 'verbal') wkV += t.qCount; else wkQ += t.qCount; }); });
+      tabHtml = '<div class="oyp-head"><h3>📅 العرض الأسبوعي (الـ7 أيام القادمة)</h3><span class="oyp-sub">الوقت المخطط: ' + wkMins + ' دقيقة · كمي ~' + wkQ + ' س / لفظي ~' + wkV + ' س · مراجعات مستحقة: ' + diag.totalDue + '</span></div>' +
+        weekDays.map(function (d) {
+          return '<div style="margin-bottom:10px"><div style="font-weight:800;font-size:0.86rem;margin-bottom:6px;color:var(--ds-gold)">اليوم ' + d.day + ' · ' + esc(d.dayName) + ' (' + esc(fmtDateAr(d.date)) + ') — ' + esc(d.phaseName) + '</div>' +
+            (d.isRest && !d.tasks.length ? '<div class="oyp-sub">🌿 يوم راحة</div>' : d.tasks.map(function (t) { return renderTaskRow(t, plan.completed); }).join('')) + '</div>';
+        }).join('');
+    } else if (UI_TAB === 'month') {
+      tabHtml = '<div class="oyp-head"><h3>🗺 مراحل الخطة الديناميكية (' + plan.totalDays + ' يومًا)</h3><span class="oyp-sub">مدد المراحل موزعة تلقائيًا حسب مستواك والهدف والموعد</span></div>' +
+        '<div class="oyp-g2">' + plan.phases.map(function (p) {
+          var isCur = p.id === curPhase.id;
+          return '<div class="oyp-phase' + (isCur ? ' cur' : '') + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>' + esc(p.name) + '</b><span class="oyp-badge ' + (isCur ? 'med' : 'info') + '">' + p.days + ' يوم (ي' + p.startDay + '–ي' + p.endDay + ')</span></div>' +
+            '<div class="oyp-sub"><b>الهدف:</b> ' + esc(p.measurableGoal) + '</div>' +
+            '<div class="oyp-sub"><b>شرط الانتقال:</b> ' + esc(p.exitCriteria) + '</div>' +
+            '<div class="oyp-sub"><b>اختبارات قياس:</b> ' + p.checkpointExams + ' · <b>المهارات:</b> ' + esc((p.targetSkills || []).join('، ')) + '</div>' +
+          '</div>';
+        }).join('') + '</div>';
+    } else {
+      var perPage = 30;
+      var maxPage = Math.max(0, Math.ceil(plan.days.length / perPage) - 1);
+      CAL_MONTH_OFFSET = clamp(CAL_MONTH_OFFSET, 0, maxPage);
+      var slice = plan.days.slice(CAL_MONTH_OFFSET * perPage, (CAL_MONTH_OFFSET + 1) * perPage);
+      var selObj = plan.days.find(function (d) { return d.day === SEL_DAY; }) || slice[0] || todayObj;
+      tabHtml = '<div class="oyp-head"><h3>📆 تقويم الخطة الكاملة (الأيام ' + (CAL_MONTH_OFFSET * perPage + 1) + '–' + Math.min(plan.days.length, (CAL_MONTH_OFFSET + 1) * perPage) + ' من ' + plan.days.length + ')</h3>' +
+        '<div style="display:flex;gap:6px">' +
+          '<button type="button" class="oy8-btn oy8-btn-sm" id="oyp-cal-prev"' + (CAL_MONTH_OFFSET <= 0 ? ' disabled' : '') + '>السابق</button>' +
+          '<button type="button" class="oy8-btn oy8-btn-sm" id="oyp-cal-next"' + (CAL_MONTH_OFFSET >= maxPage ? ' disabled' : '') + '>الشهر التالي</button>' +
+        '</div></div>' +
+        '<div class="oyp-cal-grid">' + slice.map(function (d) {
+          var allDone = d.tasks.length > 0 && d.tasks.every(function (t) { return !!plan.completed[t.id]; });
+          var cls = (d.isRest ? ' rest' : '') + (d.isCheckpoint ? ' exam' : '') + (allDone ? ' all-done' : '') + (d.day === selObj.day ? ' sel' : '');
+          return '<button type="button" class="oyp-cal-cell' + cls + '" data-sel-day="' + d.day + '"><span>ي' + d.day + '</span><span style="font-size:0.65rem;color:var(--ds-muted)">' + esc(d.dayName.slice(0, 5)) + '</span><span>' + (d.isRest ? '🌿' : (d.isCheckpoint ? '📝' : (allDone ? '✓' : d.tasks.length + 'م'))) + '</span></button>';
+        }).join('') + '</div>' +
+        '<div style="margin-top:14px"><h4 style="margin:0 0 8px">تفاصيل اليوم ' + selObj.day + ' · ' + esc(selObj.dayName + ' (' + fmtDateAr(selObj.date) + ') — ' + selObj.phaseName) + '</h4>' +
+          (selObj.isRest && !selObj.tasks.length ? '<div class="oy95-note">🌿 يوم راحة واسترجاع ذهني.</div>' : selObj.tasks.map(function (t) { return renderTaskRow(t, plan.completed); }).join('')) + '</div>';
+    }
+
+    var atts = window.OyAnalytics && window.OyAnalytics.getAttempts ? window.OyAnalytics.getAttempts(0) : [];
+    var trendHtml = window.OyCharts && window.OyCharts.multiLine
+      ? window.OyCharts.multiLine([{ name: 'تطور الدقة', color: '#D6AE63', points: atts.slice(-10).map(function (a) { return { y: a.acc, label: fmtDateAr(a.date), extra: a.ok + '/' + a.total }; }) }])
+      : '';
+
+    app.innerHTML =
+      '<div class="oyp-wrap" dir="rtl" id="oyp-dashboard">' +
+        /* 1. Executive Header */
+        '<section class="oyp-hero">' +
+          '<div class="oyp-head"><div><span class="oy8-pill oy8-pill-gold">OYOUN Adaptive Planner · v9.6</span>' +
+            '<h1 style="margin-top:6px;font-size:1.45rem">مدربك الدراسي التكيفي</h1>' +
+            '<div class="oyp-sub">المرحلة الحالية: <b style="color:var(--ds-gold)">' + esc(curPhase.name) + '</b> · الاختبار القادم: ' + (nextExamDay ? ('يوم ' + nextExamDay.day + ' (' + esc(fmtDateAr(nextExamDay.date)) + ')') : 'قريبًا') + '</div></div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
+              '<button type="button" class="oy8-btn oy8-btn-sm' + (plan.config.loadMode === 'normal' ? ' oy8-btn-gold' : '') + '" data-lmode="normal">عادي</button>' +
+              '<button type="button" class="oy8-btn oy8-btn-sm' + (plan.config.loadMode === 'busy' ? ' oy8-btn-gold' : '') + '" data-lmode="busy">جدولي مزدحم</button>' +
+              '<button type="button" class="oy8-btn oy8-btn-sm' + (plan.config.loadMode === 'extra' ? ' oy8-btn-gold' : '') + '" data-lmode="extra">وقت إضافي</button>' +
+              '<button type="button" class="oy8-btn oy8-btn-sm" id="oyp-edit-cfg">⚙ تعديل الخطة</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="oyp-kpis">' +
+            '<div class="oyp-kpi"><small>المتبقي للاختبار</small><strong style="color:#D6AE63">' + daysLeft + ' يوم</strong><small>' + esc(fmtDateAr(plan.config.examDate)) + '</small></div>' +
+            '<div class="oyp-kpi"><small>تقدم الخطة</small><strong>' + planPct + '%</strong><small>' + doneCount + ' / ' + allTasks.length + ' مهمة</small></div>' +
+            '<div class="oyp-kpi"><small>المستوى الحالي</small><strong>' + (fc.currentLevel != null ? fc.currentLevel + '%' : '—') + '</strong><small>ثقة التشخيص: ' + esc(diag.confidenceLabel) + '</small></div>' +
+            '<div class="oyp-kpi"><small>التوقع عند الاختبار</small><strong style="color:#4386D8">' + (fc.projected ? (fc.projected.low + '–' + fc.projected.high + '%') : 'غير كافٍ') + '</strong><small>الهدف: ' + fc.target + '%</small></div>' +
+            '<div class="oyp-kpi"><small>الجاهزية للاختبار</small><strong style="color:' + ready.color + ';font-size:1rem">' + esc(ready.tier) + '</strong><small>المؤشر: ' + ready.score + '/100</small></div>' +
+          '</div>' +
+        '</section>' +
+
+        /* 2. Adaptive Replan Banner (Preview before applying major changes) */
+        (replan.needed
+          ? '<section class="oyp-banner" id="oyp-replan-banner"><div><b>🔄 توصية إعادة تخطيط ذكية</b><div class="oyp-sub">' + esc(replan.reasons.join(' ')) + '</div></div>' +
+              '<button type="button" class="oy8-btn oy8-btn-gold oy8-btn-sm" id="oyp-apply-replan">اعتماد التحديث مع حفظ تقدمي</button></section>'
+          : '') +
+
+        /* 3. Multi-Level Plan View */
+        '<section class="oyp-card">' +
+          '<div class="oyp-head"><div class="oyp-tabs" role="tablist">' +
+            '<button type="button" class="oyp-tab' + (UI_TAB === 'today' ? ' active' : '') + '" data-ptab="today">اليوم</button>' +
+            '<button type="button" class="oyp-tab' + (UI_TAB === 'week' ? ' active' : '') + '" data-ptab="week">الأسبوع</button>' +
+            '<button type="button" class="oyp-tab' + (UI_TAB === 'month' ? ' active' : '') + '" data-ptab="month">المراحل والشهر</button>' +
+            '<button type="button" class="oyp-tab' + (UI_TAB === 'full' ? ' active' : '') + '" data-ptab="full">الخطة الكاملة (' + plan.totalDays + ' يوم)</button>' +
+          '</div></div>' +
+          tabHtml +
+        '</section>' +
+
+        /* 4. Forecast & Readiness Breakdown (Clear separation) */
+        '<section class="oyp-g2">' +
+          '<div class="oyp-card"><div class="oyp-head"><h3>🎯 محرك التنبؤ الإحصائي بالدرجة</h3><span class="oyp-badge info">ثقة: ' + esc(fc.confidence.label) + '</span></div>' +
+            (fc.sufficient
+              ? '<div class="oyp-kpis" style="margin-bottom:10px">' +
+                  '<div class="oyp-kpi"><small>المستوى الحالي</small><strong>' + fc.currentLevel + '%</strong></div>' +
+                  '<div class="oyp-kpi"><small>التوقع المركزي</small><strong style="color:#D6AE63">' + (fc.projected ? fc.projected.mid + '%' : 'يلزم محاولتان') + '</strong></div>' +
+                  '<div class="oyp-kpi"><small>المسافة للهدف</small><strong>' + (fc.gapToTarget > 0 ? ('-' + fc.gapToTarget + '%') : ('✓ +' + Math.abs(fc.gapToTarget) + '%')) + '</strong></div>' +
+                '</div>'
+              : '<div class="oy95-note">' + esc(fc.message) + '</div>') +
+            '<ul style="margin:8px 0 0;padding-right:18px;font-size:0.81rem;color:var(--ds-text-2);line-height:1.7">' + fc.factors.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +
+            '<div class="oyp-sub" style="margin-top:8px">⚠ تقدير إحصائي محلي مبني على سجلك الفعلي فقط، وليس ضمانًا لدرجة رسمية.</div>' +
+          '</div>' +
+          '<div class="oyp-card"><div class="oyp-head"><h3>🛡 تحليل الجاهزية للاختبار</h3><span class="oyp-badge" style="color:' + ready.color + '">' + esc(ready.tier) + ' (' + ready.score + '/100)</span></div>' +
+            '<div style="font-size:0.82rem;font-weight:800;margin-bottom:4px">الأسباب:</div>' +
+            '<ul style="margin:0 0 10px;padding-right:18px;font-size:0.81rem;color:var(--ds-text-2);line-height:1.65">' + ready.reasons.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' +
+            '<div style="font-size:0.82rem;font-weight:800;margin-bottom:4px">ما تحتاجه للترقية:</div>' +
+            '<ul style="margin:0;padding-right:18px;font-size:0.81rem;color:var(--ds-gold);line-height:1.65">' + ready.actions.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>' +
+          '</div>' +
+        '</section>' +
+
+        /* 5. Collapsible Details: Priorities, Charts & Decision Log */
+        '<details class="oyp-det" open><summary><span>⚡ المهارات ذات الأولوية وأسباب ترتيبها</span><span class="oyp-sub">' + ranked.length + ' مهارة</span></summary>' +
+          '<div style="margin-top:12px">' + ranked.slice(0, 8).map(function (s) {
+            return '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:8px 0;border-bottom:1px solid var(--ds-line)">' +
+              '<div><b>' + esc(s.name) + '</b> <span class="oyp-badge ' + s.tier + '">أولوية ' + s.priorityScore + '</span><div class="oyp-sub">' + esc(s.reason) + '</div></div>' +
+              '<div style="font-weight:800;font-size:0.86rem">' + (s.acc != null ? s.acc + '% (' + s.n + ' س)' : 'لم تُختبر') + '</div>' +
+            '</div>';
+          }).join('') + '</div></details>' +
+
+        '<details class="oyp-det"><summary><span>📈 رسم تطور الأداء وتوزيع وقت المذاكرة</span><span class="oyp-sub">بيانات فعلية</span></summary>' +
+          '<div style="margin-top:12px">' + trendHtml + '</div></details>' +
+
+        '<details class="oyp-det" id="oyp-decision-log"><summary><span>📜 سجل قرارات وتعديلات الخطة</span><span class="oyp-sub">' + plan.decisionLog.length + ' سجل</span></summary>' +
+          '<div style="margin-top:10px">' + plan.decisionLog.slice(0, 12).map(function (lg) {
+            return '<div class="oyp-log-item">' +
+              '<div><b>' + esc(lg.trigger) + '</b> · <span class="oyp-sub">' + esc(fmtDateAr(lg.at)) + '</span></div>' +
+              '<div><b>التغيير:</b> ' + esc(lg.whatChanged) + '</div>' +
+              '<div><b>السبب:</b> ' + esc(lg.reason) + '</div>' +
+              '<div class="oyp-sub"><b>البيانات:</b> ' + esc(lg.evidence) + ' · <b>الأثر المتوقع:</b> ' + esc(lg.expectedImpact) + '</div>' +
+            '</div>';
+          }).join('') + '</div></details>' +
+      '</div>';
+
+    // Wire events
+    app.querySelectorAll('[data-ptab]').forEach(function (b) {
+      b.onclick = function () { UI_TAB = b.getAttribute('data-ptab'); renderPlannerPage(); };
+    });
+    app.querySelectorAll('[data-tid]').forEach(function (b) {
+      b.onclick = function () {
+        var tid = b.getAttribute('data-tid');
+        if (plan.completed[tid]) delete plan.completed[tid]; else plan.completed[tid] = Date.now();
+        plan.updatedAt = Date.now();
+        safeSavePlan(plan);
+        renderPlannerPage();
+      };
+    });
+    app.querySelectorAll('[data-lmode]').forEach(function (b) {
+      b.onclick = function () {
+        var mode = b.getAttribute('data-lmode');
+        if (plan.config.loadMode === mode) return;
+        var newCfg = Object.assign({}, plan.config, { loadMode: mode });
+        var mAr = mode === 'busy' ? 'جدولي مزدحم' : (mode === 'extra' ? 'وقت إضافي' : 'عادي');
+        var updated = generatePlan(newCfg, diag, plan, {
+          at: Date.now(), trigger: 'تغيير وضع الجدول (' + mAr + ')',
+          whatChanged: 'تعديل حمل المهام اليومية ليناسب وضع «' + mAr + '» مع الحفاظ على أعلى الأولويات.',
+          reason: 'تفعيل الطالب لوضع «' + mAr + '».',
+          evidence: 'الوقت الأساسي: ' + newCfg.dailyMinutes + ' دقيقة/يوم.',
+          expectedImpact: mode === 'busy' ? 'تقليل الضغط مع حماية المهارات الأهم.' : 'استثمار الوقت الإضافي في تسريع الإتقان.'
+        });
+        safeSavePlan(updated);
+        renderPlannerPage();
+      };
+    });
+    var editBtn = document.getElementById('oyp-edit-cfg');
+    if (editBtn) editBtn.onclick = function () { SHOW_WIZARD = true; renderPlannerPage(); };
+    var resBtn = document.getElementById('oyp-resched-today');
+    if (resBtn) resBtn.onclick = function () { rescheduleToday(plan); renderPlannerPage(); };
+    var repBtn = document.getElementById('oyp-apply-replan');
+    if (repBtn) repBtn.onclick = function () {
+      var updated = generatePlan(plan.config, diag, plan, {
+        at: Date.now(), trigger: 'إعادة تخطيط تكيفية معتمدة',
+        whatChanged: 'إعادة ترتيب المهارات والمهام المستقبلية مع حفظ كامل التقدم السابق.',
+        reason: replan.reasons.join(' '),
+        evidence: replan.evidence,
+        expectedImpact: 'توجيه المهام القادمة نحو الفجوات الفعلية الحالية.'
+      });
+      safeSavePlan(updated);
+      renderPlannerPage();
+    };
+    app.querySelectorAll('[data-sel-day]').forEach(function (b) {
+      b.onclick = function () { SEL_DAY = Number(b.getAttribute('data-sel-day')) || 1; renderPlannerPage(); };
+    });
+    var cp = document.getElementById('oyp-cal-prev');
+    if (cp) cp.onclick = function () { CAL_MONTH_OFFSET = Math.max(0, CAL_MONTH_OFFSET - 1); renderPlannerPage(); };
+    var cn = document.getElementById('oyp-cal-next');
+    if (cn) cn.onclick = function () { CAL_MONTH_OFFSET++; renderPlannerPage(); };
+  }
+
+  function wireWizard(app, prevPlan, diag) {
+    app.querySelectorAll('.oyp-day-chip').forEach(function (ch) {
+      ch.onclick = function () { ch.classList.toggle('on'); };
+    });
+    var cancelBtn = document.getElementById('oyp-wiz-cancel');
+    if (cancelBtn) cancelBtn.onclick = function () { SHOW_WIZARD = false; renderPlannerPage(); };
+    var buildBtn = document.getElementById('oyp-wiz-build');
+    if (buildBtn) buildBtn.onclick = function () {
+      var daysSel = Array.from(app.querySelectorAll('.oyp-day-chip.on')).map(function (el) { return Number(el.getAttribute('data-dow')); });
+      if (!daysSel.length) daysSel = [0, 1, 2, 3, 4];
+      var newCfg = {
+        examScope: document.getElementById('oyp-f-scope').value,
+        examDate: document.getElementById('oyp-f-date').value || addDaysIso(isoDay(Date.now()), 30),
+        targetScore: Number(document.getElementById('oyp-f-target').value) || 90,
+        dailyMinutes: Number(document.getElementById('oyp-f-mins').value) || 45,
+        quantSelf: Number(document.getElementById('oyp-f-qself').value) || 60,
+        verbalSelf: Number(document.getElementById('oyp-f-vself').value) || 60,
+        sessionStyle: document.getElementById('oyp-f-style').value,
+        preferredTime: document.getElementById('oyp-f-ptime').value,
+        hasCommitments: document.getElementById('oyp-f-comm').value === '1',
+        studyDays: daysSel,
+        loadMode: (prevPlan && prevPlan.config && prevPlan.config.loadMode) || 'normal'
+      };
+      var plan = generatePlan(newCfg, diag, prevPlan);
+      safeSavePlan(plan);
+      SHOW_WIZARD = false;
+      UI_TAB = 'today';
+      renderPlannerPage();
+    };
+  }
+
+  function mountIfPlan() {
+    var h = (location.hash || '').split('?')[0];
+    if (h === '#/plan' || h === '#/plan7') {
+      setTimeout(renderPlannerPage, 90);
+      setTimeout(function () {
+        var app = document.getElementById('app');
+        if (app && !app.querySelector('#oyp-dashboard, #oyp-wizard')) renderPlannerPage();
+      }, 320);
+    }
+  }
+  window.addEventListener('hashchange', mountIfPlan);
+  setTimeout(mountIfPlan, 420);
+})();
+</script>
+
+<style id="oy-v97-systems-css">
+/* ==========================================================================
+   OYOUN v9.7.0 — FIVE INTELLIGENT LEARNING SYSTEMS + REAL IMPACT HUB
+   Midnight Navy #101B32 | Royal Gold #D6AE63 | Deep Slate #202D47 | Soft Cloud #EAF0F8
+   ========================================================================== */
+.oy97-hub { margin-top: 16px; display: grid; gap: 14px; }
+.oy97-card {
+  background: var(--ds-surface); border: 1px solid var(--ds-line);
+  border-radius: 20px; padding: 18px; box-shadow: var(--ds-shadow-sm);
+}
+.oy97-card.gold { border-color: var(--ds-line-gold); }
+.oy97-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.oy97-head h2, .oy97-head h3 { margin: 0; font-weight: 900; color: var(--ds-text); font-size: 1.05rem; }
+.oy97-sub { font-size: 0.82rem; color: var(--ds-muted); line-height: 1.6; }
+.oy97-tabs {
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 5px;
+  border-radius: 14px; background: var(--ds-surface-2); border: 1px solid var(--ds-line);
+}
+.oy97-tab {
+  border: 0; background: transparent; color: var(--ds-muted); padding: 8px 12px;
+  border-radius: 10px; font: inherit; font-size: 0.8rem; font-weight: 800;
+  cursor: pointer; min-height: 40px; transition: background 0.18s ease, color 0.18s ease;
+}
+.oy97-tab.active { background: var(--ds-gold-soft); color: var(--ds-gold); }
+.oy97-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; }
+.oy97-g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.oy97-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.oy97-tile {
+  border-radius: 15px; padding: 12px; border: 1px solid var(--ds-line);
+  background: var(--ds-surface-2); text-align: right; cursor: pointer;
+  display: flex; flex-direction: column; gap: 5px; color: var(--ds-text); font: inherit;
+  transition: border-color 0.18s ease, transform 0.16s ease;
+}
+.oy97-tile:hover { border-color: #D6AE63; }
+.oy97-tile.sel { border-color: #D6AE63; box-shadow: 0 0 0 2px color-mix(in srgb, #D6AE63 32%, transparent); }
+.oy97-tile.t-stable { border-color: color-mix(in srgb, #22A06B 55%, transparent); background: color-mix(in srgb, #22A06B 10%, var(--ds-surface-2)); }
+.oy97-tile.t-init { border-color: color-mix(in srgb, #4386D8 55%, transparent); background: color-mix(in srgb, #4386D8 10%, var(--ds-surface-2)); }
+.oy97-tile.t-dev { border-color: color-mix(in srgb, #D6AE63 50%, transparent); }
+.oy97-tile.t-found { border-color: color-mix(in srgb, #E05252 55%, transparent); background: color-mix(in srgb, #E05252 10%, var(--ds-surface-2)); }
+.oy97-tile.t-none { border-style: dashed; opacity: 0.85; }
+.oy97-detail {
+  margin-top: 12px; border-radius: 16px; padding: 15px;
+  border: 1.5px solid var(--ds-line-gold); background: var(--ds-surface-2);
+}
+.oy97-nba-box {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ds-surface) 88%, #D6AE63 12%), var(--ds-surface));
+  border: 1.5px solid #D6AE63; border-radius: 20px; padding: 18px;
+}
+.oy97-sim-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.oy97-field { display: flex; flex-direction: column; gap: 4px; }
+.oy97-field label { font-size: 0.78rem; font-weight: 800; color: var(--ds-text-2); }
+.oy97-field input, .oy97-field select {
+  padding: 8px 10px; border-radius: 11px; border: 1px solid var(--ds-line-strong);
+  background: var(--ds-surface-2); color: var(--ds-text); font: inherit; font-size: 0.83rem; min-height: 44px;
+}
+.oy97-diff {
+  border-radius: 14px; padding: 13px; border: 1px solid var(--ds-line);
+  background: var(--ds-surface-2); font-size: 0.83rem; line-height: 1.65;
+}
+@media (max-width: 760px) {
+  .oy97-g2, .oy97-g3 { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oy97-tile, .oy97-tab { transition: none !important; }
+}
+</style>
+
+<script id="oy-v97-systems-engine">
+/* ==========================================================================
+   OYOUN v9.7.0 — FIVE INTEGRATED INTELLIGENT LEARNING SYSTEMS + REAL IMPACT
+   1. What-If Scenario Simulator (non-destructive virtual copy)
+   2. Adaptive Mastery Map (6-tier strict mastery + bottleneck detection)
+   3. One-Click Adaptive Replanning (preview + apply + undo)
+   4. Prediction Confidence & Reliability (3-part output + prediction history)
+   5. Intelligent Next Best Action ("ماذا أذاكر الآن؟")
+   6. Real Impact Panel (7/30/90/180d real outcome metrics)
+   Single source of truth: OyAnalytics + OyPlanEngine + Store + OYOUN_QUARANTINE
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var STATE_KEY = 'qv2.intelligenceState';
+  var SCHEMA_VERSION = 1;
+  var DAY_MS = 86400000;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function clamp(v, lo, hi) { var n = Number(v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo; }
+  function pct(ok, n) { return n > 0 ? Math.round((ok / n) * 100) : 0; }
+  function fmtDateAr(ts) {
+    if (!ts) return '—';
+    try { return new Date(ts).toLocaleDateString('ar-SA', { year: 'numeric', month: 'short', day: 'numeric' }); }
+    catch (e) { return new Date(ts).toISOString().slice(0, 10); }
+  }
+  function isQuar(id) {
+    return !!(window.OYOUN_QUARANTINE && window.OYOUN_QUARANTINE.isQuarantined && window.OYOUN_QUARANTINE.isQuarantined(id));
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STATE_KEY);
+      if (!raw) return { schemaVersion: SCHEMA_VERSION, forecastHistory: [], undoPlan: null, lastActionSkill: null };
+      var st = JSON.parse(raw);
+      if (!st || typeof st !== 'object' || Array.isArray(st)) throw new Error('bad');
+      if (!Array.isArray(st.forecastHistory)) st.forecastHistory = [];
+      return st;
+    } catch (e) {
+      return { schemaVersion: SCHEMA_VERSION, forecastHistory: [], undoPlan: null, lastActionSkill: null };
+    }
+  }
+  function saveState(st) {
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(st)); return true; } catch (e) { return false; }
+  }
+
+  function getEngine() { return window.OyPlanEngine || null; }
+  function getAttempts(days) { return (window.OyAnalytics && window.OyAnalytics.getAttempts) ? window.OyAnalytics.getAttempts(days || 0) : []; }
+
+  /* =====================================================================
+     SYSTEM 2: ADAPTIVE MASTERY MAP (6 Strict Tiers + Bottleneck Analysis)
+     ===================================================================== */
+  function buildMasteryMap(attemptsOverride) {
+    var E = getEngine();
+    var atts = Array.isArray(attemptsOverride) ? attemptsOverride : getAttempts(0);
+    var diag = E ? E.diagnose(atts) : null;
+    if (!diag) return { skills: [], bottleneck: null, stableCount: 0 };
+
+    var byId = (window.CAT && window.CAT.byId) || {};
+    var bankCounts = {};
+    ((window.CAT && window.CAT.items) || []).forEach(function (q) {
+      if (q && q.valid && !isQuar(q.id)) bankCounts[q.skill] = (bankCounts[q.skill] || 0) + 1;
+    });
+
+    // Per-skill timeline (for trend, last date, and mastered difficulty)
+    var skHist = {};
+    atts.forEach(function (a) {
+      (a.answers || []).forEach(function (x) {
+        if (!x || isQuar(x.id)) return;
+        if (!skHist[x.skill]) skHist[x.skill] = { events: [], lastDate: 0, maxDiffOk: null };
+        skHist[x.skill].events.push({ ok: x.ok, date: a.date || 0 });
+        if ((a.date || 0) > skHist[x.skill].lastDate) skHist[x.skill].lastDate = a.date || 0;
+        if (x.ok && byId[x.id] && typeof byId[x.id].b0 === 'number') {
+          var b = byId[x.id].b0;
+          if (skHist[x.skill].maxDiffOk == null || b > skHist[x.skill].maxDiffOk) skHist[x.skill].maxDiffOk = b;
+        }
+      });
+    });
+
+    var skills = diag.skills.map(function (s) {
+      var sh = skHist[s.id] || { events: [], lastDate: 0, maxDiffOk: null };
+      // Trend: compare first half vs second half of events when >= 4 events
+      var trend = 'ثبات';
+      var uniqDates = {}; sh.events.forEach(function (e) { uniqDates[e.date] = 1; });
+      if (sh.events.length >= 4 && Object.keys(uniqDates).length >= 2) {
+        var mid = Math.floor(sh.events.length / 2);
+        var f1 = pct(sh.events.slice(0, mid).filter(function (e) { return e.ok; }).length, mid);
+        var f2 = pct(sh.events.slice(mid).filter(function (e) { return e.ok; }).length, sh.events.length - mid);
+        if (f2 - f1 >= 10) trend = 'تحسن';
+        else if (f1 - f2 >= 10) trend = 'تراجع';
+      }
+
+      var acc = s.weightedAcc != null ? s.weightedAcc : s.acc;
+      // Strict 6-tier mastery classification (cannot reach mastery from a few questions!)
+      var tierKey, tierLabel, cssCls;
+      if (s.n === 0) {
+        tierKey = 'unmeasured'; tierLabel = 'لم يتم قياسها'; cssCls = 't-none';
+      } else if (s.n < 3) {
+        tierKey = 'needs_diag'; tierLabel = 'تحتاج إلى تشخيص'; cssCls = 't-none';
+      } else if (acc < 55) {
+        tierKey = 'foundation'; tierLabel = 'في مرحلة التأسيس'; cssCls = 't-found';
+      } else if (acc < 75 || s.n < 5) {
+        tierKey = 'developing'; tierLabel = 'قيد التطور'; cssCls = 't-dev';
+      } else if (s.n >= 10 && acc >= 85 && s.repeatErr === 0 && trend !== 'تراجع') {
+        tierKey = 'stable'; tierLabel = 'إتقان مستقر'; cssCls = 't-stable';
+      } else {
+        tierKey = 'initial'; tierLabel = 'متقنة مبدئيًا'; cssCls = 't-init';
+      }
+
+      var confLabel = s.n >= 10 ? 'ثقة مرتفعة' : (s.n >= 5 ? 'ثقة متوسطة' : (s.n >= 3 ? 'ثقة أولية' : 'عينة غير كافية'));
+      var diffLabel = sh.maxDiffOk == null ? 'غير مقاس' : (sh.maxDiffOk >= 0.8 ? 'صعب' : (sh.maxDiffOk >= -0.3 ? 'متوسط' : 'أساسي'));
+      var provenWeakBoost = (s.n >= 3 && acc != null && acc < 60) ? 28 : 0;
+      var bottleneckScore = (tierKey === 'stable') ? 0 : Math.round(((100 - (acc != null ? acc : 50)) * 0.6 + s.repeatErr * 12 + provenWeakBoost + (s.n === 0 ? 8 : 0)) * (s.weight || 1));
+
+      var strengths = [];
+      if (acc != null && acc >= 75) strengths.push('نسبة صحة جيدة (' + acc + '%) في العينة المقاسة.');
+      if (trend === 'تحسن') strengths.push('اتجاه الأداء في تحسن ملحوظ خلال المحاولات الأخيرة.');
+      if (s.avgSec != null && s.avgSec <= 55) strengths.push('سرعة حل متوازنة (' + s.avgSec + ' ثانية/سؤال).');
+      if (!strengths.length) strengths.push('لا توجد نقاط قوة ثابتة بعد — تحتاج مزيدًا من التدريب المقاس.');
+
+      var causes = [];
+      if (s.repeatErr > 0) causes.push('تكرار الخطأ في ' + s.repeatErr + ' أسئلة يشير لفجوة مفاهيمية أو قاعدة غير مثبتة.');
+      if (s.avgSec != null && s.avgSec > 85) causes.push('زمن حل مرتفع (' + s.avgSec + ' ث) قد يعكس ترددًا في اختيار طريقة الحل.');
+      if (s.n < 3) causes.push('قلة الأسئلة المحلولة (' + s.n + ') لا تكفي للحكم النهائي.');
+      if (!causes.length && acc != null && acc < 75) causes.push('تذبذب في الدقة يتطلب تدريبًا موجهًا ومراجعة الشرح بعد كل خطأ.');
+
+      var nextRec = tierKey === 'unmeasured' || tierKey === 'needs_diag'
+        ? 'حل 5–8 أسئلة تشخيصية في هذه المهارة لتحديد مستواك الحقيقي.'
+        : (tierKey === 'foundation' || tierKey === 'developing'
+          ? 'تدريب موجه لـ 10 أسئلة مع قراءة الشرح التفصيلي ومراجعة الأخطاء المتكررة.'
+          : (tierKey === 'initial' ? 'اختبار تثبيت (5–8 أسئلة) للانتقال إلى الإتقان المستقر.' : 'مراجعة دورية خفيفة كل 14 يومًا للحفاظ على الإتقان.'));
+
+      var remeasureDays = tierKey === 'stable' ? 14 : (tierKey === 'initial' ? 7 : 3);
+      var remeasureDate = fmtDateAr((sh.lastDate || Date.now()) + remeasureDays * DAY_MS);
+
+      return {
+        id: s.id, name: s.name, sec: s.sec, n: s.n, ok: s.ok, bad: s.bad,
+        acc: acc, confLabel: confLabel, avgSec: s.avgSec, trend: trend,
+        lastDate: sh.lastDate, repeatErr: s.repeatErr, due: s.due,
+        diffLabel: diffLabel, tierKey: tierKey, tierLabel: tierLabel, cssCls: cssCls,
+        bankAvailable: bankCounts[s.id] || 0,
+        bottleneckScore: bottleneckScore,
+        strengths: strengths, causes: causes, nextRec: nextRec, remeasureDate: remeasureDate
+      };
+    });
+
+    var sortedBn = skills.slice().sort(function (a, b) { return b.bottleneckScore - a.bottleneckScore; });
+    var bottleneck = sortedBn.length && sortedBn[0].bottleneckScore > 0 ? sortedBn[0] : null;
+    var stableCount = skills.filter(function (s) { return s.tierKey === 'stable'; }).length;
+    return { skills: skills, bottleneck: bottleneck, stableCount: stableCount, diag: diag };
+  }
+
+  /* =====================================================================
+     SYSTEM 4: PREDICTION CONFIDENCE & RELIABILITY (3-Part + History Log)
+     ===================================================================== */
+  function evaluateForecastReliability(attemptsOverride, planOverride, persistLog) {
+    var E = getEngine();
+    var atts = Array.isArray(attemptsOverride) ? attemptsOverride : getAttempts(0);
+    var diag = E ? E.diagnose(atts) : null;
+    var plan = planOverride || (E ? E.load() : null);
+    var cfg = (plan && plan.config) || { targetScore: 90, examDate: new Date(Date.now() + 30 * DAY_MS).toISOString().slice(0, 10), dailyMinutes: 45, studyDays: [0,1,2,3,4] };
+    var daysLeft = Math.max(0, Math.round((Date.parse(cfg.examDate + 'T00:00:00Z') - Date.now()) / DAY_MS));
+    var fc = E ? E.forecast(diag, cfg, daysLeft) : null;
+
+    var totalSkip = 0, totalAns = 0;
+    atts.forEach(function (a) { totalSkip += (a.skip || 0); totalAns += (a.total || 0); });
+    var skipRatio = totalAns > 0 ? (totalSkip / totalAns) : 0;
+    var secGap = (diag.quantAcc != null && diag.verbalAcc != null) ? Math.abs(diag.quantAcc - diag.verbalAcc) : null;
+    var recentDays = diag.daysSinceLast;
+
+    // Descriptive reliability level (never fabricating false statistical precision)
+    var relTier, relColor, verdictAnswer;
+    var upReasons = [], downReasons = [];
+
+    if (!fc || !fc.sufficient) {
+      relTier = 'غير كافية'; relColor = '#E05252';
+      verdictAnswer = 'لا توجد أدلة كافية بعد؛ أكمل اختبارًا تشخيصيًا (10+ أسئلة) ليظهر القياس الأولي.';
+      downReasons.push('حجم العينة أقل من الحد الأدنى المطلوب (' + (diag ? diag.totalQ : 0) + ' سؤال).');
+    } else {
+      var pts = 0;
+      if (diag.simCount >= 2) { pts += 3; upReasons.push('وجود ' + diag.simCount + ' اختبارات شاملة/محاكاة بظروف قياس متقاربة.'); }
+      else if (diag.simCount === 1) { pts += 1; downReasons.push('اختبار شامل واحد فقط؛ يُفضّل محاكاة ثانية لتأكيد الثبات.'); }
+      else { downReasons.push('لا توجد محاكاة شاملة مكتملة (الاعتماد على التدريب اليومي أقل موثوقية).'); }
+
+      if (diag.totalQ >= 80) { pts += 2; upReasons.push('حجم عينة كبير (' + diag.totalQ + ' سؤال).'); }
+      else if (diag.totalQ >= 30) { pts += 1; }
+      else { downReasons.push('حجم العينة محدود (' + diag.totalQ + ' سؤال فقط).'); }
+
+      if (diag.coveredCore >= 6) { pts += 2; upReasons.push('تنوع جيد في المهارات المقاسة (' + diag.coveredCore + '/' + diag.totalCore + ').'); }
+      else { downReasons.push('تغطية المهارات ما تزال محدودة (' + diag.coveredCore + '/' + diag.totalCore + ').'); }
+
+      if (diag.stability != null && diag.stability >= 75) { pts += 2; upReasons.push('استقرار عالٍ بين المحاولات (' + diag.stability + '%).'); }
+      else if (diag.stability != null && diag.stability < 60) { downReasons.push('تذبذب ملحوظ بين نتائج المحاولات (الثبات ' + diag.stability + '%).'); }
+
+      if (recentDays != null && recentDays > 14) { pts -= 1; downReasons.push('آخر اختبار كان قبل ' + recentDays + ' يومًا (بيانات قديمة نسبيًا).'); }
+      if (skipRatio > 0.15) { pts -= 1; downReasons.push('نسبة الأسئلة المتروكة/غير المكتملة مرتفعة (' + Math.round(skipRatio * 100) + '%).'); }
+      if (secGap != null && secGap >= 20) { downReasons.push('فارق كبير بين الكمي (' + diag.quantAcc + '%) واللفظي (' + diag.verbalAcc + '%) يوسّع نطاق التوقع.'); }
+
+      if (pts >= 7) {
+        relTier = 'موثوقية عالية'; relColor = '#22A06B';
+        verdictAnswer = 'نعم — هذا التوقع مبني على أدلة كافية ومتنوعة ومحاكاة مستقرة (مع بقائه تقديرًا احتماليًا غير مضمون).';
+      } else if (pts >= 4) {
+        relTier = 'موثوقية متوسطة'; relColor = '#D6AE63';
+        verdictAnswer = 'تقدير متوسط الموثوقية — يدعمه سجل حقيقي، ويزداد دقة بإكمال محاكاة شاملة وتوسيع تغطية المهارات.';
+      } else {
+        relTier = 'تقدير أولي'; relColor = '#4386D8';
+        verdictAnswer = 'مجرد تقدير أولي — البيانات الحالية محدودة أو متذبذبة ولا تكفي للاعتماد الكامل بعد.';
+      }
+    }
+
+    // Persist timestamped prediction history when a new attempt is observed
+    var st = loadState();
+    if (persistLog && fc && fc.sufficient && diag.lastAttemptId) {
+      var exists = st.forecastHistory.some(function (x) { return x.attemptId === diag.lastAttemptId; });
+      if (!exists) {
+        st.forecastHistory.push({
+          at: Date.now(), attemptId: diag.lastAttemptId,
+          measured: fc.currentLevel,
+          projLow: fc.projected ? fc.projected.low : null,
+          projMid: fc.projected ? fc.projected.mid : null,
+          projHigh: fc.projected ? fc.projected.high : null,
+          relTier: relTier
+        });
+        st.forecastHistory = st.forecastHistory.slice(-30);
+        saveState(st);
+      }
+    }
+
+    return {
+      sufficient: !!(fc && fc.sufficient),
+      measuredLevel: fc ? fc.currentLevel : null,
+      projectedRange: fc ? fc.projected : null,
+      target: fc ? fc.target : cfg.targetScore,
+      reliabilityTier: relTier,
+      reliabilityColor: relColor,
+      verdictAnswer: verdictAnswer,
+      upReasons: upReasons,
+      downReasons: downReasons,
+      history: st.forecastHistory
+    };
+  }
+
+  /* =====================================================================
+     SYSTEM 1: INTELLIGENT WHAT-IF SIMULATOR (Pure Virtual, Never Mutates Real Plan)
+     ===================================================================== */
+  function simulateWhatIf(scenario, attemptsOverride, planOverride) {
+    var E = getEngine();
+    if (!E) return null;
+    var atts = Array.isArray(attemptsOverride) ? attemptsOverride : getAttempts(0);
+    var realPlan = planOverride || E.load();
+    var realDiag = E.diagnose(atts);
+    var baseCfg = (realPlan && realPlan.config) ? Object.assign({}, realPlan.config) : {
+      examScope: 'both', examDate: new Date(Date.now() + 30 * DAY_MS).toISOString().slice(0, 10),
+      targetScore: 90, dailyMinutes: 45, studyDays: [0,1,2,3,4], sessionStyle: 'short', loadMode: 'normal'
+    };
+
+    var sc = Object.assign({
+      dailyMinutes: baseCfg.dailyMinutes,
+      focusBalance: 'balanced', // balanced | verbal_more | quant_more
+      boostSkillId: '',
+      boostDeltaPct: 0,
+      extraWeeklyMock: false,
+      pauseDays: 0,
+      examDateDeltaDays: 0,
+      baselineOffset: 0
+    }, scenario || {});
+
+    var baseDays = Math.max(3, Math.round((Date.parse(baseCfg.examDate + 'T00:00:00Z') - Date.now()) / DAY_MS));
+    var simDays = clamp(baseDays + Number(sc.examDateDeltaDays || 0), 3, 180);
+    var effSimDays = Math.max(3, simDays - clamp(sc.pauseDays, 0, 30));
+    var simCfg = Object.assign({}, baseCfg, {
+      dailyMinutes: clamp(sc.dailyMinutes, 15, 240),
+      examDate: new Date(Date.now() + simDays * DAY_MS).toISOString().slice(0, 10),
+      examScope: sc.focusBalance === 'verbal_more' ? 'both' : (sc.focusBalance === 'quant_more' ? 'both' : baseCfg.examScope)
+    });
+
+    // Virtual diagnostic clone (NEVER touches realDiag or Store)
+    var simDiag = JSON.parse(JSON.stringify(realDiag));
+    if (sc.baselineOffset && simDiag.weightedAcc != null) {
+      simDiag.weightedAcc = clamp(simDiag.weightedAcc + Number(sc.baselineOffset), 20, 99);
+    }
+    if (sc.extraWeeklyMock) {
+      simDiag.simCount = (simDiag.simCount || 0) + Math.max(1, Math.floor(effSimDays / 7));
+    }
+    if (sc.boostSkillId && sc.boostDeltaPct) {
+      var targetSk = simDiag.skills.find(function (s) { return s.id === sc.boostSkillId; });
+      if (targetSk) {
+        var curA = targetSk.weightedAcc != null ? targetSk.weightedAcc : 55;
+        targetSk.weightedAcc = clamp(curA + Number(sc.boostDeltaPct), 20, 99);
+        if (simDiag.weightedAcc != null) {
+          simDiag.weightedAcc = clamp(Math.round(simDiag.weightedAcc + Number(sc.boostDeltaPct) * 0.12), 20, 99);
+        }
+      }
+    }
+
+    var baseFc = E.forecast(realDiag, baseCfg, baseDays);
+    var baseReady = E.computeReadiness(realDiag, baseFc, baseCfg);
+    var simFc = E.forecast(simDiag, simCfg, effSimDays);
+    var simReady = E.computeReadiness(simDiag, simFc, simCfg);
+    var virtualPlan = E.generatePlan(simCfg, simDiag, null);
+
+    var baseWeeklyMins = baseCfg.dailyMinutes * (baseCfg.studyDays || [0,1,2,3,4]).length;
+    var simWeeklyMins = simCfg.dailyMinutes * (simCfg.studyDays || [0,1,2,3,4]).length + (sc.extraWeeklyMock ? 40 : 0);
+    var commitment = simWeeklyMins >= 420 ? 'التزام مرتفع (مكثف)' : (simWeeklyMins >= 210 ? 'التزام متوسط ومتوازن' : 'التزام خفيف');
+
+    var improved = [], delayed = [];
+    if (sc.focusBalance === 'verbal_more') { improved.push('مهارات القسم اللفظي'); delayed.push('وتيرة تقدم القسم الكمي'); }
+    else if (sc.focusBalance === 'quant_more') { improved.push('مهارات القسم الكمي'); delayed.push('وتيرة تقدم القسم اللفظي'); }
+    if (sc.boostSkillId && sc.boostDeltaPct > 0) {
+      var bSk = realDiag.skills.find(function (s) { return s.id === sc.boostSkillId; });
+      if (bSk) improved.push(bSk.name + ' (+' + sc.boostDeltaPct + '%)');
+    }
+    if (sc.extraWeeklyMock) improved.push('ثبات الأداء وموثوقية التوقع وإدارة الوقت');
+    if (sc.pauseDays > 0) delayed.push('تأخر إنجاز المهام بـ ' + sc.pauseDays + ' أيام (تُعاد جدولتها بمرونة)');
+    if (!improved.length) improved.push('توزيع متوازن وفق الخطة الحالية');
+
+    var assumptions = [
+      'المحاكاة افتراضية تمامًا ولا تعدّل خطتك الحقيقية أو سجلك.',
+      'زيادة وقت الدراسة وحدها لا تضمن ارتفاع الدرجة بمقدار ثابت؛ الأثر الحقيقي مرتبط بجودة التدريب ومراجعة الأخطاء.',
+      'نقطة البداية مبنية على سجلك الحالي (' + realDiag.totalQ + ' سؤال · ' + realDiag.attemptCount + ' محاولات).'
+    ];
+    if (sc.pauseDays > 0) assumptions.push('تم خصم ' + sc.pauseDays + ' أيام توقف من الأيام الفعالة المتبقية.');
+
+    return {
+      baseline: { days: baseDays, dailyMinutes: baseCfg.dailyMinutes, weeklyMinutes: baseWeeklyMins, forecast: baseFc, readiness: baseReady },
+      simulated: { days: simDays, effectiveDays: effSimDays, dailyMinutes: simCfg.dailyMinutes, weeklyMinutes: simWeeklyMins, forecast: simFc, readiness: simReady, totalTasks: virtualPlan.days.reduce(function (a, d) { return a + d.tasks.length; }, 0) },
+      improved: improved,
+      delayed: delayed,
+      commitment: commitment,
+      reliability: realDiag.totalQ < 15 ? 'أولية جدًا (بياناتك الحالية قليلة)' : (realDiag.simCount >= 1 ? 'متوسطة إلى جيدة' : 'أولية (تحتاج محاكاة شاملة)'),
+      assumptions: assumptions
+    };
+  }
+
+  /* =====================================================================
+     SYSTEM 3: ONE-CLICK ADAPTIVE REPLANNING (Preview + Apply + Undo)
+     ===================================================================== */
+  function previewReplan(overrides) {
+    var E = getEngine();
+    if (!E) return null;
+    var oldPlan = E.load();
+    var diag = E.diagnose();
+    var baseCfg = (oldPlan && oldPlan.config) ? Object.assign({}, oldPlan.config, overrides || {}) : Object.assign({
+      examScope: 'both', examDate: new Date(Date.now() + 30 * DAY_MS).toISOString().slice(0, 10),
+      targetScore: 90, dailyMinutes: 45, studyDays: [0,1,2,3,4], sessionStyle: 'short', loadMode: 'normal'
+    }, overrides || {});
+    var evalRes = oldPlan ? E.evaluateReplan(oldPlan, diag) : { needed: true, reasons: ['إنشاء خطة تكيفية جديدة مبنية على وضعك الحالي.'] };
+    var newPlan = E.generatePlan(baseCfg, diag, oldPlan, {
+      at: Date.now(), trigger: 'إعادة تخطيط ذكية بضغطة واحدة',
+      whatChanged: 'إعادة ترتيب الأولويات وتوزيع المهام المتبقية وفق أحدث مستوى دون مسح التقدم السابق.',
+      reason: (evalRes.reasons && evalRes.reasons.length ? evalRes.reasons.join(' ') : 'تحديث يدوي لمواءمة الخطة مع أحدث السجلات.'),
+      evidence: 'الأسئلة: ' + diag.totalQ + ' · الدقة المرجّحة: ' + (diag.weightedAcc != null ? diag.weightedAcc + '%' : '—'),
+      expectedImpact: 'توجيه الأيام القادمة نحو المهارات الأعلى أثرًا مع حماية المهارات المتقنة.'
+    });
+
+    var oldTop = (oldPlan && oldPlan.priorities ? oldPlan.priorities.slice(0, 3).map(function (s) { return s.name; }) : []);
+    var newTop = newPlan.priorities.slice(0, 3).map(function (s) { return s.name; });
+    var oldTasks = oldPlan ? oldPlan.days.reduce(function (a, d) { return a + d.tasks.length; }, 0) : 0;
+    var newTasks = newPlan.days.reduce(function (a, d) { return a + d.tasks.length; }, 0);
+    var donePreserved = Object.keys(newPlan.completed || {}).length;
+    var ready = E.computeReadiness(diag, E.forecast(diag, baseCfg, newPlan.totalDays), baseCfg);
+
+    return {
+      oldPlan: oldPlan,
+      newPlan: newPlan,
+      reasons: evalRes.reasons && evalRes.reasons.length ? evalRes.reasons : ['تحديث الأولويات والمهام وفق أحدث سجل فعلي.'],
+      changed: [
+        'عدد المهام المخططة: ' + oldTasks + ' ← ' + newTasks + ' مهمة.',
+        'أعلى 3 أولويات: ' + (oldTop.length ? oldTop.join('، ') : '—') + ' ← ' + newTop.join('، ') + '.',
+        'مدة الخطة المتبقية: ' + newPlan.totalDays + ' يومًا (' + newPlan.phases.length + ' مراحل).'
+      ],
+      preserved: [
+        'جميع المهام المنجزة محفوظة بالكامل (' + donePreserved + ' مهمة).',
+        'سجل اختباراتك ونتائجك وFSRS لم يُمسّ ولم يُعد ضبطه.',
+        'أيام الراحة والمراجعات المتباعدة والمهارات المتقنة محفوظة.'
+      ],
+      readinessAfter: ready
+    };
+  }
+
+  function applyReplan(previewObj) {
+    var E = getEngine();
+    if (!E || !previewObj || !previewObj.newPlan) return false;
+    var st = loadState();
+    if (previewObj.oldPlan) st.undoPlan = previewObj.oldPlan;
+    saveState(st);
+    E.save(previewObj.newPlan);
+    return true;
+  }
+
+  function undoLastReplan() {
+    var E = getEngine();
+    var st = loadState();
+    if (!E || !st.undoPlan) return false;
+    E.save(st.undoPlan);
+    st.undoPlan = null;
+    saveState(st);
+    return true;
+  }
+
+  /* =====================================================================
+     SYSTEM 5: INTELLIGENT NEXT BEST ACTION ("ماذا أذاكر الآن؟")
+     ===================================================================== */
+  function nextBestAction(attemptsOverride, planOverride) {
+    var E = getEngine();
+    var atts = Array.isArray(attemptsOverride) ? attemptsOverride : getAttempts(0);
+    var plan = planOverride || (E ? E.load() : null);
+    var map = buildMasteryMap(atts);
+    var diag = map.diag;
+    var st = loadState();
+    var dailyMins = (plan && plan.config && plan.config.dailyMinutes) || 45;
+    var todayIso = new Date().toISOString().slice(0, 10);
+
+    // Check if today's planned tasks are already fully completed & heavy work done today -> suggest Smart Rest!
+    var todayQ = 0;
+    atts.forEach(function (a) { if (a.date && new Date(a.date).toISOString().slice(0, 10) === todayIso) todayQ += a.total; });
+    var todayPlanObj = plan && plan.days ? plan.days.find(function (d) { return d.date === todayIso; }) : null;
+    var todayAllDone = !!(todayPlanObj && todayPlanObj.tasks.length && todayPlanObj.tasks.every(function (t) { return !!plan.completed[t.id]; }));
+
+    var rec;
+    if (diag.totalQ < 10) {
+      rec = {
+        type: 'diagnostic', title: 'اختبار قصير لتحديد المستوى (10–15 سؤالًا)',
+        reason: 'بياناتك الحالية غير كافية بعد (' + diag.totalQ + ' سؤال) — نحتاج قياسًا أوليًا لفتح خريطة الإتقان وتوقع الدرجة.',
+        minutes: Math.min(20, dailyMins), targetSkill: 'تشخيص شامل (كمي + لفظي)',
+        metricToMeasure: 'تحديد المستوى الابتدائي وأضعف 3 مهارات',
+        planImpact: 'يُفعّل خريطة الإتقان ويعيد ترتيب أولويات خطتك تلقائيًا.',
+        href: '#/tests'
+      };
+    } else if (todayAllDone && todayQ >= 25) {
+      rec = {
+        type: 'rest', title: 'استراحة ذكية وتثبيت ذهني',
+        reason: 'أنجزت مهام اليوم بالكامل وحللت ' + todayQ + ' سؤالًا اليوم — الراحة ترفع تثبيت الذاكرة وتمنع الإرهاق.',
+        minutes: 10, targetSkill: 'الاسترجاع والراحة',
+        metricToMeasure: 'الحفاظ على ثبات الأداء في جلسة الغد',
+        planImpact: 'يحمي استمراريتك دون إجهاد زائد.',
+        href: '#/plan'
+      };
+    } else if (diag.totalDue >= 5) {
+      rec = {
+        type: 'fsrs', title: 'مراجعة متباعدة مستحقة (' + diag.totalDue + ' سؤالًا)',
+        reason: 'لديك ' + diag.totalDue + ' مراجعات مستحقة في نظام FSRS — إنجازها الآن يمنع نسيان ما أتقنته سابقًا.',
+        minutes: Math.min(18, dailyMins), targetSkill: 'المراجعة المتباعدة (FSRS)',
+        metricToMeasure: 'نسبة الاحتفاظ بالأسئلة المستحقة',
+        planImpact: 'يرفع استقرار الإتقان ويخفض الأخطاء المتكررة في الخطة.',
+        href: '#/errors'
+      };
+    } else if (diag.totalRepeatErr >= 2) {
+      rec = {
+        type: 'errors', title: 'مراجعة الأخطاء المتكررة في دفتر الأخطاء',
+        reason: 'رُصد ' + diag.totalRepeatErr + ' أسئلة تكرر فيها الخطأ — معالجتها أسرع طريق لرفع الدرجة.',
+        minutes: Math.min(20, dailyMins), targetSkill: 'الأخطاء المتكررة',
+        metricToMeasure: 'تجاوز الأخطاء المتكررة بإجابتين صحيحتين متتاليتين',
+        planImpact: 'يرفع مؤشر الجاهزية ويخفض أولوية المهارات المتعثرة بعد تحسنها.',
+        href: '#/errors'
+      };
+    } else if (diag.simCount === 0 && diag.totalQ >= 25) {
+      rec = {
+        type: 'simulation', title: 'اختبار محاكاة شامل لتثبيت القياس',
+        reason: 'حللت ' + diag.totalQ + ' سؤالًا تدريبيًا لكن لم تُكمل محاكاة شاملة بعد — المحاكاة ترفع موثوقية التوقع والجاهزية.',
+        minutes: Math.min(35, Math.max(25, dailyMins)), targetSkill: 'محاكاة كمي + لفظي',
+        metricToMeasure: 'الأداء تحت ظروف الزمن الكامل ومقارنته بالتدريب',
+        planImpact: 'يرفع موثوقية التوقع ويحدث توقع الدرجة والجاهزية فورًا.',
+        href: '#/tests'
+      };
+    } else if (diag.avgSec != null && diag.avgSec > 75 && (diag.weightedAcc || 0) >= 70) {
+      rec = {
+        type: 'speed', title: 'تدريب موقّت لرفع السرعة مع الحفاظ على الدقة',
+        reason: 'دقتك جيدة (' + diag.weightedAcc + '%) لكن متوسط زمن السؤال مرتفع (' + diag.avgSec + ' ث).',
+        minutes: Math.min(20, dailyMins), targetSkill: 'إدارة الوقت والسرعة',
+        metricToMeasure: 'خفض متوسط الزمن نحو 55–65 ثانية دون هبوط الدقة',
+        planImpact: 'يدفع الخطة نحو مرحلة رفع الدقة والسرعة.',
+        href: '#/tests'
+      };
+    } else {
+      // Pick top bottleneck skill (avoiding repeating the exact last action skill if an alternative exists)
+      var cands = map.skills.filter(function (s) { return s.tierKey !== 'stable'; }).sort(function (a, b) { return b.bottleneckScore - a.bottleneckScore; });
+      var pick = (cands.length > 1 && cands[0].id === st.lastActionSkill) ? cands[1] : (cands[0] || map.skills[0]);
+      rec = {
+        type: 'skill_drill',
+        title: 'تدريب مركّز في مهارة «' + pick.name + '» (8–12 سؤالًا)',
+        reason: 'هي المهارة الأعلى تأثيرًا حاليًا (' + pick.tierLabel + (pick.acc != null ? ' · الدقة ' + pick.acc + '%' : '') + ').',
+        minutes: Math.min(22, dailyMins), targetSkill: pick.name,
+        skillId: pick.id,
+        metricToMeasure: 'رفع الدقة وتوسيع العينة في «' + pick.name + '»',
+        planImpact: 'يُحدّث مستوى المهارة في خريطة الإتقان ويعيد ترتيب أولويات الخطة.',
+        href: pick.sec === 'verbal' ? '#/verbal' : '#/tests'
+      };
+      st.lastActionSkill = pick.id;
+      saveState(st);
+    }
+    return rec;
+  }
+
+  /* =====================================================================
+     SYSTEM 6: REAL IMPACT PANEL (7 / 30 / 90 / 180 Days Real Outcomes)
+     ===================================================================== */
+  function computeRealImpact(rangeDays) {
+    var d = rangeDays || 30;
+    var atts = getAttempts(d);
+    var map = buildMasteryMap(atts);
+    var plan = getEngine() ? getEngine().load() : null;
+    var st = loadState();
+
+    if (atts.length < 2) {
+      return {
+        sufficient: false, rangeDays: d,
+        message: 'تظهر مؤشرات الأثر الحقيقي لنطاق ' + d + ' يومًا عند توفر محاولتين على الأقل ضمن هذه الفترة (المتوفر: ' + atts.length + ').',
+        stableSkills: map.stableCount
+      };
+    }
+
+    var mid = Math.floor(atts.length / 2);
+    var firstHalf = atts.slice(0, mid);
+    var secondHalf = atts.slice(mid);
+    var avgAcc = function (arr) { return Math.round(arr.reduce(function (a, x) { return a + x.acc; }, 0) / arr.length); };
+    var accDelta = avgAcc(secondHalf) - avgAcc(firstHalf);
+
+    var avgTime = function (arr) {
+      var t = arr.filter(function (x) { return x.avgSec > 0; });
+      return t.length ? Math.round(t.reduce(function (a, x) { return a + x.avgSec; }, 0) / t.length) : null;
+    };
+    var t1 = avgTime(firstHalf), t2 = avgTime(secondHalf);
+    var timeDelta = (t1 != null && t2 != null) ? (t2 - t1) : null;
+
+    var err1 = firstHalf.reduce(function (a, x) { return a + x.bad; }, 0) / firstHalf.length;
+    var err2 = secondHalf.reduce(function (a, x) { return a + x.bad; }, 0) / secondHalf.length;
+    var errDelta = Math.round((err2 - err1) * 10) / 10;
+
+    // Priority task completion rate
+    var prioTot = 0, prioDone = 0;
+    if (plan && Array.isArray(plan.days)) {
+      plan.days.forEach(function (dy) {
+        dy.tasks.forEach(function (t) {
+          if (t.priority === 'high') { prioTot++; if (plan.completed[t.id]) prioDone++; }
+        });
+      });
+    }
+    var prioPct = prioTot > 0 ? pct(prioDone, prioTot) : null;
+
+    // Prediction vs Actual gap (if forecastHistory has prior predictions)
+    var predGap = null;
+    if (st.forecastHistory && st.forecastHistory.length >= 2) {
+      var prevPred = st.forecastHistory[st.forecastHistory.length - 2];
+      var latestActual = atts[atts.length - 1].acc;
+      if (prevPred && prevPred.projMid != null) predGap = latestActual - prevPred.projMid;
+    }
+
+    var adherence = plan && plan.config ? ('متوسط وقت المهام المخططة متوافق مع حدك اليومي (' + plan.config.dailyMinutes + ' د)') : 'لم تُنشأ خطة بعد';
+
+    return {
+      sufficient: true, rangeDays: d, attempts: atts.length,
+      accDelta: accDelta, timeDelta: timeDelta, errDelta: errDelta,
+      stability: map.diag.stability,
+      stableSkills: map.stableCount,
+      prioPct: prioPct,
+      predGap: predGap,
+      adherence: adherence
+    };
+  }
+
+  window.OyIntelligence = {
+    SCHEMA_VERSION: SCHEMA_VERSION,
+    STATE_KEY: STATE_KEY,
+    buildMasteryMap: buildMasteryMap,
+    evaluateForecastReliability: evaluateForecastReliability,
+    simulateWhatIf: simulateWhatIf,
+    previewReplan: previewReplan,
+    applyReplan: applyReplan,
+    undoLastReplan: undoLastReplan,
+    nextBestAction: nextBestAction,
+    computeRealImpact: computeRealImpact
+  };
+
+  /* =====================================================================
+     UI INTEGRATION:
+     - Dashboard (#/dashboard, #/student-dashboard): Prominent "ماذا أذاكر الآن؟" + Reliability + Real Impact
+     - Planner (#/plan, #/plan7): Integrated 5-Systems Hub Tabs (Next Action | Mastery Map | What-If | One-Click Replan | Reliability & Impact)
+     ===================================================================== */
+  var HUB_TAB = 'nba';
+  var SEL_SKILL = null;
+  var IMPACT_RANGE = 30;
+  var LAST_PREVIEW = null;
+
+  function renderNextActionCard(nba) {
+    return '<div class="oy97-nba-box">' +
+      '<div class="oy97-head"><div><span class="oy8-pill oy8-pill-gold">⚡ ماذا أذاكر الآن؟ (محرك محلي)</span>' +
+        '<h3 style="margin-top:6px;font-size:1.12rem">' + esc(nba.title) + '</h3></div>' +
+        '<a class="oy8-btn oy8-btn-gold" href="' + esc(nba.href) + '">▶ ابدأ الآن</a></div>' +
+      '<div class="oy97-g3" style="margin-top:10px">' +
+        '<div class="oyp-kpi"><small>السبب (من بياناتك)</small><div style="font-size:0.82rem;font-weight:700">' + esc(nba.reason) + '</div></div>' +
+        '<div class="oyp-kpi"><small>المهارة والوقت المتوقع</small><strong style="font-size:0.98rem">' + esc(nba.targetSkill) + '</strong><small>~' + nba.minutes + ' دقيقة</small></div>' +
+        '<div class="oyp-kpi"><small>ما سنقيسه وأثره على الخطة</small><div style="font-size:0.8rem">' + esc(nba.metricToMeasure) + ' · ' + esc(nba.planImpact) + '</div></div>' +
+      '</div></div>';
+  }
+
+  function mountFiveSystemsHub() {
+    var h = (location.hash || '').split('?')[0];
+
+    // A. Prominent "ماذا أذاكر الآن؟" button + drawer on Student Dashboard
+    if (h === '#/dashboard' || h === '#/student-dashboard') {
+      var page = document.querySelector('#app .oy8-page');
+      if (page && !page.querySelector('#oy97-dash-nba')) {
+        var box = document.createElement('section');
+        box.id = 'oy97-dash-nba';
+        box.className = 'oy97-card gold';
+        box.innerHTML =
+          '<div class="oy97-head"><div><h3>⚡ الموجّه الذكي للخطوة التالية</h3><div class="oy97-sub">يحلل خطتك، خريطة الإتقان، FSRS، وأخطاءك المتكررة ليحدد أفضل نشاط الآن (محليًا دون AI خارجي).</div></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+              '<button type="button" class="oy8-btn oy8-btn-gold" id="oy97-btn-nba">⚡ ماذا أذاكر الآن؟</button>' +
+              '<a class="oy8-btn" href="#/plan">🗺 فتح المنظومة التكيفية الكاملة</a>' +
+            '</div></div>' +
+          '<div id="oy97-dash-nba-out"></div>';
+        page.insertBefore(box, page.children[1] || null);
+        box.querySelector('#oy97-btn-nba').onclick = function () {
+          var nba = nextBestAction();
+          box.querySelector('#oy97-dash-nba-out').innerHTML = '<div style="margin-top:12px">' + renderNextActionCard(nba) + '</div>';
+        };
+      }
+      return;
+    }
+
+    // B. Full 5-Systems Integrated Hub inside #/plan & #/plan7
+    if (h !== '#/plan' && h !== '#/plan7') return;
+    var dash = document.getElementById('oyp-dashboard');
+    if (!dash || dash.querySelector('#oy97-hub')) return;
+
+    var hub = document.createElement('section');
+    hub.id = 'oy97-hub';
+    hub.className = 'oy97-card gold';
+    dash.appendChild(hub);
+
+    function renderHub() {
+      var map = buildMasteryMap();
+      var rel = evaluateForecastReliability(null, null, true);
+      var nba = nextBestAction();
+      var st = loadState();
+      var bodyHtml = '';
+
+      if (HUB_TAB === 'nba') {
+        bodyHtml = renderNextActionCard(nba);
+      } else if (HUB_TAB === 'mastery') {
+        var selObj = map.skills.find(function (s) { return s.id === SEL_SKILL; }) || map.bottleneck || map.skills[0];
+        bodyHtml =
+          (map.bottleneck
+            ? '<div class="oy95-note" style="margin-bottom:12px;border-color:#D6AE63">🎯 <b>أكثر مهارة تمنعك حاليًا من الوصول لهدفك:</b> «' + esc(map.bottleneck.name) + '» (' + esc(map.bottleneck.tierLabel) + (map.bottleneck.acc != null ? ' · الدقة ' + map.bottleneck.acc + '%' : '') + ').</div>'
+            : '<div class="oy95-note" style="margin-bottom:12px">✓ لا توجد مهارة معيقة واضحة حاليًا.</div>') +
+          '<div class="oy97-grid">' + map.skills.map(function (s) {
+            return '<button type="button" class="oy97-tile ' + s.cssCls + (selObj && selObj.id === s.id ? ' sel' : '') + '" data-mskill="' + esc(s.id) + '">' +
+              '<div style="display:flex;justify-content:space-between;gap:4px"><b>' + esc(s.name) + '</b><b>' + (s.acc != null ? s.acc + '%' : '—') + '</b></div>' +
+              '<div class="oy97-sub">' + esc(s.tierLabel) + ' · ' + s.n + ' س</div>' +
+              '<div class="oy97-sub">الاتجاه: ' + esc(s.trend) + ' · متكررة: ' + s.repeatErr + '</div>' +
+            '</button>';
+          }).join('') + '</div>' +
+          (selObj ? '<div class="oy97-detail">' +
+            '<div class="oy97-head"><h3>🔍 تفاصيل مهارة: ' + esc(selObj.name) + ' (' + esc(selObj.tierLabel) + ')</h3><span class="oyp-badge info">' + esc(selObj.confLabel) + ' · صعوبة متقنة: ' + esc(selObj.diffLabel) + '</span></div>' +
+            '<div class="oy97-g2">' +
+              '<div><b>نقاط القوة:</b><ul style="margin:4px 0 8px;padding-right:18px;font-size:0.81rem">' + selObj.strengths.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+                '<b>أسباب التعثر المحتملة:</b><ul style="margin:4px 0;padding-right:18px;font-size:0.81rem">' + (selObj.causes.length ? selObj.causes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') : '<li>لا توجد أسباب تعثر مسجّلة.</li>') + '</ul></div>' +
+              '<div><div class="oy97-sub"><b>الأسئلة المتاحة في البنك:</b> ' + selObj.bankAvailable + ' سؤال · <b>آخر تدريب:</b> ' + esc(fmtDateAr(selObj.lastDate)) + '</div>' +
+                '<div class="oy97-sub"><b>متوسط الزمن:</b> ' + (selObj.avgSec != null ? selObj.avgSec + ' ث' : '—') + ' · <b>موعد إعادة القياس:</b> ' + esc(selObj.remeasureDate) + '</div>' +
+                '<div style="margin-top:8px;font-size:0.83rem;font-weight:800;color:var(--ds-gold)">التوصية: ' + esc(selObj.nextRec) + '</div>' +
+                '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">' +
+                  '<a class="oy8-btn oy8-btn-gold oy8-btn-sm" href="' + (selObj.sec === 'verbal' ? '#/verbal' : '#/tests') + '">ابدأ تدريب المهارة</a>' +
+                '</div></div>' +
+            '</div></div>' : '');
+      } else if (HUB_TAB === 'whatif') {
+        var curPlan = getEngine() && getEngine().load();
+        var defMins = (curPlan && curPlan.config && curPlan.config.dailyMinutes) || 45;
+        bodyHtml =
+          '<div class="oy97-sub" style="margin-bottom:10px">اختبر أثر قراراتك الدراسية افتراضيًا دون تعديل خطتك الحقيقية.</div>' +
+          '<div class="oy97-sim-form">' +
+            '<div class="oy97-field"><label>الوقت اليومي (دقيقة)</label><input id="oy97-s-mins" type="number" min="15" max="240" value="' + defMins + '"></div>' +
+            '<div class="oy97-field"><label>توزيع التركيز</label><select id="oy97-s-bal"><option value="balanced">متوازن</option><option value="verbal_more">تركيز أكبر على اللفظي</option><option value="quant_more">تركيز أكبر على الكمي</option></select></div>' +
+            '<div class="oy97-field"><label>تعديل موعد الاختبار (أيام)</label><input id="oy97-s-date" type="number" min="-15" max="60" value="0"></div>' +
+            '<div class="oy97-field"><label>أيام توقف محتملة</label><input id="oy97-s-pause" type="number" min="0" max="14" value="0"></div>' +
+            '<div class="oy97-field"><label>اختبار تجريبي إضافي أسبوعيًا</label><select id="oy97-s-mock"><option value="0">لا</option><option value="1">نعم (+1 أسبوعيًا)</option></select></div>' +
+            '<div class="oy97-field"><label>رفع دقة مهارة (+15%)</label><select id="oy97-s-sk"><option value="">بدون تغيير</option>' + map.skills.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('') + '</select></div>' +
+          '</div>' +
+          '<button type="button" class="oy8-btn oy8-btn-gold oy8-btn-sm" id="oy97-run-sim">▶ تشغيل المحاكاة الافتراضية</button>' +
+          '<div id="oy97-sim-out" style="margin-top:12px"></div>';
+      } else if (HUB_TAB === 'replan') {
+        bodyHtml =
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">' +
+            '<button type="button" class="oy8-btn oy8-btn-gold oy8-btn-sm" id="oy97-prev-replan">🔍 معاينة إعادة التخطيط الذكية</button>' +
+            (st.undoPlan ? '<button type="button" class="oy8-btn oy8-btn-sm" id="oy97-undo-replan">↩ التراجع عن آخر تعديل</button>' : '') +
+          '</div>' +
+          '<div id="oy97-replan-out">' + (LAST_PREVIEW ? renderPreviewDiff(LAST_PREVIEW) : '<div class="oy95-note">اضغط «معاينة إعادة التخطيط الذكية» لمقارنة خطتك الحالية والمقترحة قبل اعتماد أي تغيير (مع حفظ كامل تقدمك وإمكانية التراجع).</div>') + '</div>';
+      } else {
+        var imp = computeRealImpact(IMPACT_RANGE);
+        bodyHtml =
+          '<div class="oy97-g3" style="margin-bottom:12px">' +
+            '<div class="oyp-kpi"><small>1. المستوى المقاس حاليًا</small><strong>' + (rel.measuredLevel != null ? rel.measuredLevel + '%' : '—') + '</strong></div>' +
+            '<div class="oyp-kpi"><small>2. النطاق المتوقع (مشروط)</small><strong style="color:#4386D8">' + (rel.projectedRange ? (rel.projectedRange.low + '–' + rel.projectedRange.high + '%') : 'غير كافٍ') + '</strong></div>' +
+            '<div class="oyp-kpi"><small>3. موثوقية التوقع</small><strong style="color:' + rel.reliabilityColor + ';font-size:1rem">' + esc(rel.reliabilityTier) + '</strong></div>' +
+          '</div>' +
+          '<div class="oy95-note" style="margin-bottom:12px"><b>هل الدرجة مبنية على أدلة كافية؟</b> ' + esc(rel.verdictAnswer) + '</div>' +
+          '<div class="oy97-head" style="margin-top:14px"><h3>📊 لوحة الأثر الحقيقي</h3>' +
+            '<div class="oy97-tabs">' + [7, 30, 90, 180].map(function (d) {
+              return '<button type="button" class="oy97-tab' + (IMPACT_RANGE === d ? ' active' : '') + '" data-imp-d="' + d + '">' + d + ' يوم</button>';
+            }).join('') + '</div></div>' +
+          (imp.sufficient
+            ? '<div class="oy97-g3">' +
+                '<div class="oyp-kpi"><small>تغيّر الدقة (النصف الثاني مقابل الأول)</small><strong style="color:' + (imp.accDelta >= 0 ? '#22A06B' : '#E05252') + '">' + (imp.accDelta > 0 ? '+' : '') + imp.accDelta + '%</strong></div>' +
+                '<div class="oyp-kpi"><small>تغيّر الأخطاء/محاولة</small><strong>' + (imp.errDelta > 0 ? '+' : '') + imp.errDelta + '</strong></div>' +
+                '<div class="oyp-kpi"><small>مهارات بإتقان مستقر</small><strong style="color:#22A06B">' + imp.stableSkills + '</strong></div>' +
+                '<div class="oyp-kpi"><small>تغيّر متوسط الزمن/سؤال</small><strong>' + (imp.timeDelta != null ? ((imp.timeDelta > 0 ? '+' : '') + imp.timeDelta + ' ث') : '—') + '</strong></div>' +
+                '<div class="oyp-kpi"><small>إنجاز مهام الأولوية العالية</small><strong>' + (imp.prioPct != null ? imp.prioPct + '%' : '—') + '</strong></div>' +
+                '<div class="oyp-kpi"><small>الفرق بين التوقع والنتيجة الفعلية</small><strong>' + (imp.predGap != null ? ((imp.predGap > 0 ? '+' : '') + imp.predGap + '%') : '—') + '</strong></div>' +
+              '</div><div class="oy97-sub" style="margin-top:8px">⚠ ' + esc(imp.adherence) + '. تعكس هذه المؤشرات تغيّر أدائك الفعلي (ارتباط وملاحظة وليست إثباتًا سببيًا لميزة واحدة).</div>'
+            : '<div class="oy95-note">' + esc(imp.message) + '</div>');
+      }
+
+      hub.innerHTML =
+        '<div class="oy97-head"><h2>🧠 منظومة الذكاء التعليمي المتكاملة (5 أنظمة)</h2>' +
+          '<div class="oy97-tabs" role="tablist">' +
+            '<button type="button" class="oy97-tab' + (HUB_TAB === 'nba' ? ' active' : '') + '" data-htab="nba">⚡ ماذا أذاكر الآن؟</button>' +
+            '<button type="button" class="oy97-tab' + (HUB_TAB === 'mastery' ? ' active' : '') + '" data-htab="mastery">🗺 خريطة الإتقان</button>' +
+            '<button type="button" class="oy97-tab' + (HUB_TAB === 'whatif' ? ' active' : '') + '" data-htab="whatif">🧪 محاكي السيناريوهات</button>' +
+            '<button type="button" class="oy97-tab' + (HUB_TAB === 'replan' ? ' active' : '') + '" data-htab="replan">🔄 إعادة التخطيط</button>' +
+            '<button type="button" class="oy97-tab' + (HUB_TAB === 'impact' ? ' active' : '') + '" data-htab="impact">📊 الموثوقية والأثر</button>' +
+          '</div></div>' + bodyHtml;
+
+      hub.querySelectorAll('[data-htab]').forEach(function (b) {
+        b.onclick = function () { HUB_TAB = b.getAttribute('data-htab'); renderHub(); };
+      });
+      hub.querySelectorAll('[data-mskill]').forEach(function (b) {
+        b.onclick = function () { SEL_SKILL = b.getAttribute('data-mskill'); renderHub(); };
+      });
+      hub.querySelectorAll('[data-imp-d]').forEach(function (b) {
+        b.onclick = function () { IMPACT_RANGE = Number(b.getAttribute('data-imp-d')) || 30; renderHub(); };
+      });
+      var runSim = hub.querySelector('#oy97-run-sim');
+      if (runSim) runSim.onclick = function () {
+        var res = simulateWhatIf({
+          dailyMinutes: Number(hub.querySelector('#oy97-s-mins').value) || 45,
+          focusBalance: hub.querySelector('#oy97-s-bal').value,
+          examDateDeltaDays: Number(hub.querySelector('#oy97-s-date').value) || 0,
+          pauseDays: Number(hub.querySelector('#oy97-s-pause').value) || 0,
+          extraWeeklyMock: hub.querySelector('#oy97-s-mock').value === '1',
+          boostSkillId: hub.querySelector('#oy97-s-sk').value,
+          boostDeltaPct: hub.querySelector('#oy97-s-sk').value ? 15 : 0
+        });
+        hub.querySelector('#oy97-sim-out').innerHTML =
+          '<div class="oy97-g2">' +
+            '<div class="oy97-diff"><b>السيناريو الحالي (الأصلي):</b><br>الوقت الأسبوعي: ' + res.baseline.weeklyMinutes + ' د · الأيام: ' + res.baseline.days + '<br>الجاهزية: ' + esc(res.baseline.readiness.tier) + ' (' + res.baseline.readiness.score + '/100)<br>النطاق المتوقع: ' + (res.baseline.forecast.projected ? (res.baseline.forecast.projected.low + '–' + res.baseline.forecast.projected.high + '%') : 'غير كافٍ') + '</div>' +
+            '<div class="oy97-diff" style="border-color:#D6AE63"><b>السيناريو الافتراضي الجديد:</b><br>الوقت الأسبوعي: ' + res.simulated.weeklyMinutes + ' د · الأيام الفعالة: ' + res.simulated.effectiveDays + '<br>الجاهزية المتوقعة: ' + esc(res.simulated.readiness.tier) + ' (' + res.simulated.readiness.score + '/100)<br>الالتزام المطلوب: ' + esc(res.commitment) + ' · الموثوقية: ' + esc(res.reliability) + '</div>' +
+          '</div>' +
+          '<div class="oy97-sub" style="margin-top:8px"><b>سيتحسن:</b> ' + esc(res.improved.join('، ')) + (res.delayed.length ? (' · <b>قد يتأخر:</b> ' + esc(res.delayed.join('، '))) : '') + '</div>' +
+          '<div class="oy97-sub" style="margin-top:4px">' + esc(res.assumptions.join(' ')) + '</div>';
+      };
+      var prevBtn = hub.querySelector('#oy97-prev-replan');
+      if (prevBtn) prevBtn.onclick = function () {
+        LAST_PREVIEW = previewReplan();
+        renderHub();
+      };
+      var applyBtn = hub.querySelector('#oy97-apply-preview');
+      if (applyBtn) applyBtn.onclick = function () {
+        if (LAST_PREVIEW && applyReplan(LAST_PREVIEW)) {
+          LAST_PREVIEW = null;
+          window.dispatchEvent(new HashChangeEvent('hashchange'));
+        }
+      };
+      var undoBtn = hub.querySelector('#oy97-undo-replan');
+      if (undoBtn) undoBtn.onclick = function () {
+        if (undoLastReplan()) {
+          LAST_PREVIEW = null;
+          window.dispatchEvent(new HashChangeEvent('hashchange'));
+        }
+      };
+    }
+
+    function renderPreviewDiff(p) {
+      return '<div class="oy97-diff" style="border-color:#D6AE63">' +
+        '<div><b>سبب التغيير:</b> ' + esc(p.reasons.join(' ')) + '</div>' +
+        '<div style="margin-top:6px"><b>ما الذي سيتغير:</b><ul style="margin:4px 0;padding-right:18px">' + p.changed.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+        '<div><b>ما سيبقى محفوظًا كما هو:</b><ul style="margin:4px 0;padding-right:18px">' + p.preserved.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+        '<div><b>الجاهزية المتوقعة بعد التحديث:</b> ' + esc(p.readinessAfter.tier) + ' (' + p.readinessAfter.score + '/100)</div>' +
+        '<div style="margin-top:10px"><button type="button" class="oy8-btn oy8-btn-gold oy8-btn-sm" id="oy97-apply-preview">✓ اعتماد الخطة الجديدة</button></div>' +
+      '</div>';
+    }
+
+    renderHub();
+  }
+
+  function tick() { try { mountFiveSystemsHub(); } catch (e) {} }
+  window.addEventListener('hashchange', function () { setTimeout(tick, 180); setTimeout(tick, 500); });
+  var appEl = document.getElementById('app');
+  if (appEl && typeof MutationObserver !== 'undefined') {
+    var tm = null;
+    new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(tick, 120); }).observe(appEl, { childList: true });
+  }
+  setTimeout(tick, 550);
+})();
+</script>
+
+
+<style id="oy-v98-psychometrics-css">
+/* OYOUN v9.8.0 — Advanced Psychometric Engine UI (Dark & Light, RTL, Responsive) */
+.oy98-card {
+  background: var(--card, #162238);
+  border: 1px solid rgba(214, 174, 99, 0.24);
+  border-radius: 18px;
+  padding: 18px;
+  margin: 16px 0;
+  color: var(--text, #EAF0F8);
+  box-shadow: 0 8px 26px rgba(6, 12, 24, 0.22);
+}
+[data-theme="light"] .oy98-card, body.light .oy98-card {
+  background: #ffffff;
+  border-color: rgba(16, 27, 50, 0.14);
+  color: #101B32;
+  box-shadow: 0 6px 20px rgba(16, 27, 50, 0.08);
+}
+.oy98-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.oy98-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 0;
+  color: var(--gold, #D6AE63);
+}
+[data-theme="light"] .oy98-title, body.light .oy98-title { color: #101B32; }
+.oy98-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(214, 174, 99, 0.15);
+  border: 1px solid rgba(214, 174, 99, 0.4);
+  color: #D6AE63;
+}
+[data-theme="light"] .oy98-badge, body.light .oy98-badge {
+  background: rgba(16, 27, 50, 0.07);
+  border-color: rgba(16, 27, 50, 0.2);
+  color: #101B32;
+}
+.oy98-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.oy98-kpi {
+  background: rgba(32, 45, 71, 0.55);
+  border: 1px solid rgba(234, 240, 248, 0.1);
+  border-radius: 14px;
+  padding: 12px;
+}
+[data-theme="light"] .oy98-kpi, body.light .oy98-kpi {
+  background: #F4F7FB;
+  border-color: rgba(16, 27, 50, 0.1);
+}
+.oy98-kpi small {
+  display: block;
+  font-size: 0.76rem;
+  opacity: 0.78;
+  margin-bottom: 4px;
+}
+.oy98-kpi strong {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #D6AE63;
+}
+[data-theme="light"] .oy98-kpi strong, body.light .oy98-kpi strong { color: #101B32; }
+.oy98-stats-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 14px;
+  font-size: 0.82rem;
+}
+.oy98-chip {
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(234, 240, 248, 0.07);
+  border: 1px solid rgba(234, 240, 248, 0.12);
+}
+[data-theme="light"] .oy98-chip, body.light .oy98-chip {
+  background: #EEF3F9;
+  border-color: rgba(16, 27, 50, 0.12);
+}
+.oy98-disclaimer {
+  margin-top: 12px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  background: rgba(214, 174, 99, 0.10);
+  border-right: 3px solid #D6AE63;
+}
+.oy98-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+.oy98-tab {
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(214, 174, 99, 0.3);
+  background: rgba(32, 45, 71, 0.5);
+  color: inherit;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.oy98-tab.active {
+  background: #D6AE63;
+  color: #101B32;
+  border-color: #D6AE63;
+}
+[data-theme="light"] .oy98-tab, body.light .oy98-tab {
+  background: #EEF3F9;
+  color: #101B32;
+}
+[data-theme="light"] .oy98-tab.active, body.light .oy98-tab.active {
+  background: #101B32;
+  color: #ffffff;
+  border-color: #101B32;
+}
+.oy98-table-wrap {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(234, 240, 248, 0.12);
+}
+.oy98-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+}
+.oy98-table th, .oy98-table td {
+  padding: 9px 10px;
+  text-align: right;
+  border-bottom: 1px solid rgba(234, 240, 248, 0.09);
+}
+.oy98-table th {
+  background: rgba(214, 174, 99, 0.12);
+  font-weight: 800;
+  white-space: nowrap;
+}
+[data-theme="light"] .oy98-table th, body.light .oy98-table th {
+  background: #EEF3F9;
+  color: #101B32;
+}
+[data-theme="light"] .oy98-table td, body.light .oy98-table td {
+  border-bottom-color: rgba(16, 27, 50, 0.1);
+}
+.oy98-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  align-items: center;
+}
+.oy98-input, .oy98-select {
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(214, 174, 99, 0.32);
+  background: rgba(16, 27, 50, 0.7);
+  color: #EAF0F8;
+  font: inherit;
+  font-size: 0.86rem;
+}
+[data-theme="light"] .oy98-input, [data-theme="light"] .oy98-select,
+body.light .oy98-input, body.light .oy98-select {
+  background: #ffffff;
+  color: #101B32;
+  border-color: rgba(16, 27, 50, 0.22);
+}
+.oy98-svg-box {
+  width: 100%;
+  overflow-x: auto;
+  margin: 10px 0;
+}
+.oy98-svg-box svg {
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  display: block;
+}
+.oy98-grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+@media (max-width: 640px) {
+  .oy98-card { padding: 14px; }
+  .oy98-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+
+<script id="oy-v98-psychometrics-ui">
+(function () {
+  'use strict';
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function getEngine() { return window.OyPsychometrics || null; }
+
+  /* SVG Histogram for 40-persona distribution with optional student marker */
+  function renderDistributionSvg(bins, studentPct, meanPct) {
+    var W = 640, H = 210, padL = 34, padR = 16, padT = 24, padB = 34;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var maxC = 1;
+    for (var i = 0; i < bins.length; i++) if (bins[i].count > maxC) maxC = bins[i].count;
+    var bw = plotW / bins.length;
+    var parts = ['<svg direction="ltr" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="توزيع درجات العينة الافتراضية">'];
+    parts.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="12" fill="#101B32"/>');
+    for (var b = 0; b < bins.length; b++) {
+      var bh = (bins[b].count / maxC) * plotH;
+      var x = padL + b * bw + 4;
+      var y = padT + plotH - bh;
+      var w = Math.max(8, bw - 8);
+      parts.push('<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="5" fill="#3b82f6" fill-opacity="0.72"/>');
+      if (bins[b].count > 0) {
+        parts.push('<text x="' + (x + w / 2).toFixed(1) + '" y="' + Math.max(14, y - 4).toFixed(1) + '" text-anchor="middle" fill="#EAF0F8" font-size="11" font-weight="700">' + bins[b].count + '</text>');
+      }
+      parts.push('<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" fill="#9fb0c9" font-size="10">' + bins[b].lo + '–' + bins[b].hi + '</text>');
+    }
+    if (typeof meanPct === 'number') {
+      var mx = padL + (Math.max(0, Math.min(100, meanPct)) / 100) * plotW;
+      parts.push('<line x1="' + mx.toFixed(1) + '" y1="' + padT + '" x2="' + mx.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1.8"/>');
+      parts.push('<text x="' + mx.toFixed(1) + '" y="' + (padT - 7) + '" text-anchor="middle" fill="#cbd5e1" font-size="10">المتوسط ' + meanPct + '%</text>');
+    }
+    if (typeof studentPct === 'number') {
+      var sx = padL + (Math.max(0, Math.min(100, studentPct)) / 100) * plotW;
+      parts.push('<line x1="' + sx.toFixed(1) + '" y1="' + (padT - 2) + '" x2="' + sx.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#D6AE63" stroke-width="3"/>');
+      parts.push('<circle cx="' + sx.toFixed(1) + '" cy="' + (padT + 8) + '" r="5" fill="#D6AE63"/>');
+      parts.push('<text x="' + Math.min(W - 55, Math.max(55, sx)).toFixed(1) + '" y="' + (padT + 22) + '" text-anchor="middle" fill="#D6AE63" font-size="11" font-weight="800">موقعك: ' + studentPct + '%</text>');
+    }
+    parts.push('</svg>');
+    return parts.join('');
+  }
+
+  /* SVG Horizontal Bar Chart for 6 Difficulty Tiers */
+  function renderTierBarsSvg(items, tiers) {
+    var counts = {};
+    tiers.forEach(function (t) { counts[t.key] = 0; });
+    items.forEach(function (it) { counts[it.difficulty_tier] = (counts[it.difficulty_tier] || 0) + 1; });
+    var maxV = 1;
+    tiers.forEach(function (t) { if (counts[t.key] > maxV) maxV = counts[t.key]; });
+    var W = 640, rowH = 34, H = tiers.length * rowH + 24;
+    var parts = ['<svg direction="ltr" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="توزيع مستويات صعوبة الأسئلة">'];
+    parts.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="12" fill="#101B32"/>');
+    tiers.forEach(function (t, idx) {
+      var c = counts[t.key] || 0;
+      var pct = items.length ? Math.round((c / items.length) * 100) : 0;
+      var y = 14 + idx * rowH;
+      var bw = Math.max(4, (c / maxV) * 390);
+      parts.push('<text x="' + (W - 14) + '" y="' + (y + 18) + '" text-anchor="end" fill="#EAF0F8" font-size="12" font-weight="700">' + esc(t.ar) + '</text>');
+      parts.push('<rect x="' + (W - 125 - bw).toFixed(1) + '" y="' + (y + 5) + '" width="' + bw.toFixed(1) + '" height="18" rx="6" fill="' + t.color + '"/>');
+      parts.push('<text x="' + Math.max(12, W - 133 - bw).toFixed(1) + '" y="' + (y + 18) + '" text-anchor="end" fill="#cbd5e1" font-size="11" font-weight="700">' + c + ' (' + pct + '%)</text>');
+    });
+    parts.push('</svg>');
+    return parts.join('');
+  }
+
+  /* 1. Independent Section in Results Screen */
+  function mountResultsDistribution() {
+    var h = location.hash || '';
+    if (h.indexOf('#/exam-result') !== 0 && h.indexOf('#/result/') !== 0 && h.indexOf('#/full-mock-result') !== 0) return;
+    var existing = document.getElementById('oy98-results-dist');
+    var oyrEl = document.getElementById('oyr');
+    if (existing) {
+      if (oyrEl && existing.parentElement !== oyrEl) {
+        var leg = oyrEl.querySelector('.oyr-legacy');
+        if (leg) oyrEl.insertBefore(existing, leg); else oyrEl.appendChild(existing);
+      }
+      return;
+    }
+    var eng = getEngine();
+    var state = eng && eng.getState();
+    if (!state) return;
+
+    var atts = (window.OyAnalytics && window.OyAnalytics.getAttempts) ? window.OyAnalytics.getAttempts(0) : [];
+    if (!atts.length) return;
+    var targetId = h.indexOf('#/result/') === 0 ? decodeURIComponent(h.slice(9)) : null;
+    var cur = (targetId && atts.find(function (a) { return String(a.id) === String(targetId); })) || atts[0];
+    if (!cur) return;
+
+    var res = eng.scoreAttemptWithDistribution(cur, state);
+    if (!res) return;
+
+    var host = document.getElementById('oyr') || document.querySelector('#app .oy6-page') || document.getElementById('app');
+    if (!host) return;
+
+    var box = document.createElement('section');
+    box.id = 'oy98-results-dist';
+    box.className = 'oy98-card';
+
+    var eapHtml = res.eap.sufficient
+      ? ('<strong>' + res.eap.theta + ' ± ' + res.eap.se + '</strong><small>موثوقية ' + Math.round(res.eap.reliability * 100) + '% · ' + esc(res.eap.interpretation_ar) + '</small>')
+      : ('<strong style="font-size:0.95rem">غير كافٍ (n=' + res.eap.n + ')</strong><small>' + esc(res.eap.reason_ar) + '</small>');
+
+    var bandHtml = ['easy', 'medium', 'hard'].map(function (bk) {
+      var lbl = bk === 'easy' ? 'سهل' : bk === 'medium' ? 'متوسط' : 'صعب';
+      var b = res.bands[bk];
+      return '<div class="oy98-chip"><b>' + lbl + ':</b> ' + (b.n ? (b.acc + '% (' + b.ok + '/' + b.n + ')' + (b.avgSec ? ' · ' + b.avgSec + 'ث' : '')) : 'لا توجد أسئلة') + '</div>';
+    }).join('');
+
+    box.innerHTML =
+      '<div class="oy98-head">' +
+        '<h3 class="oy98-title">📊 التحليل الإحصائي لتوزيع الدرجات</h3>' +
+        '<span class="oy98-badge">محاكاة استكشافية · 40 طالبًا افتراضيًا</span>' +
+      '</div>' +
+      '<div style="font-size:0.84rem;opacity:0.84;margin-bottom:8px">نطاق المقارنة المرجعي: <b>' + esc(res.reference_scope) + '</b></div>' +
+      '<div class="oy98-kpis">' +
+        '<div class="oy98-kpi"><small>الدرجة الخام والنسبة</small><strong>' + res.pct + '%</strong><small>' + res.raw_score + ' / ' + res.total + ' إجابة صحيحة</small></div>' +
+        '<div class="oy98-kpi"><small>' + esc(res.score_label_ar) + '</small><strong>' + res.synthetic_oyoun_score + '</strong><small>T = 60 + 10Z · (Z = ' + res.z_score + ')</small></div>' +
+        '<div class="oy98-kpi"><small>المئين الافتراضي (Percentile)</small><strong>' + res.percentile + '%</strong><small>مقابل 40 طالبًا افتراضيًا</small></div>' +
+        '<div class="oy98-kpi"><small>تقدير القدرة القياسي (EAP θ)</small>' + eapHtml + '</div>' +
+      '</div>' +
+      '<div class="oy98-stats-strip">' +
+        '<span class="oy98-chip">المتوسط: <b>' + res.distribution.mean + '%</b></span>' +
+        '<span class="oy98-chip">الانحراف المعياري: <b>' + res.distribution.sd + '</b></span>' +
+        '<span class="oy98-chip">الوسيط: <b>' + res.distribution.median + '%</b></span>' +
+        '<span class="oy98-chip">Q1–Q3: <b>' + res.distribution.q1 + '% – ' + res.distribution.q3 + '%</b></span>' +
+        '<span class="oy98-chip">النطاق: <b>' + res.distribution.min + '% – ' + res.distribution.max + '%</b></span>' +
+      '</div>' +
+      '<div class="oy98-svg-box">' + renderDistributionSvg(res.distribution.bins, res.pct, res.distribution.mean) + '</div>' +
+      '<div style="font-size:0.86rem;font-weight:700;margin:10px 0 6px">توزيع أدائك حسب صعوبة الأسئلة:</div>' +
+      '<div class="oy98-stats-strip">' + bandHtml + '</div>' +
+      '<div class="oy98-disclaimer">⚠️ ' + esc(res.disclaimer) + '</div>' +
+      '<div style="margin-top:10px;display:flex;justify-content:flex-end">' +
+        '<a class="oy8-btn oy8-btn-sm" href="#/psychometrics">فتح لوحة القياس النفسي والإحصائي ←</a>' +
+      '</div>';
+
+    var leg2 = host.querySelector ? host.querySelector('.oyr-legacy') : null;
+    if (leg2 && leg2.parentElement === host) host.insertBefore(box, leg2); else host.appendChild(box);
+  }
+
+  /* 2. Psychometrics-to-Planning Signals inside #/plan */
+  function mountPlanningPsychometrics() {
+    var h = location.hash || '';
+    if (h !== '#/plan' && h !== '#/plan7') return;
+    if (document.getElementById('oy98-plan-signals')) return;
+    var host = document.getElementById('oyp-dashboard') || document.querySelector('#app .oyp-wrap') || document.querySelector('#app .oy6-page') || document.getElementById('app');
+    if (!host) return;
+    var eng = getEngine();
+    var state = eng && eng.getState();
+    if (!state) return;
+
+    var atts = (window.OyAnalytics && window.OyAnalytics.getAttempts) ? window.OyAnalytics.getAttempts(0) : [];
+    var sig = eng.getPlanningSignals(atts, state);
+
+    var card = document.createElement('section');
+    card.id = 'oy98-plan-signals';
+    card.className = 'oy98-card';
+    card.innerHTML =
+      '<div class="oy98-head">' +
+        '<h3 class="oy98-title">🧠 إشارات القياس النفسي المرتبطة بالخطة</h3>' +
+        '<a class="oy8-btn oy8-btn-sm" href="#/psychometrics">لوحة القياس النفسي</a>' +
+      '</div>' +
+      '<div class="oy98-kpis">' +
+        '<div class="oy98-kpi"><small>القدرة العامة (EAP θ)</small><strong>' + (sig.eap_overall.sufficient ? (sig.eap_overall.theta + ' ± ' + sig.eap_overall.se) : 'غير كافٍ') + '</strong><small>' + (sig.eap_overall.sufficient ? esc(sig.eap_overall.interpretation_ar) : 'يلزم 5+ إجابات') + '</small></div>' +
+        '<div class="oy98-kpi"><small>قدرة الكمي (θ)</small><strong>' + (sig.eap_quant.sufficient ? sig.eap_quant.theta : '—') + '</strong><small>' + (sig.eap_quant.sufficient ? ('SE ' + sig.eap_quant.se) : ('n=' + sig.eap_quant.n)) + '</small></div>' +
+        '<div class="oy98-kpi"><small>قدرة اللفظي (θ)</small><strong>' + (sig.eap_verbal.sufficient ? sig.eap_verbal.theta : '—') + '</strong><small>' + (sig.eap_verbal.sufficient ? ('SE ' + sig.eap_verbal.se) : ('n=' + sig.eap_verbal.n)) + '</small></div>' +
+        '<div class="oy98-kpi"><small>دقة الصعوبات (سهل/متوسط/صعب)</small><strong style="font-size:1rem">' + (sig.bands.easy.acc != null ? sig.bands.easy.acc + '%' : '—') + ' / ' + (sig.bands.medium.acc != null ? sig.bands.medium.acc + '%' : '—') + ' / ' + (sig.bands.hard.acc != null ? sig.bands.hard.acc + '%' : '—') + '</strong><small>' + (sig.avg_time_sec ? ('متوسط الزمن ' + sig.avg_time_sec + 'ث') : 'بانتظار بيانات زمن') + '</small></div>' +
+      '</div>' +
+      '<ul style="margin:6px 0 0;padding-right:18px;line-height:1.75;font-size:0.88rem">' +
+        sig.directives.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') +
+      '</ul>';
+
+    host.appendChild(card);
+  }
+
+  /* 3. Link in #/about / Settings */
+  function mountAboutLink() {
+    var h = location.hash || '';
+    if (h !== '#/about' && h !== '#/settings') return;
+    if (document.getElementById('oy98-about-entry')) return;
+    var host = document.querySelector('#app .oy6-page') || document.getElementById('app');
+    if (!host) return;
+    var card = document.createElement('section');
+    card.id = 'oy98-about-entry';
+    card.className = 'oy98-card';
+    card.innerHTML =
+      '<div class="oy98-head">' +
+        '<h3 class="oy98-title">🔬 محرك القياس النفسي والإحصائي (v9.8.0)</h3>' +
+        '<span class="oy98-badge">لوحة تحليلية/إدارية</span>' +
+      '</div>' +
+      '<p style="margin:0 0 10px;font-size:0.88rem;line-height:1.7">استعرض تحليل 2,438 سؤالًا، محاكاة 40 طالبًا افتراضيًا، مقارنة نماذج 1PL/2PL/3PL، بناء ومقارنة النماذج المتوازنة، وتقرير فحص جودة الأسئلة للقراءة فقط.</p>' +
+      '<a class="oy8-btn oy8-btn-gold oy8-btn-sm" href="#/psychometrics">فتح لوحة القياس النفسي والإحصائي</a>';
+    host.appendChild(card);
+  }
+
+  /* 4. Dedicated Psychometric Dashboard (#/psychometrics) */
+  var activeTab = 'overview';
+  var cachedSeedCmp = null;
+  var cachedRecovery = null;
+  var cachedForms = null;
+  var inspectorQuery = '';
+  var inspectorBank = 'all';
+  var inspectorTier = 'all';
+  var selectedItemId = null;
+
+  function renderPsychometricsDashboard() {
+    if ((location.hash || '') !== '#/psychometrics') return;
+    var app = document.getElementById('app');
+    var eng = getEngine();
+    if (!app || !eng) return;
+    var state = eng.getState();
+    if (!state) {
+      app.innerHTML = '<div class="oy6-page"><div class="oy98-card">جاري تحميل بنوك الأسئلة لمحرك القياس النفسي...</div></div>';
+      return;
+    }
+
+    if (!cachedSeedCmp) cachedSeedCmp = eng.compareSeeds(state.items, state.personas, eng.DEFAULT_SEED, eng.ALT_SEED);
+    if (!cachedRecovery) cachedRecovery = eng.runParameterRecoveryTest(9802026);
+    if (!cachedForms) {
+      var fA = eng.buildBalancedExam(state, { section: 'mixed', count: 40, seed: 7711, formId: 'MIXED-40-A' });
+      var excl = {};
+      fA.item_ids.forEach(function (id) { excl[id] = true; });
+      var fB = eng.buildBalancedExam(state, { section: 'mixed', count: 40, seed: 7712, formId: 'MIXED-40-B', excludeIds: excl });
+      cachedForms = { fA: fA, fB: fB, cmp: eng.compareExamForms(fA, fB) };
+    }
+
+    var bins = [];
+    for (var b = 0; b < 10; b++) bins.push({ lo: b * 10, hi: (b + 1) * 10, count: 0 });
+    state.sim.personaResults.forEach(function (p) {
+      var bi = Math.min(9, Math.max(0, Math.floor(p.overall_pct / 10)));
+      bins[bi].count++;
+    });
+
+    var tabs = [
+      { id: 'overview', label: 'التوزيعات والثبات' },
+      { id: 'personas', label: 'الطلاب الافتراضيون (40)' },
+      { id: 'irt', label: 'دراسة IRT والنماذج المتوازنة' },
+      { id: 'anomalies', label: 'كاشف الشذوذ (' + state.anomalies.flagged_items_count + ')' },
+      { id: 'inspector', label: 'فاحص الأسئلة (2,438)' }
+    ];
+
+    var tabBody = '';
+
+    if (activeTab === 'overview') {
+      tabBody =
+        '<div class="oy98-grid2">' +
+          '<div class="oy98-card" style="margin:0">' +
+            '<h4 class="oy98-title" style="font-size:1rem;margin-bottom:8px">توزيع مستويات الصعوبة (6 مستويات · 2,438 سؤالًا)</h4>' +
+            '<div class="oy98-svg-box">' + renderTierBarsSvg(state.items, eng.DIFFICULTY_TIERS) + '</div>' +
+          '</div>' +
+          '<div class="oy98-card" style="margin:0">' +
+            '<h4 class="oy98-title" style="font-size:1rem;margin-bottom:8px">توزيع درجات الـ 40 طالبًا افتراضيًا (بذرة ' + state.sim.seed + ')</h4>' +
+            '<div class="oy98-svg-box">' + renderDistributionSvg(bins, null, state.sim.summary.mean_pct) + '</div>' +
+            '<div class="oy98-stats-strip">' +
+              '<span class="oy98-chip">المتوسط: <b>' + state.sim.summary.mean_pct + '%</b></span>' +
+              '<span class="oy98-chip">SD: <b>' + state.sim.summary.sd_pct + '</b></span>' +
+              '<span class="oy98-chip">الوسيط: <b>' + state.sim.summary.median_pct + '%</b></span>' +
+              '<span class="oy98-chip">Q1–Q3: <b>' + state.sim.summary.q1_pct + '%–' + state.sim.summary.q3_pct + '%</b></span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="oy98-grid2" style="margin-top:12px">' +
+          '<div class="oy98-card" style="margin:0">' +
+            '<h4 class="oy98-title" style="font-size:1rem;margin-bottom:8px">ثبات المحاكاة عبر بذرتين (Seed ' + cachedSeedCmp.seed_a + ' مقابل ' + cachedSeedCmp.seed_b + ')</h4>' +
+            '<div class="oy98-stats-strip">' +
+              '<span class="oy98-chip">ارتباط درجات الطلاب: <b>r=' + cachedSeedCmp.persona_score_corr + '</b></span>' +
+              '<span class="oy98-chip">ارتباط الصعوبة b_sim: <b>r=' + cachedSeedCmp.b_sim_corr + '</b></span>' +
+              '<span class="oy98-chip">ارتباط p-value: <b>r=' + cachedSeedCmp.p_value_corr + '</b></span>' +
+              '<span class="oy98-chip">RMSE(b): <b>' + cachedSeedCmp.b_sim_rmse + '</b></span>' +
+              '<span class="oy98-chip">تطابق الفئة: <b>' + cachedSeedCmp.tier_exact_agreement_pct + '%</b></span>' +
+            '</div>' +
+            '<p style="font-size:0.83rem;opacity:0.85;margin:6px 0 0">' + esc(cachedSeedCmp.note_ar) + '</p>' +
+          '</div>' +
+          '<div class="oy98-card" style="margin:0">' +
+            '<h4 class="oy98-title" style="font-size:1rem;margin-bottom:8px">اختبار استرجاع المعلمات المستقل (Ground-Truth Validation)</h4>' +
+            '<div class="oy98-stats-strip">' +
+              '<span class="oy98-chip">الحالة: <b>' + (cachedRecovery.passed ? '✓ ناجح' : '✗ يحتاج مراجعة') + '</b></span>' +
+              '<span class="oy98-chip">استرجاع θ: <b>r=' + cachedRecovery.theta_recovery_corr + ' (RMSE=' + cachedRecovery.theta_recovery_rmse + ')</b></span>' +
+              '<span class="oy98-chip">استرجاع b: <b>r=' + cachedRecovery.b_recovery_corr + ' (RMSE=' + cachedRecovery.b_recovery_rmse + ')</b></span>' +
+              '<span class="oy98-chip">رتبة التمييز a: <b>ρ=' + cachedRecovery.a_rank_recovery_spearman + '</b></span>' +
+            '</div>' +
+            '<p style="font-size:0.83rem;opacity:0.85;margin:6px 0 0">' + esc(cachedRecovery.note_ar) + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="oy98-card" style="margin-top:12px">' +
+          '<h4 class="oy98-title" style="font-size:1rem;margin-bottom:6px">فصل مصادر البيانات الثلاثة (Data Provenance)</h4>' +
+          '<div class="oy98-stats-strip">' +
+            '<span class="oy98-chip">1. تحليل المحتوى (content_estimate): <b>2,438 سؤالًا</b></span>' +
+            '<span class="oy98-chip">2. المحاكاة الافتراضية (synthetic_simulation): <b>97,520 استجابة افتراضية</b></span>' +
+            '<span class="oy98-chip">3. البيانات الحقيقية (real_response_data): <b>' + state.realSummary.total_real_responses + ' استجابة محلية معزولة</b></span>' +
+          '</div>' +
+          '<p style="font-size:0.83rem;opacity:0.85;margin:6px 0 0">' + esc(state.realSummary.status_ar) + '</p>' +
+        '</div>';
+    } else if (activeTab === 'personas') {
+      tabBody =
+        '<div class="oy98-table-wrap"><table class="oy98-table"><thead><tr>' +
+          '<th>المعرّف</th><th>الشخصية (افتراضية)</th><th>النمط</th><th>θ كمي</th><th>θ لفظي</th><th>الإجمالي %</th><th>كمي %</th><th>لفظي %</th><th>متوسط الزمن</th>' +
+        '</tr></thead><tbody>' +
+        state.sim.personaResults.map(function (p) {
+          return '<tr><td><b>' + esc(p.id) + '</b></td><td>' + esc(p.name_ar) + '</td><td>' + esc(p.archetype) + '</td>' +
+            '<td>' + p.theta_quant + '</td><td>' + p.theta_verbal + '</td><td><b>' + p.overall_pct + '%</b></td>' +
+            '<td>' + p.quant_pct + '%</td><td>' + p.verbal_pct + '%</td><td>' + p.avg_time_sec + 'ث</td></tr>';
+        }).join('') +
+        '</tbody></table></div>';
+    } else if (activeTab === 'irt') {
+      var mRows = eng.IRT_MODEL_STUDY.models.map(function (m) {
+        return '<tr><td><b>' + esc(m.code) + '</b><br><small>' + esc(m.name_ar) + '</small></td>' +
+          '<td><code>' + esc(m.formula) + '</code></td>' +
+          '<td>' + esc(m.stability_small_n) + '</td>' +
+          '<td>' + esc(m.data_requirement) + '</td>' +
+          '<td>' + esc(m.oyoun_role) + '</td></tr>';
+      }).join('');
+      var fA = cachedForms.fA, fB = cachedForms.fB, cmp = cachedForms.cmp;
+      tabBody =
+        '<div class="oy98-card" style="margin:0 0 12px">' +
+          '<h4 class="oy98-title" style="font-size:1rem;margin-bottom:8px">مقارنة نماذج نظرية الاستجابة للفقرة (1PL مقابل 2PL مقابل 3PL)</h4>' +
+          '<div class="oy98-table-wrap"><table class="oy98-table"><thead><tr><th>النموذج</th><th>المعادلة</th><th>الثبات</th><th>متطلبات البيانات</th><th>الدور في OYOUN</th></tr></thead><tbody>' + mRows + '</tbody></table></div>' +
+          '<p style="font-size:0.84rem;margin:10px 0 0;line-height:1.7"><b>التوصية العلمية:</b> ' + esc(eng.IRT_MODEL_STUDY.recommendation_ar) + '</p>' +
+        '</div>' +
+        '<div class="oy98-card" style="margin:0">' +
+          '<div class="oy98-head">' +
+            '<h4 class="oy98-title" style="font-size:1rem;margin:0">مقارن النماذج الاختبارية المتوازنة (استكشافي)</h4>' +
+            '<button type="button" class="oy8-btn oy8-btn-gold oy8-btn-sm" id="oy98-regen-forms">توليد ومقارنة نموذجين جديدين (40 سؤالًا)</button>' +
+          '</div>' +
+          '<div class="oy98-kpis">' +
+            '<div class="oy98-kpi"><small>النموذج أ (' + esc(fA.form_id) + ')</small><strong>b=' + fA.mean_b + '</strong><small>SD=' + fA.sd_b + ' · متوسط المحاكاة ' + fA.sim_40_mean_pct + '% · ' + fA.expected_total_time_min + ' د</small></div>' +
+            '<div class="oy98-kpi"><small>النموذج ب (' + esc(fB.form_id) + ')</small><strong>b=' + fB.mean_b + '</strong><small>SD=' + fB.sd_b + ' · متوسط المحاكاة ' + fB.sim_40_mean_pct + '% · ' + fB.expected_total_time_min + ' د</small></div>' +
+            '<div class="oy98-kpi"><small>الفارق بين النموذجين</small><strong>Δb=' + cmp.diff_mean_b + '</strong><small>Δ محاكاة ' + cmp.diff_sim_40_mean_pct + '% · تداخل: ' + cmp.overlap_items + '</small></div>' +
+            '<div class="oy98-kpi"><small>التقييم الاستكشافي</small><strong style="font-size:0.95rem">' + esc(cmp.verdict_ar) + '</strong><small>TIF(0): ' + fA.tif.zero + ' مقابل ' + fB.tif.zero + '</small></div>' +
+          '</div>' +
+          '<div class="oy98-disclaimer">ℹ️ ' + esc(cmp.caveat_ar) + '</div>' +
+        '</div>';
+    } else if (activeTab === 'anomalies') {
+      var ac = state.anomalies.counts;
+      var sampleFlags = state.anomalies.items.slice(0, 60);
+      tabBody =
+        '<div class="oy98-stats-strip">' +
+          '<span class="oy98-chip">سهل جدًا: <b>' + ac.extreme_easy + '</b></span>' +
+          '<span class="oy98-chip">صعب جدًا: <b>' + ac.extreme_hard + '</b></span>' +
+          '<span class="oy98-chip">تمييز ضعيف: <b>' + ac.weak_discrimination + '</b></span>' +
+          '<span class="oy98-chip">نمط غير متوقع: <b>' + ac.unexpected_pattern + '</b></span>' +
+          '<span class="oy98-chip">تشابه نصي محتمل: <b>' + ac.near_duplicate_stem + '</b></span>' +
+          '<span class="oy98-chip">وقت طرفي: <b>' + ac.extreme_time + '</b></span>' +
+          '<span class="oy98-chip">ملاحظات رسم: <b>' + ac.diagram_review + '</b></span>' +
+        '</div>' +
+        '<div class="oy98-disclaimer" style="margin:0 0 12px">🔒 ' + esc(state.anomalies.note_ar) + ' (يُعرض أول ' + sampleFlags.length + ' عنصرًا من إجمالي ' + state.anomalies.flagged_items_count + ').</div>' +
+        '<div class="oy98-table-wrap"><table class="oy98-table"><thead><tr><th>المعرّف</th><th>البنك</th><th>المهارة</th><th>p</th><th>r_pbis</th><th>الملاحظات</th></tr></thead><tbody>' +
+        sampleFlags.map(function (fl) {
+          return '<tr><td><button type="button" class="oy8-btn oy8-btn-sm oy98-inspect-btn" data-id="' + esc(fl.id) + '">' + esc(fl.id) + '</button></td>' +
+            '<td>' + (fl.bank === 'quant' ? 'كمي' : 'لفظي') + ' #' + fl.raw_index + '</td>' +
+            '<td>' + esc(fl.skill_ar) + '</td><td>' + fl.p_value + '</td><td>' + fl.r_pbis + '</td>' +
+            '<td>' + fl.flags.map(function (f) { return esc(f.label_ar + ' (' + f.detail + ')'); }).join(' · ') + '</td></tr>';
+        }).join('') +
+        '</tbody></table></div>';
+    } else if (activeTab === 'inspector') {
+      var filtered = state.items.filter(function (it) {
+        if (inspectorBank !== 'all' && it.bank !== inspectorBank) return false;
+        if (inspectorTier !== 'all' && it.difficulty_tier !== inspectorTier) return false;
+        if (inspectorQuery) {
+          var q = inspectorQuery.toLowerCase();
+          if (it.id.toLowerCase().indexOf(q) === -1 && it.stem_preview.toLowerCase().indexOf(q) === -1 && it.skill_ar.toLowerCase().indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+      var sel = (selectedItemId && state.itemById[selectedItemId]) || filtered[0] || null;
+      var detailHtml = sel ? (
+        '<div class="oy98-card" style="margin:0 0 12px;border-color:#D6AE63">' +
+          '<div class="oy98-head"><h4 class="oy98-title" style="font-size:1rem;margin:0">بطاقة السؤال: ' + esc(sel.id) + ' (' + (sel.bank === 'quant' ? 'كمي' : 'لفظي') + ' #' + sel.raw_index + ')</h4>' +
+          '<span class="oy98-badge">' + esc(sel.difficulty_tier_ar) + ' · ' + esc(sel.cognitive_level) + '</span></div>' +
+          '<p style="margin:0 0 10px;font-size:0.9rem;line-height:1.7">' + esc(sel.stem_preview) + '</p>' +
+          '<div class="oy98-stats-strip">' +
+            '<span class="oy98-chip">المهارة: <b>' + esc(sel.skill_ar) + '</b></span>' +
+            '<span class="oy98-chip">b (محتوى): <b>' + sel.b_content + '</b></span>' +
+            '<span class="oy98-chip">b (محاكاة): <b>' + sel.b_sim + ' (SE=' + sel.se_b_sim + ')</b></span>' +
+            '<span class="oy98-chip">a (محتوى/محاكاة): <b>' + sel.a_content + ' / ' + sel.a_sim + '</b></span>' +
+            '<span class="oy98-chip">p-value: <b>' + sel.p_value + '</b></span>' +
+            '<span class="oy98-chip">r_pbis / D27: <b>' + sel.r_pbis + ' / ' + sel.d27_index + '</b></span>' +
+            '<span class="oy98-chip">التخمين c: <b>' + sel.c_prior + '</b></span>' +
+            '<span class="oy98-chip">الزمن المتوقع/المحاكى: <b>' + sel.expected_time_sec + 'ث / ' + sel.sim_mean_time_sec + 'ث</b></span>' +
+          '</div>' +
+          '<div style="font-size:0.82rem;opacity:0.86;margin-top:6px"><b>مبرر معامل التخمين:</b> ' + esc(sel.c_justification) + '</div>' +
+          '<div style="font-size:0.82rem;opacity:0.86;margin-top:4px"><b>أداء فئات القدرة (دنيا / وسطى / عليا):</b> ' +
+            Math.round((sel.ability_groups.low || 0) * 100) + '% / ' + Math.round((sel.ability_groups.mid || 0) * 100) + '% / ' + Math.round((sel.ability_groups.high || 0) * 100) + '%</div>' +
+          (window.OyCore && window.OyCore.getState() && window.OyCore.getState().dna.byId[sel.id] ? (function () {
+            var stC = window.OyCore.getState();
+            var dna = stC.dna.byId[sel.id];
+            var ft = stC.fit.byId[sel.id];
+            return '<div style="font-size:0.82rem;opacity:0.88;margin-top:4px"><b>بصمة السؤال (Item DNA):</b> المهارة الفرعية: ' + esc(dna.subskill_ar) + ' · خطوات ذهنية: ' + dna.cognitive_steps + (ft ? (' · Infit=' + ft.infit_msq + ' / Outfit=' + ft.outfit_msq) : '') + '</div>';
+          })() : '') +
+        '</div>'
+      ) : '';
+
+      tabBody =
+        '<div class="oy98-controls">' +
+          '<input type="search" id="oy98-q" class="oy98-input" placeholder="ابحث بالمعرّف أو النص أو المهارة..." value="' + esc(inspectorQuery) + '"/>' +
+          '<select id="oy98-bank" class="oy98-select">' +
+            '<option value="all"' + (inspectorBank === 'all' ? ' selected' : '') + '>كل البنكين (2,438)</option>' +
+            '<option value="quant"' + (inspectorBank === 'quant' ? ' selected' : '') + '>الكمي (1,268)</option>' +
+            '<option value="verbal"' + (inspectorBank === 'verbal' ? ' selected' : '') + '>اللفظي (1,170)</option>' +
+          '</select>' +
+          '<select id="oy98-tier" class="oy98-select"><option value="all">كل مستويات الصعوبة</option>' +
+            eng.DIFFICULTY_TIERS.map(function (t) {
+              return '<option value="' + t.key + '"' + (inspectorTier === t.key ? ' selected' : '') + '>' + esc(t.ar) + '</option>';
+            }).join('') +
+          '</select>' +
+          '<span class="oy98-chip">المطابق: <b>' + filtered.length + '</b></span>' +
+        '</div>' +
+        detailHtml +
+        '<div class="oy98-table-wrap"><table class="oy98-table"><thead><tr><th>المعرّف</th><th>القسم</th><th>المهارة</th><th>المستوى</th><th>b_sim</th><th>p</th><th>r_pbis</th><th>الزمن</th></tr></thead><tbody>' +
+        filtered.slice(0, 40).map(function (it) {
+          return '<tr><td><button type="button" class="oy8-btn oy8-btn-sm oy98-inspect-btn" data-id="' + esc(it.id) + '">' + esc(it.id) + '</button></td>' +
+            '<td>' + (it.bank === 'quant' ? 'كمي' : 'لفظي') + '</td><td>' + esc(it.skill_ar) + '</td><td>' + esc(it.difficulty_tier_ar) + '</td>' +
+            '<td>' + it.b_sim + '</td><td>' + it.p_value + '</td><td>' + it.r_pbis + '</td><td>' + it.expected_time_sec + 'ث</td></tr>';
+        }).join('') +
+        '</tbody></table></div>';
+    }
+
+    app.innerHTML =
+      '<div class="oy6-page" id="oy98-dashboard" style="padding-bottom:96px">' +
+        '<div class="oy98-card">' +
+          '<div class="oy98-head">' +
+            '<div><h2 class="oy98-title" style="font-size:1.3rem">🔬 لوحة القياس النفسي والإحصائي — OYOUN v9.8.0</h2>' +
+            '<div style="font-size:0.84rem;opacity:0.82;margin-top:4px">تحليل ومعايرة استكشافية لـ 2,438 سؤالًا مع محاكاة 40 طالبًا افتراضيًا — للقراءة والتحليل فقط دون تعديل بنكي الأسئلة</div></div>' +
+            '<span class="oy98-badge">لوحة تحليلية/إدارية · تجريبي</span>' +
+          '</div>' +
+          '<div class="oy98-kpis">' +
+            '<div class="oy98-kpi"><small>الأسئلة المحللة والمحاكاة</small><strong>' + state.counts.total_eligible + '</strong><small>كمي ' + state.counts.quant_eligible + ' · لفظي ' + state.counts.verbal_eligible + ' (معزول: ' + state.counts.quarantined_excluded + ')</small></div>' +
+            '<div class="oy98-kpi"><small>العينة الافتراضية</small><strong>' + state.personas.length + ' طالبًا</strong><small>' + state.sim.n_responses.toLocaleString('en-US') + ' استجابة محاكاة</small></div>' +
+            '<div class="oy98-kpi"><small>استرجاع القدرة (تحقق مستقل)</small><strong>r=' + cachedRecovery.theta_recovery_corr + '</strong><small>RMSE=' + cachedRecovery.theta_recovery_rmse + ' · b corr=' + cachedRecovery.b_recovery_corr + '</small></div>' +
+            '<div class="oy98-kpi"><small>ملاحظات الجودة (قراءة فقط)</small><strong>' + state.anomalies.flagged_items_count + '</strong><small>لم يُعدّل أي سؤال في البنك</small></div>' +
+          '</div>' +
+          '<div class="oy98-disclaimer">⚠️ ' + esc(eng.MANDATORY_DISCLAIMER_AR) + '</div>' +
+          '<div class="oy98-tabs">' +
+            tabs.map(function (t) {
+              return '<button type="button" class="oy98-tab' + (activeTab === t.id ? ' active' : '') + '" data-tab="' + t.id + '">' + esc(t.label) + '</button>';
+            }).join('') +
+          '</div>' +
+          tabBody +
+        '</div>' +
+      '</div>';
+
+    // Wire interactive events
+    app.querySelectorAll('.oy98-tab').forEach(function (btn) {
+      btn.onclick = function () { activeTab = btn.getAttribute('data-tab'); renderPsychometricsDashboard(); };
+    });
+    app.querySelectorAll('.oy98-inspect-btn').forEach(function (btn) {
+      btn.onclick = function () { selectedItemId = btn.getAttribute('data-id'); activeTab = 'inspector'; renderPsychometricsDashboard(); };
+    });
+    var regenBtn = document.getElementById('oy98-regen-forms');
+    if (regenBtn) {
+      regenBtn.onclick = function () {
+        var sA = Math.floor(1000 + Math.random() * 8000);
+        var fA2 = eng.buildBalancedExam(state, { section: 'mixed', count: 40, seed: sA, formId: 'MIXED-40-' + sA });
+        var excl2 = {};
+        fA2.item_ids.forEach(function (id) { excl2[id] = true; });
+        var fB2 = eng.buildBalancedExam(state, { section: 'mixed', count: 40, seed: sA + 1, formId: 'MIXED-40-' + (sA + 1), excludeIds: excl2 });
+        cachedForms = { fA: fA2, fB: fB2, cmp: eng.compareExamForms(fA2, fB2) };
+        renderPsychometricsDashboard();
+      };
+    }
+    var qIn = document.getElementById('oy98-q');
+    if (qIn) qIn.oninput = function () { inspectorQuery = qIn.value; renderPsychometricsDashboard(); };
+    var bSel = document.getElementById('oy98-bank');
+    if (bSel) bSel.onchange = function () { inspectorBank = bSel.value; renderPsychometricsDashboard(); };
+    var tSel = document.getElementById('oy98-tier');
+    if (tSel) tSel.onchange = function () { inspectorTier = tSel.value; renderPsychometricsDashboard(); };
+  }
+
+  function tick() {
+    try {
+      if ((location.hash || '') === '#/psychometrics') {
+        renderPsychometricsDashboard();
+      } else {
+        mountResultsDistribution();
+        mountPlanningPsychometrics();
+        mountAboutLink();
+      }
+    } catch (e) {}
+  }
+
+  window.addEventListener('hashchange', function () { setTimeout(tick, 140); setTimeout(tick, 480); });
+  var appEl = document.getElementById('app');
+  if (appEl && typeof MutationObserver !== 'undefined') {
+    var timer = null;
+    new MutationObserver(function () {
+      if ((location.hash || '') === '#/psychometrics') return;
+      clearTimeout(timer);
+      timer = setTimeout(tick, 150);
+    }).observe(appEl, { childList: true });
+  }
+  setTimeout(tick, 450);
 })();
 </script>
 
