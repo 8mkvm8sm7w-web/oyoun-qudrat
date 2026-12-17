@@ -1,10 +1,10 @@
-/* OYOUN — BEYOND LEARNING Service Worker (v7.3)
+/* OYOUN — BEYOND LEARNING Service Worker (v8.3 — Complete Final Polish)
  * Cache strategy:
  *   - Core HTML: network-first with cache fallback
  *   - Static question banks & icons: cache-first with safe versioned cache
  *   - Never caches student data, backups, or localStorage payloads
  */
-const CACHE_NAME = 'oyoun-shell-v7.3.1';
+const CACHE_NAME = 'oyoun-shell-v8.3.0';
 const CORE_ASSETS = [
   './',
   './index.html',

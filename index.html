@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0E1830">
+<meta name="theme-color" content="#101B32">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="color-scheme" content="dark light">
@@ -2133,7 +2133,7 @@ input:focus, select:focus, textarea:focus {
 </head>
 <body>
 <header class="topbar"><div class="wrap">
-  <a class="brand" href="#/"><span class="logo" aria-hidden="true">ع</span><span>عيون<small class="oy7-tagline">OYOUN · BEYOND LEARNING</small></span></a>
+  <a class="brand" href="#/"><span class="logo oy8-logo" aria-hidden="true"><img src="icon-192.png" alt="" width="34" height="34" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><svg viewBox="0 0 64 64" width="26" height="26" style="display:none" fill="none" stroke="#D6AE63" stroke-width="3.5"><path d="M8 32c6-12 15-18 24-18s18 6 24 18c-6 12-15 18-24 18S14 44 8 32z"/><circle cx="32" cy="32" r="9"/><circle cx="32" cy="32" r="3.5" fill="#D6AE63" stroke="none"/></svg></span><span>عيون<small class="oy7-tagline">OYOUN · BEYOND LEARNING</small></span></a>
   <nav class="nav" id="nav" aria-label="التنقل الرئيسي">
     <a href="#/" data-r="home">الرئيسية</a><a href="#/practice" data-r="practice">تدريب</a><a href="#/plan" data-r="plan">خطتي</a><a href="#/progress" data-r="progress">تقدّمي</a><a href="#/about" data-r="about">البنك</a>
   </nav>
@@ -10968,7 +10968,7 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
   function renderKnowledgeMap() {
     var app = document.getElementById('app'); if (!app) return;
     var tw = computeTwin();
-    var colorOf = { mastered: '#34d399', developing: '#f0ce66', weak: '#f87171', insufficient: '#94a3b8' };
+    var colorOf = { mastered: '#22A06B', developing: '#E6A23C', weak: '#E05252', insufficient: '#4386D8' };
     var bySection = [
       ['quant', 'القسم الكمي'], ['verbal', 'القسم اللفظي'], ['tahsili', 'قسم التحصيلي']
     ];
@@ -10986,7 +10986,7 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
           return '<div class="oy-u-card"><h3 style="margin:0 0 12px">' + sec[1] + '</h3><div class="oy-u-grid">' +
             list.map(function (n) {
               var pr = n.prereqs.length ? ('المتطلب: ' + n.prereqs.map(function (p) { return (Bank.SKILLS[p] && Bank.SKILLS[p].name) || p; }).join('، ')) : 'مهارة تأسيسية';
-              return '<div style="padding:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid ' + colorOf[n.status] + '55">' +
+              return '<div style="padding:12px;border-radius:12px;background:var(--ds-surface-2);border:1.5px solid ' + colorOf[n.status] + '66;box-shadow:var(--ds-shadow-sm)">' +
                 '<div style="display:flex;justify-content:space-between;gap:6px;align-items:center"><b>' + esc(n.name) + '</b><span style="font-size:.75rem;font-weight:700;color:' + colorOf[n.status] + '">' + n.statusLabel + '</span></div>' +
                 '<div style="font-size:.78rem;color:var(--oy-muted,#94a3b8);margin:4px 0">' + esc(pr) + '</div>' +
                 '<div style="font-size:.82rem">المحاولات: ' + n.n + ' · الدقة: ' + (n.acc != null ? n.acc + '%' : '—') + (n.avgSec != null ? ' · ' + n.avgSec + 'ث/س' : '') + '</div>' +
@@ -11199,6 +11199,2004 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
       navigator.serviceWorker.register('./sw.js').catch(function () {});
     });
   }
+})();
+</script>
+
+
+<style id="oy-v8-overhaul-css">
+/* ==========================================================================
+   OYOUN — BEYOND LEARNING · v8.2 COMPLETE DESIGN SYSTEM & UI ARCHITECTURE
+   Midnight Navy #101B32 | Royal Gold #D6AE63 | Deep Slate #202D47 | Soft Cloud #EAF0F8
+   Success #22A06B | Error #E05252 | Warning #E6A23C | Info #4386D8
+   ========================================================================== */
+
+:root,
+html[data-theme="dark"] {
+  --oy8-navy: #101B32;
+  --oy8-navy-deep: #0B1426;
+  --oy8-slate: #202D47;
+  --oy8-slate-2: #283858;
+  --oy8-gold: #D6AE63;
+  --oy8-gold-bright: #E8C984;
+  --oy8-gold-deep: #B58C3E;
+  --oy8-cloud: #EAF0F8;
+  --oy8-ok: #22A06B;
+  --oy8-ok-soft: rgba(34, 160, 107, 0.14);
+  --oy8-err: #E05252;
+  --oy8-err-soft: rgba(224, 82, 82, 0.14);
+  --oy8-warn: #E6A23C;
+  --oy8-warn-soft: rgba(230, 162, 60, 0.15);
+  --oy8-info: #4386D8;
+  --oy8-info-soft: rgba(67, 134, 216, 0.15);
+
+  /* Unified token mapping across all legacy layers */
+  --bg: #101B32; --bg2: #0C1528; --surface: #182540; --surface2: #202D47;
+  --line: rgba(234, 240, 248, 0.10); --text: #EAF0F8; --muted: #93A5C0;
+  --accent: #22A06B; --accent-soft: rgba(34, 160, 107, 0.14);
+  --accent2: #4386D8; --gold: #D6AE63; --gold-soft: rgba(214, 174, 99, 0.15);
+  --bad: #E05252; --bad-soft: rgba(224, 82, 82, 0.14); --warn: #E6A23C;
+
+  --ds-bg: #101B32; --ds-bg-alt: #0C1528;
+  --ds-surface: #182540; --ds-surface-2: #202D47; --ds-surface-3: #283858;
+  --ds-glass: rgba(16, 27, 50, 0.90);
+  --ds-line: rgba(234, 240, 248, 0.10); --ds-line-strong: rgba(234, 240, 248, 0.20);
+  --ds-line-gold: rgba(214, 174, 99, 0.42);
+  --ds-text: #EAF0F8; --ds-text-2: #C8D4E6; --ds-muted: #93A5C0;
+  --ds-royal: #4386D8; --ds-royal-strong: #2F71C4; --ds-royal-soft: rgba(67, 134, 216, 0.15);
+  --ds-gold: #D6AE63; --ds-gold-strong: #B58C3E; --ds-gold-soft: rgba(214, 174, 99, 0.15);
+  --ds-ok: #22A06B; --ds-ok-soft: rgba(34, 160, 107, 0.14);
+  --ds-warn: #E6A23C; --ds-warn-soft: rgba(230, 162, 60, 0.15);
+  --ds-err: #E05252; --ds-err-soft: rgba(224, 82, 82, 0.14);
+  --ds-info: #4386D8; --ds-info-soft: rgba(67, 134, 216, 0.15);
+  --ds-shadow-sm: 0 4px 16px rgba(6, 11, 22, 0.28);
+  --ds-shadow-md: 0 14px 36px rgba(6, 11, 22, 0.45);
+  --ds-shadow-gold: 0 10px 28px rgba(214, 174, 99, 0.18);
+
+  --oy-bg: var(--ds-bg); --oy-bg2: var(--ds-bg-alt); --oy-surface: var(--ds-surface);
+  --oy-surface2: var(--ds-surface-2); --oy-border: var(--ds-line);
+  --oy-border-gold: var(--ds-line-gold); --oy-text: var(--ds-text);
+  --oy-muted: var(--ds-muted); --oy-gold: #D6AE63; --oy-gold-bright: #E8C984;
+  --oy3-bg: var(--ds-bg); --oy3-bg2: var(--ds-bg-alt);
+  --oy3-surface: var(--ds-surface); --oy3-surface2: var(--ds-surface-2);
+  --shadow: var(--ds-shadow-md);
+  --ring: 0 0 0 3px rgba(214, 174, 99, 0.38);
+  --oy8-sb-w: 262px;
+  --oy8-sb-col: 74px;
+  --oy8-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-theme="light"] {
+  --oy8-navy: #101B32;
+  --oy8-gold: #9A6F1E;
+  --oy8-gold-bright: #B5872E;
+  --oy8-gold-deep: #7A5614;
+  --oy8-ok: #188255; --oy8-ok-soft: rgba(34, 160, 107, 0.12);
+  --oy8-err: #C43838; --oy8-err-soft: rgba(224, 82, 82, 0.11);
+  --oy8-warn: #B87918; --oy8-warn-soft: rgba(230, 162, 60, 0.15);
+  --oy8-info: #2B6DC2; --oy8-info-soft: rgba(67, 134, 216, 0.12);
+
+  --bg: #EAF0F8; --bg2: #DCE6F3; --surface: #FFFFFF; --surface2: #F3F7FC;
+  --line: rgba(16, 27, 50, 0.11); --text: #101B32; --muted: #526582;
+  --accent: #188255; --accent-soft: rgba(34, 160, 107, 0.12);
+  --accent2: #2B6DC2; --gold: #9A6F1E; --gold-soft: rgba(214, 174, 99, 0.20);
+  --bad: #C43838; --bad-soft: rgba(224, 82, 82, 0.11); --warn: #B87918;
+
+  --ds-bg: #EAF0F8; --ds-bg-alt: #DCE6F3;
+  --ds-surface: #FFFFFF; --ds-surface-2: #F3F7FC; --ds-surface-3: #E2EBF6;
+  --ds-glass: rgba(255, 255, 255, 0.94);
+  --ds-line: rgba(16, 27, 50, 0.10); --ds-line-strong: rgba(16, 27, 50, 0.20);
+  --ds-line-gold: rgba(181, 135, 46, 0.44);
+  --ds-text: #101B32; --ds-text-2: #2C3E5E; --ds-muted: #526582;
+  --ds-royal: #2B6DC2; --ds-royal-strong: #1E56A0; --ds-royal-soft: rgba(67, 134, 216, 0.12);
+  --ds-gold: #9A6F1E; --ds-gold-strong: #7A5614; --ds-gold-soft: rgba(214, 174, 99, 0.20);
+  --ds-ok: #188255; --ds-ok-soft: rgba(34, 160, 107, 0.12);
+  --ds-warn: #B87918; --ds-warn-soft: rgba(230, 162, 60, 0.15);
+  --ds-err: #C43838; --ds-err-soft: rgba(224, 82, 82, 0.11);
+  --ds-info: #2B6DC2; --ds-info-soft: rgba(67, 134, 216, 0.12);
+  --ds-shadow-sm: 0 3px 12px rgba(16, 27, 50, 0.06);
+  --ds-shadow-md: 0 10px 28px rgba(16, 27, 50, 0.10);
+  --ds-shadow-gold: 0 8px 22px rgba(181, 135, 46, 0.16);
+
+  --oy-bg: var(--ds-bg); --oy-bg2: var(--ds-bg-alt); --oy-surface: var(--ds-surface);
+  --oy-surface2: var(--ds-surface-2); --oy-border: var(--ds-line);
+  --oy-border-gold: var(--ds-line-gold); --oy-text: var(--ds-text);
+  --oy-muted: var(--ds-muted); --oy-gold: #9A6F1E; --oy-gold-bright: #B5872E;
+  --oy3-bg: var(--ds-bg); --oy3-bg2: var(--ds-bg-alt);
+  --oy3-surface: var(--ds-surface); --oy3-surface2: var(--ds-surface-2);
+  --shadow: var(--ds-shadow-md);
+  --ring: 0 0 0 3px rgba(181, 135, 46, 0.32);
+}
+
+/* Global canvas */
+html, body {
+  background-color: var(--ds-bg) !important;
+  color: var(--ds-text) !important;
+  overflow-x: hidden;
+}
+html[data-theme="dark"] body {
+  background-image:
+    radial-gradient(960px 540px at 88% -10%, rgba(214, 174, 99, 0.10), transparent 60%),
+    radial-gradient(800px 500px at 6% 10%, rgba(67, 134, 216, 0.09), transparent 58%) !important;
+}
+html[data-theme="light"] body {
+  background-image:
+    radial-gradient(960px 540px at 88% -10%, rgba(214, 174, 99, 0.13), transparent 60%),
+    radial-gradient(800px 500px at 6% 10%, rgba(67, 134, 216, 0.07), transparent 58%) !important;
+}
+
+/* Hide legacy duplicate sidebars/nav bars so v8 dual shell is single source of truth */
+#oy6-sidebar, .oy6-sidebar, #oy7-sidebar { display: none !important; }
+
+/* ====== v8 DUAL NAVIGATION SHELL ====== */
+.oy8-sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--oy8-sb-w);
+  background: var(--ds-surface);
+  border-left: 1px solid var(--ds-line-gold);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px;
+  gap: 10px;
+  box-shadow: var(--ds-shadow-md);
+  transition: width 0.25s var(--oy8-ease), transform 0.25s var(--oy8-ease);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+html.oy8-sb-col .oy8-sidebar { width: var(--oy8-sb-col); padding: 14px 8px; }
+html.oy8-sb-col .oy8-sb-lbl,
+html.oy8-sb-col .oy8-sb-group-t,
+html.oy8-sb-col .oy8-sb-brand-txt,
+html.oy8-sb-col .oy8-sb-user-meta { display: none !important; }
+html.oy8-sb-col .oy8-sb-link { justify-content: center; padding: 11px 0; }
+html.oy8-sb-col .oy8-sb-head { justify-content: center; }
+html.oy8-sb-col .oy8-sb-user { justify-content: center; padding: 8px; }
+
+.oy8-sb-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 4px 6px 12px; border-bottom: 1px solid var(--ds-line);
+}
+.oy8-sb-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ds-text); }
+.oy8-sb-brand-icon {
+  width: 38px; height: 38px; border-radius: 12px; overflow: hidden; flex: 0 0 38px;
+  background: #101B32; border: 1.5px solid #D6AE63; box-shadow: 0 4px 14px rgba(214, 174, 99, 0.26);
+  display: grid; place-items: center;
+}
+.oy8-sb-brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.oy8-sb-brand-txt b { display: block; font-size: 1rem; font-weight: 900; line-height: 1.1; }
+.oy8-sb-brand-txt small { display: block; font-size: 0.64rem; color: var(--ds-gold); font-weight: 800; letter-spacing: 0.08em; }
+
+.oy8-sb-toggle {
+  width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--ds-line);
+  background: var(--ds-surface-2); color: var(--ds-text); cursor: pointer; font-size: 14px;
+  display: grid; place-items: center; flex: 0 0 32px;
+}
+.oy8-sb-toggle:hover { border-color: var(--ds-line-gold); color: var(--ds-gold); }
+
+.oy8-sb-group { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+.oy8-sb-group-t {
+  font-size: 0.68rem; font-weight: 800; color: var(--ds-muted);
+  padding: 6px 10px 3px; letter-spacing: 0.04em;
+}
+.oy8-sb-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: 12px; text-decoration: none;
+  color: var(--ds-text-2); font-weight: 700; font-size: 0.88rem;
+  border: 1px solid transparent; transition: all 0.18s ease;
+}
+.oy8-sb-link .oy8-ico { font-size: 1.05rem; width: 22px; text-align: center; flex: 0 0 22px; }
+.oy8-sb-link:hover { background: var(--ds-surface-2); color: var(--ds-text); border-color: var(--ds-line); }
+.oy8-sb-link.active {
+  background: var(--ds-gold-soft); color: var(--ds-gold);
+  border-color: var(--ds-line-gold); font-weight: 800;
+}
+
+.oy8-sb-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--ds-line); display: flex; flex-direction: column; gap: 8px; }
+.oy8-sb-user {
+  display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px;
+  background: var(--ds-surface-2); border: 1px solid var(--ds-line); text-decoration: none; color: var(--ds-text);
+}
+.oy8-sb-avatar {
+  width: 34px; height: 34px; border-radius: 50%; flex: 0 0 34px;
+  background: linear-gradient(135deg, #D6AE63, #B58C3E); color: #101B32;
+  font-weight: 900; display: grid; place-items: center; font-size: 0.9rem;
+}
+.oy8-sb-user-meta { min-width: 0; }
+.oy8-sb-user-meta b { display: block; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oy8-sb-user-meta span { display: block; font-size: 0.7rem; color: var(--ds-muted); }
+
+/* Desktop shell offset */
+@media (min-width: 960px) {
+  body.oy8-shell-on .topbar { margin-right: var(--oy8-sb-w); transition: margin-right 0.25s var(--oy8-ease); }
+  body.oy8-shell-on main#app { margin-right: var(--oy8-sb-w) !important; max-width: none !important; width: auto !important; padding: 24px 32px 60px !important; transition: margin-right 0.25s var(--oy8-ease); }
+  html.oy8-sb-col body.oy8-shell-on .topbar { margin-right: var(--oy8-sb-col); }
+  html.oy8-sb-col body.oy8-shell-on main#app { margin-right: var(--oy8-sb-col) !important; }
+  body.oy8-shell-on .topbar .brand { opacity: 0.9; }
+  body.oy8-shell-on .topbar .nav { display: none !important; }
+  .oy8-bnav { display: none !important; }
+  #bnav { display: none !important; }
+}
+
+/* Mobile shell */
+.oy8-bnav {
+  display: none;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 80;
+  background: var(--ds-glass);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--ds-line-gold);
+  padding: 6px 8px max(8px, env(safe-area-inset-bottom));
+  justify-content: space-around; align-items: center; gap: 2px;
+  box-shadow: 0 -8px 24px rgba(6, 11, 22, 0.22);
+}
+.oy8-bnav a {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; padding: 6px 4px; border-radius: 12px; text-decoration: none;
+  color: var(--ds-muted); font-size: 0.68rem; font-weight: 800; min-height: 46px;
+}
+.oy8-bnav a .oy8-bico { font-size: 1.15rem; line-height: 1.1; }
+.oy8-bnav a.active { color: var(--ds-gold); background: var(--ds-gold-soft); }
+
+@media (max-width: 959px) {
+  .oy8-sidebar { display: none !important; }
+  #bnav { display: none !important; }
+  .oy8-bnav { display: flex !important; }
+  body.oy8-shell-on main#app { padding: 14px 14px calc(92px + env(safe-area-inset-bottom)) !important; max-width: 100% !important; }
+}
+
+/* Topbar refinement */
+.topbar {
+  background: var(--ds-glass) !important;
+  border-bottom: 1px solid var(--ds-line-gold) !important;
+  box-shadow: var(--ds-shadow-sm);
+}
+.brand .logo.oy8-logo {
+  width: 38px !important; height: 38px !important; padding: 0 !important;
+  overflow: hidden !important; border-radius: 12px !important;
+  background: #101B32 !important; border: 1.5px solid #D6AE63 !important;
+  box-shadow: 0 4px 14px rgba(214, 174, 99, 0.24) !important;
+}
+.brand small.oy7-tagline { color: var(--ds-gold) !important; letter-spacing: 0.09em !important; font-weight: 800 !important; }
+
+/* ====== UNIFIED DESIGN SYSTEM COMPONENTS ====== */
+.oy8-page { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.oy8-card {
+  background: var(--ds-surface); border: 1px solid var(--ds-line);
+  border-radius: 20px; padding: 20px; box-shadow: var(--ds-shadow-sm); color: var(--ds-text);
+}
+.oy8-card-gold {
+  border-color: var(--ds-line-gold);
+  background: linear-gradient(145deg, var(--ds-surface) 0%, color-mix(in srgb, var(--ds-gold) 7%, var(--ds-surface)) 100%);
+  box-shadow: var(--ds-shadow-gold);
+}
+.oy8-card-hero {
+  border-color: var(--ds-line-gold);
+  background:
+    radial-gradient(500px 220px at 8% 0%, rgba(214, 174, 99, 0.16), transparent 65%),
+    radial-gradient(420px 220px at 95% 100%, rgba(67, 134, 216, 0.14), transparent 65%),
+    var(--ds-surface);
+  box-shadow: var(--ds-shadow-md);
+  padding: 26px;
+}
+.oy8-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.oy8-sec-head h2, .oy8-sec-head h3 { margin: 0; font-size: 1.08rem; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+.oy8-sub { color: var(--ds-muted); font-size: 0.85rem; margin: 2px 0 0; }
+
+.oy8-pill {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px;
+  font-size: 0.74rem; font-weight: 800; border: 1px solid var(--ds-line);
+  background: var(--ds-surface-2); color: var(--ds-text-2); white-space: nowrap;
+}
+.oy8-pill-gold { background: var(--ds-gold-soft); color: var(--ds-gold); border-color: var(--ds-line-gold); }
+.oy8-pill-ok { background: var(--ds-ok-soft); color: var(--ds-ok); border-color: color-mix(in srgb, var(--ds-ok) 35%, transparent); }
+.oy8-pill-err { background: var(--ds-err-soft); color: var(--ds-err); border-color: color-mix(in srgb, var(--ds-err) 35%, transparent); }
+.oy8-pill-warn { background: var(--ds-warn-soft); color: var(--ds-warn); border-color: color-mix(in srgb, var(--ds-warn) 35%, transparent); }
+.oy8-pill-info { background: var(--ds-info-soft); color: var(--ds-info); border-color: color-mix(in srgb, var(--ds-info) 35%, transparent); }
+
+.oy8-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 10px 18px; min-height: 44px; border-radius: 13px; cursor: pointer;
+  font-family: inherit; font-size: 0.9rem; font-weight: 800; text-decoration: none;
+  border: 1px solid var(--ds-line-strong); background: var(--ds-surface-2); color: var(--ds-text);
+  transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.oy8-btn:hover { border-color: var(--ds-line-gold); transform: translateY(-1px); }
+.oy8-btn-gold {
+  background: linear-gradient(135deg, #D6AE63 0%, #E8C984 52%, #C49B4E 100%);
+  color: #101B32 !important; border-color: transparent;
+  box-shadow: 0 6px 20px rgba(214, 174, 99, 0.28);
+}
+.oy8-btn-gold:hover { box-shadow: 0 10px 26px rgba(214, 174, 99, 0.40); }
+.oy8-btn-sm { min-height: 36px; padding: 6px 13px; font-size: 0.8rem; border-radius: 10px; }
+.oy8-btn-danger { color: var(--ds-err); border-color: color-mix(in srgb, var(--ds-err) 40%, transparent); background: var(--ds-err-soft); }
+
+/* Grids */
+.oy8-g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.oy8-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.oy8-g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.oy8-g5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.oy8-home-split { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+@media (max-width: 1100px) { .oy8-g5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .oy8-g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .oy8-home-split { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .oy8-g2, .oy8-g3, .oy8-g4, .oy8-g5 { grid-template-columns: 1fr; } .oy8-card-hero { padding: 18px; } }
+
+/* KPI */
+.oy8-kpi {
+  background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: 16px;
+  padding: 16px; display: flex; flex-direction: column; gap: 6px; position: relative; overflow: hidden;
+}
+.oy8-kpi.featured { border-color: var(--ds-line-gold); background: linear-gradient(155deg, var(--ds-surface), var(--ds-gold-soft)); }
+.oy8-kpi-top { display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; color: var(--ds-muted); font-weight: 700; }
+.oy8-kpi-val { font-size: 1.65rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.oy8-kpi-foot { font-size: 0.74rem; color: var(--ds-muted); }
+
+/* Progress bars */
+.oy8-bar { height: 8px; border-radius: 999px; background: var(--ds-surface-3); overflow: hidden; width: 100%; }
+.oy8-bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #B58C3E, #D6AE63, #E8C984); transition: width 0.5s var(--oy8-ease); }
+.oy8-bar.ok > i { background: var(--ds-ok); }
+.oy8-bar.warn > i { background: var(--ds-warn); }
+.oy8-bar.err > i { background: var(--ds-err); }
+.oy8-bar.info > i { background: var(--ds-info); }
+
+/* Empty State */
+.oy8-empty {
+  text-align: center; padding: 26px 18px; border-radius: 16px;
+  border: 1px dashed var(--ds-line-gold); background: var(--ds-surface-2); color: var(--ds-muted);
+}
+.oy8-empty .e-ico { font-size: 2rem; margin-bottom: 6px; }
+.oy8-empty b { display: block; color: var(--ds-text); font-size: 0.96rem; margin-bottom: 4px; }
+.oy8-empty p { margin: 0 auto 12px; max-width: 400px; font-size: 0.83rem; line-height: 1.6; }
+
+/* Filter tabs */
+.oy8-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.oy8-tab {
+  padding: 7px 14px; border-radius: 999px; border: 1px solid var(--ds-line);
+  background: var(--ds-surface-2); color: var(--ds-text-2); font-family: inherit;
+  font-size: 0.8rem; font-weight: 800; cursor: pointer; min-height: 36px;
+}
+.oy8-tab.active { background: var(--ds-gold-soft); color: var(--ds-gold); border-color: var(--ds-line-gold); }
+
+/* Calendar grid */
+.oy8-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.oy8-cal-d {
+  aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--ds-line);
+  background: var(--ds-surface-2); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; color: var(--ds-muted);
+}
+.oy8-cal-d.act { background: var(--ds-ok-soft); border-color: color-mix(in srgb, var(--ds-ok) 45%, transparent); color: var(--ds-ok); }
+.oy8-cal-d.rest { background: var(--ds-info-soft); border-color: color-mix(in srgb, var(--ds-info) 40%, transparent); color: var(--ds-info); }
+.oy8-cal-d.today { box-shadow: 0 0 0 2px var(--ds-gold); }
+
+/* Heatmap (28 days) */
+.oy8-hm { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.oy8-hm-cell {
+  aspect-ratio: 1.25; border-radius: 9px; border: 1px solid var(--ds-line);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 0.68rem; font-weight: 700; background: var(--ds-surface-2); color: var(--ds-muted);
+}
+.oy8-hm-cell.l1 { background: rgba(214, 174, 99, 0.22); border-color: rgba(214, 174, 99, 0.45); color: var(--ds-text); }
+.oy8-hm-cell.l2 { background: rgba(34, 160, 107, 0.28); border-color: rgba(34, 160, 107, 0.55); color: var(--ds-text); }
+.oy8-hm-cell.l3 { background: rgba(34, 160, 107, 0.58); border-color: #22A06B; color: #FFFFFF; }
+
+/* Knowledge Map Tree & Drawer */
+.oy8-km-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.oy8-km-viewport {
+  position: relative; overflow: auto; border-radius: 18px; border: 1px solid var(--ds-line);
+  background: var(--ds-bg-alt); padding: 20px; min-height: 440px;
+}
+.oy8-km-canvas { position: relative; transform-origin: top right; transition: transform 0.2s ease; min-width: 780px; }
+.oy8-km-node {
+  position: absolute; width: 178px; padding: 12px 13px; border-radius: 15px; cursor: pointer;
+  background: var(--ds-surface); border: 2px solid var(--ds-line);
+  box-shadow: var(--ds-shadow-sm); text-align: right; transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.oy8-km-node:hover { transform: translateY(-2px); box-shadow: var(--ds-shadow-md); }
+.oy8-km-node.st-unstarted { border-color: var(--ds-line-strong); }
+.oy8-km-node.st-learning { border-color: var(--ds-info); background: linear-gradient(155deg, var(--ds-surface), var(--ds-info-soft)); }
+.oy8-km-node.st-review { border-color: var(--ds-warn); background: linear-gradient(155deg, var(--ds-surface), var(--ds-warn-soft)); }
+.oy8-km-node.st-mastered { border-color: var(--ds-ok); background: linear-gradient(155deg, var(--ds-surface), var(--ds-ok-soft)); }
+.oy8-km-node.st-advanced { border-color: var(--ds-gold); background: linear-gradient(155deg, var(--ds-surface), var(--ds-gold-soft)); }
+.oy8-km-node.selected { box-shadow: 0 0 0 3px var(--ds-gold); }
+.oy8-km-node b { display: block; font-size: 0.84rem; margin-bottom: 4px; color: var(--ds-text); }
+.oy8-km-node small { display: block; font-size: 0.7rem; color: var(--ds-muted); }
+
+/* Mobile Knowledge Accordion */
+.oy8-km-mobile { display: none; flex-direction: column; gap: 10px; }
+@media (max-width: 820px) {
+  .oy8-km-viewport, .oy8-km-zoom { display: none !important; }
+  .oy8-km-mobile { display: flex !important; }
+}
+.oy8-acc-item { border: 1px solid var(--ds-line); border-radius: 15px; background: var(--ds-surface); overflow: hidden; }
+.oy8-acc-head {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; background: transparent; border: 0; color: var(--ds-text);
+  font-family: inherit; font-weight: 900; font-size: 0.94rem; cursor: pointer;
+}
+.oy8-acc-body { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+
+/* Slide-over Drawer */
+.oy8-drawer-bg {
+  position: fixed; inset: 0; background: rgba(6, 11, 22, 0.62); z-index: 200;
+  display: flex; justify-content: flex-start; backdrop-filter: blur(4px);
+}
+.oy8-drawer {
+  width: min(420px, 94vw); height: 100%; background: var(--ds-surface);
+  border-left: 1px solid var(--ds-line-gold); padding: 22px; overflow-y: auto;
+  box-shadow: var(--ds-shadow-md); display: flex; flex-direction: column; gap: 14px;
+}
+
+/* Modal */
+.oy8-modal-bg {
+  position: fixed; inset: 0; background: rgba(6, 11, 22, 0.72); z-index: 220;
+  display: flex; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(4px);
+}
+.oy8-modal {
+  width: min(560px, 100%); max-height: 92vh; overflow-y: auto;
+  background: var(--ds-surface); border: 1.5px solid var(--ds-line-gold);
+  border-radius: 22px; padding: 24px; box-shadow: var(--ds-shadow-md);
+}
+
+/* Exam Cards */
+.oy8-exam-card {
+  background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: 18px;
+  padding: 18px; display: flex; flex-direction: column; gap: 10px;
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.oy8-exam-card:hover { transform: translateY(-2px); border-color: var(--ds-line-gold); box-shadow: var(--ds-shadow-gold); }
+.oy8-exam-card.featured { border-color: var(--ds-line-gold); background: linear-gradient(155deg, var(--ds-surface), var(--ds-gold-soft)); }
+.oy8-exam-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.74rem; color: var(--ds-muted); }
+
+/* Settings Center */
+.oy8-set-grid { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; }
+@media (max-width: 820px) { .oy8-set-grid { grid-template-columns: 1fr; } }
+.oy8-set-nav { display: flex; flex-direction: column; gap: 4px; position: sticky; top: 82px; align-self: start; }
+@media (max-width: 820px) {
+  .oy8-set-nav { flex-direction: row; overflow-x: auto; position: static; padding-bottom: 6px; }
+  .oy8-set-nav button { flex: 0 0 auto; white-space: nowrap; }
+}
+.oy8-set-nav button {
+  display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid transparent; background: transparent; color: var(--ds-text-2);
+  font-family: inherit; font-weight: 800; font-size: 0.84rem; cursor: pointer; text-align: right;
+}
+.oy8-set-nav button:hover { background: var(--ds-surface-2); color: var(--ds-text); }
+.oy8-set-nav button.active { background: var(--ds-gold-soft); color: var(--ds-gold); border-color: var(--ds-line-gold); }
+.oy8-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.oy8-field label { font-size: 0.82rem; font-weight: 800; color: var(--ds-text); }
+.oy8-field input, .oy8-field select {
+  padding: 10px 12px; border-radius: 11px; border: 1px solid var(--ds-line-strong);
+  background: var(--ds-surface-2); color: var(--ds-text); font-family: inherit; font-size: 0.9rem;
+}
+.oy8-field input:focus, .oy8-field select:focus { outline: none; border-color: var(--ds-gold); box-shadow: var(--ring); }
+.oy8-set-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--ds-line);
+}
+.oy8-set-row:last-child { border-bottom: 0; }
+
+/* Harmonize legacy .card, .btn, .oy-u-card, .opt for Light/Dark parity */
+.card, .oy-u-card, .oy6-card {
+  background: var(--ds-surface) !important; border: 1px solid var(--ds-line) !important;
+  border-radius: 18px !important; color: var(--ds-text) !important;
+}
+.oy-u-card.gold { border-color: var(--ds-line-gold) !important; }
+.oy-u-note { background: var(--ds-surface-2) !important; color: var(--ds-muted) !important; border-color: var(--ds-line-gold) !important; }
+.oy-bk-box { background: var(--ds-surface) !important; color: var(--ds-text) !important; border-color: var(--ds-line-gold) !important; }
+.btn, .oy-u-btn { background: var(--ds-surface-2) !important; color: var(--ds-text) !important; border: 1px solid var(--ds-line-strong) !important; border-radius: 12px !important; min-height: 44px; }
+.btn.primary, .oy-u-btn.primary { background: linear-gradient(135deg, #D6AE63, #E8C984, #C49B4E) !important; color: #101B32 !important; border-color: transparent !important; }
+.opt { background: var(--ds-surface-2) !important; color: var(--ds-text) !important; border: 1.5px solid var(--ds-line) !important; border-radius: 14px !important; min-height: 50px; }
+.opt.correct, .opt.ok { border-color: var(--ds-ok) !important; background: var(--ds-ok-soft) !important; }
+.opt.wrong, .opt.bad { border-color: var(--ds-err) !important; background: var(--ds-err-soft) !important; }
+.pill, .oy-u-pill { background: var(--ds-gold-soft) !important; color: var(--ds-gold) !important; border: 1px solid var(--ds-line-gold) !important; }
+.pill.good, .oy6-badge-ok { background: var(--ds-ok-soft) !important; color: var(--ds-ok) !important; }
+.pill.bad, .oy6-badge-err { background: var(--ds-err-soft) !important; color: var(--ds-err) !important; }
+.oy6-badge-warn { background: var(--ds-warn-soft) !important; color: var(--ds-warn) !important; }
+.oy-u-bar, .bar { background: var(--ds-surface-3) !important; }
+.oy-u-bar > span, .bar > i { background: linear-gradient(90deg, #B58C3E, #D6AE63, #E8C984) !important; }
+
+/* Font scale accessibility support */
+html[data-oy8-fs="lg"] { font-size: 112%; }
+html[data-oy8-fs="xl"] { font-size: 124%; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+</style>
+
+
+<script id="oy-v8-enhancements">
+/* ==========================================================================
+   OYOUN — BEYOND LEARNING · v8.2 Platform Experience Engine
+   Dual Navigation · Rebuilt Home · Real SVG Dashboard · Interactive Knowledge Map
+   Categorized Exams Hub + Pre-Exam Setup · Dedicated 9-Section Settings Center
+   Strictly grounded in real Store / Bank / Oy6 / CAT / FSRS data.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var SB_COL_KEY = 'oy8.sbCollapsed';
+  var PREF_KEY = 'oy8.prefs';
+  var KM_ZOOM = 1;
+  var KM_BRANCH = 'all';
+  var DASH_RANGE = 'all';
+  var DASH_SEC = 'all';
+  var SET_CAT = 'profile';
+  var SET_Q = '';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function O() { return window.Oy6 || null; }
+  function toast(msg) {
+    if (O() && O().toast) { O().toast(msg); return; }
+    var d = document.createElement('div');
+    d.textContent = msg;
+    d.style.cssText = 'position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#101B32;color:#EAF0F8;border:1.5px solid #D6AE63;padding:10px 18px;border-radius:12px;font-weight:800;z-index:9999;box-shadow:0 10px 28px rgba(0,0,0,.4)';
+    document.body.appendChild(d);
+    setTimeout(function () { d.remove(); }, 2600);
+  }
+  function getPrefs() {
+    try { return JSON.parse(localStorage.getItem(PREF_KEY) || '{}'); } catch (e) { return {}; }
+  }
+  function savePrefs(p) {
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch (e) {}
+  }
+  function applyFontScale(fs) {
+    if (fs === 'lg' || fs === 'xl') document.documentElement.setAttribute('data-oy8-fs', fs);
+    else document.documentElement.removeAttribute('data-oy8-fs');
+  }
+  function syncThemeMeta() {
+    var t = document.documentElement.getAttribute('data-theme') || 'dark';
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); }
+    m.content = t === 'light' ? '#EAF0F8' : '#101B32';
+  }
+  function setTheme(mode) {
+    var resolved = mode === 'system'
+      ? (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+      : mode;
+    document.documentElement.dataset.theme = resolved;
+    document.documentElement.dataset.themeMode = mode;
+    try { localStorage.setItem('oy7.themeMode', mode); } catch (e) {}
+    try {
+      var s = JSON.parse(localStorage.getItem('qv2.settings') || '{}');
+      s.theme = resolved; s.themeMode = mode;
+      localStorage.setItem('qv2.settings', JSON.stringify(s));
+    } catch (e) {}
+    syncThemeMeta();
+  }
+
+  /* ---- Real Bank Counts (Zero Fake Numbers) ---- */
+  function getBankCounts() {
+    var c = { quant: 0, verbal: 0, tahsili: 0, bySkill: {} };
+    try {
+      var all = (window.Bank && typeof Bank.all === 'function') ? Bank.all() : [];
+      if (Array.isArray(all) && all.length) {
+        all.forEach(function (q) {
+          var sec = q.section || q.sec || 'quant';
+          if (c[sec] != null) c[sec]++;
+          if (q.skill) c.bySkill[q.skill] = (c.bySkill[q.skill] || 0) + 1;
+        });
+      }
+    } catch (e) {}
+    if (!c.quant && Array.isArray(window.OYOUN_QUANT_BANK)) c.quant = window.OYOUN_QUANT_BANK.length;
+    if (!c.verbal && Array.isArray(window.OYOUN_VERBAL_BANK)) c.verbal = window.OYOUN_VERBAL_BANK.length;
+    return c;
+  }
+
+  /* ---- Real Unified Stats Snapshot ---- */
+  function getSnap() {
+    var stats = (O() && O().getRealStats) ? O().getRealStats() : {
+      totalQ: 0, totalOk: 0, accuracy: 0,
+      bySec: { quant: { n: 0, ok: 0 }, verbal: { n: 0, ok: 0 }, tahsili: { n: 0, ok: 0 } },
+      weakSkills: [], history: [], lastSession: null, skillNames: {}
+    };
+    var prof = (O() && O().getProfile) ? O().getProfile() : { name: 'طالب عيون', track: 'both', dailyGoalQ: 20, targetScore: 90, examDate: '' };
+    var st = (O() && O().computeStreak) ? O().computeStreak() : { streak: 0, longest: 0, days: {}, restDays: [], today: { q: 0, mins: 0, sessions: 0 } };
+    var saved = (O() && O().getSession) ? O().getSession() : null;
+    var act = (O() && O().getActivity) ? O().getActivity() : { days: {} };
+    return { stats: stats, prof: prof, st: st, saved: saved, act: act };
+  }
+
+  function daysUntil(d) {
+    if (!d) return null;
+    var ms = new Date(d + 'T00:00:00').getTime() - new Date().setHours(0, 0, 0, 0);
+    return Math.ceil(ms / 86400000);
+  }
+  function fmtDate(ts) {
+    try { return new Date(ts).toLocaleDateString('ar-SA', { month: 'short', day: 'numeric' }); }
+    catch (e) { return '—'; }
+  }
+  function pct(ok, n) { return n > 0 ? Math.round((ok / n) * 100) : 0; }
+  function trackAr(t) { return t === 'qudurat' ? 'القدرات العامة' : t === 'tahsili' ? 'التحصيلي' : 'القدرات والتحصيلي'; }
+
+  /* ---- Canonical Skills Graph (Matches Real Bank.SKILLS Keys) ---- */
+  var SKILLS_GRAPH = [
+    // Quant branch (cols/rows in SVG coordinates)
+    { id: 'arith', name: 'الحساب', sec: 'quant', lvl: 0, x: 760, y: 50, prereqs: [] },
+    { id: 'pct', name: 'النسب والتناسب', sec: 'quant', lvl: 1, x: 560, y: 20, prereqs: ['arith'] },
+    { id: 'alg', name: 'الجبر والمعادلات', sec: 'quant', lvl: 1, x: 560, y: 115, prereqs: ['arith'] },
+    { id: 'geo', name: 'الهندسة', sec: 'quant', lvl: 2, x: 350, y: 115, prereqs: ['alg'] },
+    { id: 'stats', name: 'الإحصاء وتحليل البيانات', sec: 'quant', lvl: 2, x: 350, y: 20, prereqs: ['pct'] },
+    { id: 'seq', name: 'المتتاليات والأنماط', sec: 'quant', lvl: 2, x: 350, y: 210, prereqs: ['alg'] },
+    { id: 'compare', name: 'المقارنات الكمية', sec: 'quant', lvl: 3, x: 130, y: 60, prereqs: ['pct', 'geo'] },
+    { id: 'word', name: 'المسائل اللفظية', sec: 'quant', lvl: 3, x: 130, y: 175, prereqs: ['alg', 'pct'] },
+    // Verbal branch
+    { id: 'odd', name: 'المفردة الشاذة', sec: 'verbal', lvl: 0, x: 760, y: 315, prereqs: [] },
+    { id: 'analogy', name: 'التناظر اللفظي', sec: 'verbal', lvl: 1, x: 550, y: 315, prereqs: ['odd'] },
+    { id: 'completion', name: 'إكمال الجمل', sec: 'verbal', lvl: 1, x: 550, y: 405, prereqs: [] },
+    { id: 'error', name: 'الخطأ السياقي', sec: 'verbal', lvl: 2, x: 330, y: 405, prereqs: ['completion'] },
+    { id: 'reading', name: 'استيعاب المقروء', sec: 'verbal', lvl: 3, x: 130, y: 360, prereqs: ['analogy', 'error'] },
+    // Tahsili branch
+    { id: 'tahsili_math', name: 'الرياضيات (تحصيلي)', sec: 'tahsili', lvl: 0, x: 760, y: 505, prereqs: ['alg', 'geo'] },
+    { id: 'tahsili_phys', name: 'الفيزياء (تحصيلي)', sec: 'tahsili', lvl: 1, x: 550, y: 505, prereqs: ['tahsili_math'] },
+    { id: 'tahsili_chem', name: 'الكيمياء (تحصيلي)', sec: 'tahsili', lvl: 1, x: 340, y: 505, prereqs: [] },
+    { id: 'tahsili_bio', name: 'الأحياء (تحصيلي)', sec: 'tahsili', lvl: 1, x: 130, y: 505, prereqs: [] }
+  ];
+
+  function computeSkillMetrics(stats) {
+    var map = {};
+    SKILLS_GRAPH.forEach(function (n) {
+      map[n.id] = { n: 0, ok: 0, err: 0, timeSum: 0, timeN: 0, lastTs: 0 };
+    });
+    (stats.history || []).forEach(function (r) {
+      var ts = r.ended || r.started || r.ts || 0;
+      (r.answers || []).forEach(function (a) {
+        var sk = a.skill || a.sk;
+        if (!sk && window.Bank && Bank.byId) {
+          var q = Bank.byId(a.id); if (q) sk = q.skill;
+        }
+        if (!sk || !map[sk]) return;
+        var ok = window.oyIsCorrect ? window.oyIsCorrect(a) : !!a.correct;
+        map[sk].n++;
+        if (ok) map[sk].ok++; else map[sk].err++;
+        var t = Number(a.sec || a.time || a.ms / 1000 || 0);
+        if (t > 0 && t < 600) { map[sk].timeSum += t; map[sk].timeN++; }
+        if (ts > map[sk].lastTs) map[sk].lastTs = ts;
+      });
+    });
+    // Also merge weakSkills if answers lacked skill field
+    (stats.weakSkills || []).forEach(function (w) {
+      if (map[w.key] && map[w.key].n === 0 && w.n > 0) {
+        map[w.key].n = w.n; map[w.key].ok = w.ok; map[w.key].err = Math.max(0, w.n - w.ok);
+      }
+    });
+    return map;
+  }
+
+  function skillStatus(m) {
+    if (!m || m.n === 0) return { key: 'unstarted', label: 'غير مبدوءة', ico: '○', cls: 'st-unstarted', badge: 'oy8-pill', col: '#93A5C0' };
+    var acc = pct(m.ok, m.n);
+    if (m.n >= 10 && acc >= 88) return { key: 'advanced', label: 'متقدمة', ico: '★', cls: 'st-advanced', badge: 'oy8-pill-gold', col: '#D6AE63' };
+    if (m.n >= 3 && acc >= 75) return { key: 'mastered', label: 'متقنة', ico: '✓', cls: 'st-mastered', badge: 'oy8-pill-ok', col: '#22A06B' };
+    if (acc < 55) return { key: 'review', label: 'تحتاج مراجعة', ico: '⚠', cls: 'st-review', badge: 'oy8-pill-err', col: '#E05252' };
+    return { key: 'learning', label: 'قيد التعلم', ico: '◐', cls: 'st-learning', badge: 'oy8-pill-info', col: '#4386D8' };
+  }
+
+  function startRealSession(opts) {
+    try {
+      if (window.CAT && typeof CAT.start === 'function' && opts.kind === 'cat') {
+        CAT.start({ sec: opts.sec || 'quant', len: opts.count || 12, skill: opts.skill || null });
+        location.hash = '#/session';
+        return;
+      }
+      if (opts.skill && window.OyStartSkill) { window.OyStartSkill(opts.skill, opts.count || 10); return; }
+      if (opts.href) { location.hash = opts.href; return; }
+    } catch (e) {}
+    location.hash = opts.fallback || '#/practice';
+  }
+
+  /* =====================================================================
+     1. DUAL NAVIGATION SHELL (Desktop RTL Sidebar + Mobile Bottom Nav)
+     ===================================================================== */
+  var NAV_GROUPS = [
+    { title: 'الرئيسية والقيادة', items: [
+      { href: '#/', ico: '⌂', lbl: 'الرئيسية', match: ['', '#/', '#/home'] },
+      { href: '#/dashboard', ico: '📊', lbl: 'لوحة الطالب', match: ['#/dashboard', '#/progress', '#/student-dashboard', '#/stats'] }
+    ]},
+    { title: 'الاختبارات والتدريب', items: [
+      { href: '#/tests', ico: '✎', lbl: 'مركز الاختبارات', match: ['#/tests', '#/exams', '#/practice'] },
+      { href: '#/full', ico: '🎯', lbl: 'اختبار كامل', match: ['#/full', '#/full-mock'] },
+      { href: '#/tahsili', ico: '🧪', lbl: 'التحصيلي', match: ['#/tahsili'] }
+    ]},
+    { title: 'المعرفة والتعلّم', items: [
+      { href: '#/knowledge', ico: '🧭', lbl: 'خريطة المعرفة', match: ['#/knowledge', '#/skills'] },
+      { href: '#/errors', ico: '⚠', lbl: 'دفتر الأخطاء', match: ['#/errors'] },
+      { href: '#/review-center', ico: '↻', lbl: 'المراجعة المتباعدة', match: ['#/review-center', '#/review'] },
+      { href: '#/formulas', ico: '∑', lbl: 'القوانين والملخصات', match: ['#/formulas', '#/academy'] }
+    ]},
+    { title: 'التخطيط والنظام', items: [
+      { href: '#/plan7', ico: '📅', lbl: 'خطة الدراسة', match: ['#/plan7', '#/plan'] },
+      { href: '#/achievements', ico: '★', lbl: 'الإنجازات', match: ['#/achievements'] },
+      { href: '#/settings', ico: '⚙', lbl: 'الإعدادات', match: ['#/settings'] }
+    ]}
+  ];
+
+  function currentHash() {
+    return (location.hash || '#/').split('?')[0] || '#/';
+  }
+
+  function mountDualShell() {
+    document.body.classList.add('oy8-shell-on');
+    if (localStorage.getItem(SB_COL_KEY) === '1') document.documentElement.classList.add('oy8-sb-col');
+
+    if (!document.getElementById('oy8-sidebar')) {
+      var sb = document.createElement('aside');
+      sb.id = 'oy8-sidebar';
+      sb.className = 'oy8-sidebar';
+      sb.setAttribute('aria-label', 'القائمة الجانبية الرئيسية');
+      document.body.appendChild(sb);
+    }
+    if (!document.getElementById('oy8-bnav')) {
+      var bn = document.createElement('nav');
+      bn.id = 'oy8-bnav';
+      bn.className = 'oy8-bnav';
+      bn.setAttribute('aria-label', 'التنقل السفلي للجوال');
+      bn.innerHTML = [
+        { href: '#/', ico: '⌂', lbl: 'الرئيسية', match: ['', '#/', '#/home'] },
+        { href: '#/tests', ico: '✎', lbl: 'الاختبارات', match: ['#/tests', '#/exams', '#/practice', '#/full', '#/tahsili'] },
+        { href: '#/knowledge', ico: '🧭', lbl: 'المهارات', match: ['#/knowledge', '#/skills', '#/academy'] },
+        { href: '#/dashboard', ico: '📊', lbl: 'التقدم', match: ['#/dashboard', '#/progress', '#/student-dashboard', '#/stats'] },
+        { href: '#/settings', ico: '⚙', lbl: 'الإعدادات', match: ['#/settings', '#/more'] }
+      ].map(function (it) {
+        return '<a href="' + it.href + '" data-match="' + it.match.join(',') + '"><span class="oy8-bico">' + it.ico + '</span><span>' + it.lbl + '</span></a>';
+      }).join('');
+      document.body.appendChild(bn);
+    }
+    refreshShell();
+  }
+
+  function refreshShell() {
+    var h = currentHash();
+    var sb = document.getElementById('oy8-sidebar');
+    if (sb) {
+      var snap = getSnap();
+      var initials = (snap.prof.name || 'ع').trim().slice(0, 1) || 'ع';
+      sb.innerHTML =
+        '<div class="oy8-sb-head">' +
+          '<a class="oy8-sb-brand" href="#/">' +
+            '<span class="oy8-sb-brand-icon"><img src="icon-192.png" alt="OYOUN" onerror="this.style.display=\'none\'"></span>' +
+            '<span class="oy8-sb-brand-txt"><b>عيون</b><small>OYOUN · BEYOND</small></span>' +
+          '</a>' +
+          '<button type="button" class="oy8-sb-toggle" id="oy8-sb-col-btn" title="طي/توسيع القائمة" aria-label="طي القائمة الجانبية">⇄</button>' +
+        '</div>' +
+        NAV_GROUPS.map(function (g) {
+          return '<div class="oy8-sb-group"><div class="oy8-sb-group-t">' + g.title + '</div>' +
+            g.items.map(function (it) {
+              var act = it.match.indexOf(h) !== -1;
+              return '<a class="oy8-sb-link' + (act ? ' active' : '') + '" href="' + it.href + '" title="' + it.lbl + '">' +
+                '<span class="oy8-ico">' + it.ico + '</span><span class="oy8-sb-lbl">' + it.lbl + '</span></a>';
+            }).join('') + '</div>';
+        }).join('') +
+        '<div class="oy8-sb-foot">' +
+          '<a class="oy8-sb-user" href="#/settings">' +
+            '<span class="oy8-sb-avatar">' + esc(initials) + '</span>' +
+            '<span class="oy8-sb-user-meta"><b>' + esc(snap.prof.name || 'طالب عيون') + '</b><span>' + esc(trackAr(snap.prof.track)) + '</span></span>' +
+          '</a>' +
+        '</div>';
+      var btn = document.getElementById('oy8-sb-col-btn');
+      if (btn) btn.onclick = function () {
+        var col = document.documentElement.classList.toggle('oy8-sb-col');
+        try { localStorage.setItem(SB_COL_KEY, col ? '1' : '0'); } catch (e) {}
+      };
+    }
+    var bn = document.getElementById('oy8-bnav');
+    if (bn) {
+      bn.querySelectorAll('a').forEach(function (a) {
+        var ms = (a.getAttribute('data-match') || '').split(',');
+        a.classList.toggle('active', ms.indexOf(h) !== -1);
+      });
+    }
+  }
+
+  /* =====================================================================
+     2. REBUILT HOME PAGE (#/ , #/home)
+     Strict 9-step visual hierarchy per spec.
+     ===================================================================== */
+  function renderHome() {
+    var app = document.getElementById('app'); if (!app) return;
+    var snap = getSnap(), stats = snap.stats, prof = snap.prof, st = snap.st, saved = snap.saved;
+    var bc = getBankCounts();
+    var dailyGoal = Math.max(5, Number(prof.dailyGoalQ) || 20);
+    var dailyPct = Math.min(100, Math.round(((st.today.q || 0) / dailyGoal) * 100));
+    var dLeft = daysUntil(prof.examDate);
+    var sm = computeSkillMetrics(stats);
+    var mastered = 0, needWork = [];
+    SKILLS_GRAPH.forEach(function (n) {
+      var m = sm[n.id], k = skillStatus(m);
+      if (k.key === 'mastered' || k.key === 'advanced') mastered++;
+      if (m.n > 0) needWork.push({ node: n, m: m, st: k, acc: pct(m.ok, m.n) });
+    });
+    needWork.sort(function (a, b) { return a.acc - b.acc; });
+
+    // Suggested Task (real priority)
+    var sug = {
+      title: 'ابدأ باختبار تشخيصي سريع (10 أسئلة)',
+      desc: 'يحدد مستواك الحقيقي في الكمي واللفظي لبناء توصيات دقيقة من أول جلسة.',
+      cta: 'ابدأ التشخيص',
+      href: '#/tests',
+      badge: 'المهمة المقترحة اليوم'
+    };
+    if (needWork.length && needWork[0].acc < 70) {
+      sug = {
+        title: 'عزّز مهارة: ' + needWork[0].node.name,
+        desc: 'دقتك الحالية فيها ' + needWork[0].acc + '% من ' + needWork[0].m.n + ' محاولات. تدريب مركّز يرفع نتيجتك بسرعة.',
+        cta: 'تدرّب على المهارة',
+        href: '#/knowledge',
+        badge: 'أولوية اليوم'
+      };
+    } else if (st.today.q < dailyGoal) {
+      sug = {
+        title: 'أكمل هدفك اليومي (' + (dailyGoal - st.today.q) + ' سؤال متبقٍ)',
+        desc: 'أنهيت ' + st.today.q + ' من ' + dailyGoal + ' سؤال اليوم. خطوة قصيرة تحافظ على سلسلتك.',
+        cta: 'ابدأ جلسة تدريب',
+        href: '#/tests',
+        badge: 'استمرار السلسلة'
+      };
+    }
+
+    // 14-day mini calendar
+    var today = (O() && O().todayStr) ? O().todayStr() : new Date().toISOString().slice(0, 10);
+    var restSet = new Set(st.restDays || []);
+    var calHtml = '';
+    for (var i = 13; i >= 0; i--) {
+      var dk = (O() && O().addDays) ? O().addDays(today, -i) : today;
+      var info = (st.days || {})[dk];
+      var isAct = info && (info.q > 0 || info.mins > 0 || info.sessions > 0);
+      var isRest = restSet.has(dk);
+      calHtml += '<div class="oy8-cal-d' + (isAct ? ' act' : isRest ? ' rest' : '') + (dk === today ? ' today' : '') + '" title="' + esc(dk) + '">' +
+        '<span>' + Number(dk.split('-')[2]) + '</span><span>' + (isAct ? '✓' : isRest ? '☾' : '·') + '</span></div>';
+    }
+
+    // Mini sparkline from real history
+    var hist = (stats.history || []).slice(-8);
+    var sparkSvg = '';
+    if (hist.length >= 2) {
+      var pts = hist.map(function (r, idx) {
+        var ans = r.answers || [];
+        var ok = ans.filter(function (a) { return window.oyIsCorrect ? window.oyIsCorrect(a) : !!a.correct; }).length;
+        var v = ans.length ? Math.round((ok / ans.length) * 100) : 0;
+        var x = Math.round((idx / (hist.length - 1)) * 220 + 10);
+        var y = Math.round(64 - (v / 100) * 52);
+        return x + ',' + y;
+      }).join(' ');
+      sparkSvg = '<svg viewBox="0 0 240 72" width="100%" height="68" aria-label="اتجاه الأداء"><polyline fill="none" stroke="#D6AE63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="' + pts + '"/></svg>';
+    }
+
+    var qPct = pct(stats.bySec.quant.ok, stats.bySec.quant.n);
+    var vPct = pct(stats.bySec.verbal.ok, stats.bySec.verbal.n);
+    var tPct = pct(stats.bySec.tahsili.ok, stats.bySec.tahsili.n);
+
+    app.innerHTML =
+      '<div class="oy8-page" dir="rtl">' +
+        /* 1. Hero Greeting & Identity */
+        '<section class="oy8-card oy8-card-hero">' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px">' +
+            '<div style="max-width:640px">' +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">' +
+                '<span class="oy8-pill oy8-pill-gold">✦ ' + esc(trackAr(prof.track)) + '</span>' +
+                '<span class="oy8-pill oy8-pill-info">💾 حفظ محلي آمن</span>' +
+                (dLeft !== null ? '<span class="oy8-pill ' + (dLeft <= 14 && dLeft >= 0 ? 'oy8-pill-warn' : '') + '">📅 ' + (dLeft > 0 ? 'متبقٍ ' + dLeft + ' يوم للاختبار' : dLeft === 0 ? 'يوم الاختبار اليوم' : 'انتهى الموعد المحدد') + '</span>' : '') +
+              '</div>' +
+              '<h1 style="margin:0 0 6px;font-size:clamp(1.45rem,3.4vw,2.05rem);font-weight:900">مرحبًا، <span style="color:var(--ds-gold)">' + esc(prof.name || 'طالب عيون') + '</span></h1>' +
+              '<p style="margin:0;color:var(--ds-text-2);font-size:0.94rem;line-height:1.6">مركز قيادتك التعليمية للقدرات والتحصيلي — كل رقم ورسم هنا مبني على سجلك الفعلي فقط.</p>' +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+              (saved ? '<a class="oy8-btn oy8-btn-gold" href="#/session">▶ استكمال آخر جلسة</a>' : '<a class="oy8-btn oy8-btn-gold" href="' + sug.href + '">' + esc(sug.cta) + '</a>') +
+              '<a class="oy8-btn" href="#/dashboard">📊 لوحة التحليلات</a>' +
+            '</div>' +
+          '</div>' +
+        '</section>' +
+
+        /* 2. Progress KPI Strip */
+        '<section class="oy8-g4" aria-label="ملخص التقدم الفعلي">' +
+          '<div class="oy8-kpi featured"><div class="oy8-kpi-top"><span>إجمالي الأسئلة</span><span>✎</span></div><div class="oy8-kpi-val">' + stats.totalQ + '</div><div class="oy8-kpi-foot">' + stats.totalOk + ' إجابة صحيحة مسجّلة</div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>الدقة العامة</span><span style="color:var(--ds-ok)">✓</span></div><div class="oy8-kpi-val" style="color:' + (stats.totalQ ? (stats.accuracy >= 75 ? 'var(--ds-ok)' : stats.accuracy >= 55 ? 'var(--ds-warn)' : 'var(--ds-err)') : 'var(--ds-muted)') + '">' + (stats.totalQ ? stats.accuracy + '%' : '—') + '</div><div class="oy8-bar ' + (stats.accuracy >= 75 ? 'ok' : stats.accuracy >= 55 ? 'warn' : 'err') + '"><i style="width:' + stats.accuracy + '%"></i></div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>الاستمرارية</span><span style="color:var(--ds-gold)">★</span></div><div class="oy8-kpi-val">' + (st.streak || 0) + ' <small style="font-size:0.9rem;color:var(--ds-gold)">يوم</small></div><div class="oy8-kpi-foot">أطول سلسلة: ' + (st.longest || 0) + ' يوم</div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>هدف اليوم</span><span>🎯</span></div><div class="oy8-kpi-val">' + (st.today.q || 0) + '<small style="font-size:0.95rem;color:var(--ds-muted)"> / ' + dailyGoal + '</small></div><div class="oy8-bar"><i style="width:' + dailyPct + '%"></i></div></div>' +
+        '</section>' +
+
+        /* 3 & 4. Suggested Task + Tracks */
+        '<section class="oy8-home-split">' +
+          '<div class="oy8-card oy8-card-gold">' +
+            '<span class="oy8-pill oy8-pill-gold">✦ ' + esc(sug.badge) + '</span>' +
+            '<h2 style="margin:10px 0 6px;font-size:1.25rem;font-weight:900">' + esc(sug.title) + '</h2>' +
+            '<p style="margin:0 0 16px;color:var(--ds-text-2);font-size:0.9rem;line-height:1.65">' + esc(sug.desc) + '</p>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:10px">' +
+              '<a class="oy8-btn oy8-btn-gold" href="' + sug.href + '">' + esc(sug.cta) + ' ←</a>' +
+              (saved ? '<a class="oy8-btn" href="#/session">استكمال الجلسة المحفوظة</a>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="oy8-card">' +
+            '<div class="oy8-sec-head"><h3>مساراتك التعليمية</h3><a href="#/tests" style="font-size:0.8rem;color:var(--ds-gold);text-decoration:none;font-weight:800">الكل ←</a></div>' +
+            '<div style="display:flex;flex-direction:column;gap:10px">' +
+              '<a class="oy8-exam-card" style="padding:12px 14px;text-decoration:none" href="#/tests">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center"><b>📐 القدرات العامة</b><span class="oy8-pill oy8-pill-gold">' + (bc.quant + bc.verbal || 'بنك محلي') + (bc.quant + bc.verbal ? ' سؤال' : '') + '</span></div>' +
+                '<div class="oy8-bar info"><i style="width:' + (stats.bySec.quant.n + stats.bySec.verbal.n ? Math.round(((qPct + vPct) / 2)) : 0) + '%"></i></div>' +
+              '</a>' +
+              '<a class="oy8-exam-card" style="padding:12px 14px;text-decoration:none" href="#/tahsili">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center"><b>🧪 الاختبار التحصيلي</b><span class="oy8-pill oy8-pill-info">4 مواد</span></div>' +
+                '<div class="oy8-bar ok"><i style="width:' + tPct + '%"></i></div>' +
+              '</a>' +
+            '</div>' +
+          '</div>' +
+        '</section>' +
+
+        /* 6 & 7. Mastery Summary + 14-day Calendar */
+        '<section class="oy8-home-split">' +
+          '<div class="oy8-card">' +
+            '<div class="oy8-sec-head"><h3>🧭 ملخص الإتقان والمهارات</h3><a href="#/knowledge" style="font-size:0.8rem;color:var(--ds-gold);text-decoration:none;font-weight:800">خريطة المعرفة ←</a></div>' +
+            (needWork.length
+              ? '<div style="display:flex;flex-direction:column;gap:10px">' +
+                needWork.slice(0, 4).map(function (w) {
+                  return '<div><div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:4px"><b>' + esc(w.node.name) + '</b><span class="oy8-pill ' + w.st.badge + '">' + w.st.ico + ' ' + w.acc + '%</span></div>' +
+                    '<div class="oy8-bar ' + (w.acc >= 75 ? 'ok' : w.acc >= 55 ? 'warn' : 'err') + '"><i style="width:' + w.acc + '%"></i></div></div>';
+                }).join('') + '</div>'
+              : '<div class="oy8-empty"><div class="e-ico">🧭</div><b>خريطة مهاراتك بانتظار أول جلسة</b><p>أجب على أول مجموعة أسئلة لتظهر نقاط القوة والمهارات ذات الأولوية هنا تلقائيًا.</p><a class="oy8-btn oy8-btn-sm oy8-btn-gold" href="#/tests">ابدأ الآن</a></div>') +
+          '</div>' +
+          '<div class="oy8-card">' +
+            '<div class="oy8-sec-head"><h3>📅 نشاط آخر 14 يومًا</h3><span class="oy8-pill oy8-pill-ok">' + mastered + ' / ' + SKILLS_GRAPH.length + ' متقنة</span></div>' +
+            '<div class="oy8-cal">' + calHtml + '</div>' +
+            '<div style="display:flex;gap:12px;margin-top:12px;font-size:0.72rem;color:var(--ds-muted)"><span><b style="color:var(--ds-ok)">✓</b> يوم نشط</span><span><b style="color:var(--ds-info)">☾</b> راحة</span></div>' +
+          '</div>' +
+        '</section>' +
+
+        /* 8 & 9. Achievements & Analytics Preview */
+        '<section class="oy8-g2">' +
+          '<div class="oy8-card">' +
+            '<div class="oy8-sec-head"><h3>★ الإنجازات الأخيرة</h3><a href="#/achievements" style="font-size:0.8rem;color:var(--ds-gold);text-decoration:none;font-weight:800">الكل ←</a></div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+              '<span class="oy8-pill ' + (stats.totalQ >= 1 ? 'oy8-pill-ok' : '') + '">' + (stats.totalQ >= 1 ? '✓' : '○') + ' أول سؤال</span>' +
+              '<span class="oy8-pill ' + (stats.totalQ >= 50 ? 'oy8-pill-gold' : '') + '">' + (stats.totalQ >= 50 ? '★' : '○') + ' 50 سؤال</span>' +
+              '<span class="oy8-pill ' + ((st.streak || 0) >= 3 ? 'oy8-pill-ok' : '') + '">' + ((st.streak || 0) >= 3 ? '✓' : '○') + ' سلسلة 3 أيام</span>' +
+              '<span class="oy8-pill ' + (mastered >= 3 ? 'oy8-pill-gold' : '') + '">' + (mastered >= 3 ? '★' : '○') + ' إتقان 3 مهارات</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="oy8-card">' +
+            '<div class="oy8-sec-head"><h3>📊 ملخص التحليلات</h3><a href="#/dashboard" style="font-size:0.8rem;color:var(--ds-gold);text-decoration:none;font-weight:800">التقرير الكامل ←</a></div>' +
+            (sparkSvg || '<p class="oy8-sub">أكمل جلستين على الأقل ليظهر منحنى تطور أدائك هنا.</p>') +
+            '<div style="display:flex;gap:14px;margin-top:8px;font-size:0.78rem;color:var(--ds-muted)">' +
+              '<span>الكمي: <b style="color:var(--ds-text)">' + (stats.bySec.quant.n ? qPct + '%' : '—') + '</b></span>' +
+              '<span>اللفظي: <b style="color:var(--ds-text)">' + (stats.bySec.verbal.n ? vPct + '%' : '—') + '</b></span>' +
+              '<span>التحصيلي: <b style="color:var(--ds-text)">' + (stats.bySec.tahsili.n ? tPct + '%' : '—') + '</b></span>' +
+            '</div>' +
+          '</div>' +
+        '</section>' +
+      '</div>';
+  }
+
+  /* =====================================================================
+     3. REBUILT STUDENT DASHBOARD (#/dashboard, #/progress, #/stats)
+     Real SVG charts computed strictly from student history & Store.
+     ===================================================================== */
+  function buildLineChartSVG(points) {
+    if (points.length < 2) return null;
+    var W = 560, H = 190, P = 34;
+    var maxX = points.length - 1;
+    var path = '', area = '';
+    var coords = points.map(function (p, i) {
+      var x = P + (i / maxX) * (W - P * 2);
+      var y = H - P - (p.y / 100) * (H - P * 2);
+      return { x: x, y: y, lbl: p.lbl, val: p.y };
+    });
+    path = coords.map(function (c, i) { return (i ? 'L' : 'M') + c.x.toFixed(1) + ',' + c.y.toFixed(1); }).join(' ');
+    area = path + ' L' + coords[coords.length - 1].x.toFixed(1) + ',' + (H - P) + ' L' + coords[0].x.toFixed(1) + ',' + (H - P) + ' Z';
+    var grid = [0, 25, 50, 75, 100].map(function (g) {
+      var y = H - P - (g / 100) * (H - P * 2);
+      return '<line x1="' + P + '" y1="' + y + '" x2="' + (W - P) + '" y2="' + y + '" stroke="var(--ds-line)" stroke-dasharray="4 4"/>' +
+        '<text x="' + (P - 6) + '" y="' + (y + 4) + '" text-anchor="end" fill="var(--ds-muted)" font-size="10">' + g + '%</text>';
+    }).join('');
+    var dots = coords.map(function (c) {
+      return '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="4.5" fill="#D6AE63" stroke="var(--ds-surface)" stroke-width="2"><title>' + esc(c.lbl) + ': ' + c.val + '%</title></circle>';
+    }).join('');
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="200" role="img" aria-label="منحنى تطور الأداء">' +
+      '<defs><linearGradient id="oy8lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D6AE63" stop-opacity="0.32"/><stop offset="100%" stop-color="#D6AE63" stop-opacity="0"/></linearGradient></defs>' +
+      grid + '<path d="' + area + '" fill="url(#oy8lg)"/>' +
+      '<path d="' + path + '" fill="none" stroke="#D6AE63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      dots + '</svg>';
+  }
+
+  function buildDonutSVG(segs, centerVal, centerLbl) {
+    var total = segs.reduce(function (a, b) { return a + b.val; }, 0);
+    if (!total) return null;
+    var r = 60, C = 2 * Math.PI * r, off = 0;
+    var circles = segs.map(function (s) {
+      if (!s.val) return '';
+      var len = (s.val / total) * C;
+      var el = '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="' + s.col + '" stroke-width="18" ' +
+        'stroke-dasharray="' + len.toFixed(2) + ' ' + C.toFixed(2) + '" stroke-dashoffset="-' + off.toFixed(2) + '" transform="rotate(-90 80 80)"><title>' + esc(s.lbl) + ': ' + s.val + '</title></circle>';
+      off += len;
+      return el;
+    }).join('');
+    return '<svg viewBox="0 0 160 160" width="156" height="156" role="img" aria-label="توزيع الإتقان">' +
+      '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="var(--ds-surface-3)" stroke-width="18"/>' +
+      circles +
+      '<text x="80" y="77" text-anchor="middle" fill="var(--ds-text)" font-size="22" font-weight="900">' + esc(centerVal) + '</text>' +
+      '<text x="80" y="96" text-anchor="middle" fill="var(--ds-muted)" font-size="10.5" font-weight="700">' + esc(centerLbl) + '</text></svg>';
+  }
+
+  function renderDashboard() {
+    var app = document.getElementById('app'); if (!app) return;
+    var snap = getSnap(), stats = snap.stats, prof = snap.prof, st = snap.st;
+    var sm = computeSkillMetrics(stats);
+
+    // Filter history by range
+    var now = Date.now();
+    var cut = DASH_RANGE === '7' ? now - 7 * 86400000 : DASH_RANGE === '30' ? now - 30 * 86400000 : 0;
+    var hist = (stats.history || []).filter(function (r) {
+      var ts = r.ended || r.started || r.ts || 0;
+      return ts >= cut;
+    });
+
+    var pts = hist.map(function (r) {
+      var ans = r.answers || [];
+      var ok = ans.filter(function (a) { return window.oyIsCorrect ? window.oyIsCorrect(a) : !!a.correct; }).length;
+      return { lbl: fmtDate(r.ended || r.started || r.ts || now), y: ans.length ? Math.round((ok / ans.length) * 100) : 0 };
+    });
+
+    // Mastery distribution
+    var mCounts = { advanced: 0, mastered: 0, learning: 0, review: 0, unstarted: 0 };
+    var skillRows = [];
+    SKILLS_GRAPH.forEach(function (n) {
+      var m = sm[n.id], ks = skillStatus(m);
+      mCounts[ks.key]++;
+      if (DASH_SEC === 'all' || n.sec === DASH_SEC) {
+        skillRows.push({ node: n, m: m, st: ks, acc: pct(m.ok, m.n) });
+      }
+    });
+    var masteredTotal = mCounts.mastered + mCounts.advanced;
+    var hours = Math.round(((stats.totalQ * 55) / 3600) * 10) / 10;
+    var relLabel = stats.totalQ >= 100 ? 'موثوقية عالية' : stats.totalQ >= 30 ? 'موثوقية متوسطة' : 'بيانات أولية';
+    var relCls = stats.totalQ >= 100 ? 'oy8-pill-ok' : stats.totalQ >= 30 ? 'oy8-pill-warn' : 'oy8-pill-info';
+
+    var qPct = pct(stats.bySec.quant.ok, stats.bySec.quant.n);
+    var vPct = pct(stats.bySec.verbal.ok, stats.bySec.verbal.n);
+    var tPct = pct(stats.bySec.tahsili.ok, stats.bySec.tahsili.n);
+
+    // 28-day heatmap
+    var today = (O() && O().todayStr) ? O().todayStr() : new Date().toISOString().slice(0, 10);
+    var hm = '';
+    for (var d = 27; d >= 0; d--) {
+      var dk = (O() && O().addDays) ? O().addDays(today, -d) : today;
+      var q = ((st.days || {})[dk] || {}).q || 0;
+      var cls = q >= 25 ? 'l3' : q >= 10 ? 'l2' : q > 0 ? 'l1' : '';
+      hm += '<div class="oy8-hm-cell ' + cls + '" title="' + esc(dk + ': ' + q + ' سؤال') + '"><span>' + Number(dk.split('-')[2]) + '</span><span>' + (q || '') + '</span></div>';
+    }
+
+    var lineSvg = buildLineChartSVG(pts);
+    var donutSvg = buildDonutSVG([
+      { lbl: 'متقدمة', val: mCounts.advanced, col: '#D6AE63' },
+      { lbl: 'متقنة', val: mCounts.mastered, col: '#22A06B' },
+      { lbl: 'قيد التعلم', val: mCounts.learning, col: '#4386D8' },
+      { lbl: 'تحتاج مراجعة', val: mCounts.review, col: '#E05252' },
+      { lbl: 'غير مبدوءة', val: mCounts.unstarted, col: '#64748B' }
+    ], masteredTotal + '/' + SKILLS_GRAPH.length, 'مهارة متقنة');
+
+    app.innerHTML =
+      '<div class="oy8-page" dir="rtl">' +
+        '<section class="oy8-card oy8-card-gold">' +
+          '<div class="oy8-sec-head" style="margin-bottom:0">' +
+            '<div><span class="oy8-pill oy8-pill-gold">OYOUN Student Dashboard</span>' +
+              '<h1 style="margin:6px 0 4px;font-size:1.55rem;font-weight:900">لوحة قيادة الطالب التحليلية</h1>' +
+              '<p class="oy8-sub">جميع المؤشرات والرسوم مبنية على سجلك الحقيقي (' + stats.totalQ + ' سؤال · ' + (stats.history || []).length + ' جلسات).</p></div>' +
+            '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">' +
+              '<span class="oy8-pill ' + relCls + '">● ' + relLabel + '</span>' +
+              '<div class="oy8-tabs">' +
+                '<button class="oy8-tab' + (DASH_RANGE === '7' ? ' active' : '') + '" data-rng="7">7 أيام</button>' +
+                '<button class="oy8-tab' + (DASH_RANGE === '30' ? ' active' : '') + '" data-rng="30">30 يوم</button>' +
+                '<button class="oy8-tab' + (DASH_RANGE === 'all' ? ' active' : '') + '" data-rng="all">الكل</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</section>' +
+
+        /* 10 Core KPIs */
+        '<section class="oy8-g5">' +
+          '<div class="oy8-kpi featured"><div class="oy8-kpi-top"><span>إجمالي الأسئلة</span><span>✎</span></div><div class="oy8-kpi-val">' + stats.totalQ + '</div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>الدقة العامة</span><span style="color:var(--ds-ok)">✓</span></div><div class="oy8-kpi-val">' + (stats.totalQ ? stats.accuracy + '%' : '—') + '</div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>الكمي</span><span>📐</span></div><div class="oy8-kpi-val">' + (stats.bySec.quant.n ? qPct + '%' : '—') + '</div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>اللفظي</span><span>📖</span></div><div class="oy8-kpi-val">' + (stats.bySec.verbal.n ? vPct + '%' : '—') + '</div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>التحصيلي</span><span>🧪</span></div><div class="oy8-kpi-val">' + (stats.bySec.tahsili.n ? tPct + '%' : '—') + '</div></div>' +
+        '</section>' +
+        '<section class="oy8-g5">' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>ساعات التعلم (تقديري)</span><span>⏱</span></div><div class="oy8-kpi-val">' + hours + '</div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>مهارات متقنة</span><span style="color:var(--ds-ok)">✓</span></div><div class="oy8-kpi-val">' + masteredTotal + '</div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>تحتاج تحسين</span><span style="color:var(--ds-err)">⚠</span></div><div class="oy8-kpi-val">' + mCounts.review + '</div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>الاستمرارية</span><span style="color:var(--ds-gold)">★</span></div><div class="oy8-kpi-val">' + (st.streak || 0) + ' يوم</div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>نحو الهدف (' + (prof.targetScore || 90) + '%)</span><span>🎯</span></div><div class="oy8-kpi-val">' + (stats.totalQ ? Math.min(100, Math.round((stats.accuracy / Math.max(1, prof.targetScore || 90)) * 100)) + '%' : '—') + '</div></div>' +
+        '</section>' +
+
+        /* Charts Row 1: Line + Donut */
+        '<section class="oy8-home-split">' +
+          '<div class="oy8-card">' +
+            '<div class="oy8-sec-head"><h3>📈 تطور الأداء عبر الزمن</h3><span class="oy8-sub">' + pts.length + ' جلسات في الفترة</span></div>' +
+            (lineSvg || '<div class="oy8-empty"><div class="e-ico">📈</div><b>لا توجد جلسات كافية للرسم</b><p>أكمل جلستين تدريبيتين على الأقل ليبدأ منحنى تطور الدقة بالظهور تلقائيًا.</p><a class="oy8-btn oy8-btn-sm oy8-btn-gold" href="#/tests">ابدأ جلسة</a></div>') +
+          '</div>' +
+          '<div class="oy8-card">' +
+            '<div class="oy8-sec-head"><h3>◎ توزيع الإتقان</h3></div>' +
+            '<div style="display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap">' +
+              donutSvg +
+              '<div style="display:flex;flex-direction:column;gap:6px;font-size:0.8rem">' +
+                '<span><b style="color:#D6AE63">●</b> متقدمة: ' + mCounts.advanced + '</span>' +
+                '<span><b style="color:#22A06B">●</b> متقنة: ' + mCounts.mastered + '</span>' +
+                '<span><b style="color:#4386D8">●</b> قيد التعلم: ' + mCounts.learning + '</span>' +
+                '<span><b style="color:#E05252">●</b> تحتاج مراجعة: ' + mCounts.review + '</span>' +
+                '<span><b style="color:#64748B">●</b> غير مبدوءة: ' + mCounts.unstarted + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</section>' +
+
+        /* Charts Row 2: Section Comparison + Accuracy/Error + Heatmap */
+        '<section class="oy8-g3">' +
+          '<div class="oy8-card">' +
+            '<div class="oy8-sec-head"><h3>⚖ مقارنة الأقسام</h3></div>' +
+            [['الكمي', qPct, stats.bySec.quant.n, 'info'], ['اللفظي', vPct, stats.bySec.verbal.n, ''], ['التحصيلي', tPct, stats.bySec.tahsili.n, 'ok']].map(function (r) {
+              return '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:4px"><b>' + r[0] + '</b><span>' + (r[2] ? r[1] + '% (' + r[2] + ' س)' : 'لا بيانات') + '</span></div>' +
+                '<div class="oy8-bar ' + r[3] + '"><i style="width:' + r[1] + '%"></i></div></div>';
+            }).join('') +
+          '</div>' +
+          '<div class="oy8-card">' +
+            '<div class="oy8-sec-head"><h3>✓ / ✕ الصحيح مقابل الخطأ</h3></div>' +
+            (stats.totalQ
+              ? buildDonutSVG([
+                  { lbl: 'صحيح', val: stats.totalOk, col: '#22A06B' },
+                  { lbl: 'خطأ', val: Math.max(0, stats.totalQ - stats.totalOk), col: '#E05252' }
+                ], stats.accuracy + '%', 'دقة الإجابات') +
+                '<div style="display:flex;justify-content:space-around;font-size:0.8rem;margin-top:6px"><span style="color:var(--ds-ok)">✓ صحيح: ' + stats.totalOk + '</span><span style="color:var(--ds-err)">✕ خطأ: ' + Math.max(0, stats.totalQ - stats.totalOk) + '</span></div>'
+              : '<div class="oy8-empty"><div class="e-ico">✓</div><b>لا توجد إجابات بعد</b></div>') +
+          '</div>' +
+          '<div class="oy8-card">' +
+            '<div class="oy8-sec-head"><h3>🔥 خريطة النشاط (28 يوم)</h3></div>' +
+            '<div class="oy8-hm">' + hm + '</div>' +
+          '</div>' +
+        '</section>' +
+
+        /* Skills Performance Table/Bars */
+        '<section class="oy8-card">' +
+          '<div class="oy8-sec-head"><h3>📊 الأداء حسب المهارة</h3>' +
+            '<div class="oy8-tabs">' +
+              '<button class="oy8-tab' + (DASH_SEC === 'all' ? ' active' : '') + '" data-sec="all">الكل</button>' +
+              '<button class="oy8-tab' + (DASH_SEC === 'quant' ? ' active' : '') + '" data-sec="quant">كمي</button>' +
+              '<button class="oy8-tab' + (DASH_SEC === 'verbal' ? ' active' : '') + '" data-sec="verbal">لفظي</button>' +
+              '<button class="oy8-tab' + (DASH_SEC === 'tahsili' ? ' active' : '') + '" data-sec="tahsili">تحصيلي</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="oy8-g2">' +
+            skillRows.map(function (r) {
+              return '<div style="padding:10px 12px;border-radius:12px;background:var(--ds-surface-2);border:1px solid var(--ds-line)">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><b>' + esc(r.node.name) + '</b><span class="oy8-pill ' + r.st.badge + '">' + r.st.ico + ' ' + (r.m.n ? r.acc + '%' : r.st.label) + '</span></div>' +
+                '<div class="oy8-bar ' + (r.m.n ? (r.acc >= 75 ? 'ok' : r.acc >= 55 ? 'warn' : 'err') : '') + '"><i style="width:' + r.acc + '%"></i></div>' +
+                '<div style="font-size:0.72rem;color:var(--ds-muted);margin-top:4px">المحاولات: ' + r.m.n + ' · الأخطاء: ' + r.m.err + '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+        '</section>' +
+      '</div>';
+
+    app.querySelectorAll('[data-rng]').forEach(function (b) {
+      b.onclick = function () { DASH_RANGE = b.getAttribute('data-rng'); renderDashboard(); };
+    });
+    app.querySelectorAll('[data-sec]').forEach(function (b) {
+      b.onclick = function () { DASH_SEC = b.getAttribute('data-sec'); renderDashboard(); };
+    });
+  }
+
+  /* =====================================================================
+     4. INTERACTIVE KNOWLEDGE MAP (#/knowledge , #/skills)
+     True SVG node-and-connector tree + zoom + mobile accordion + drawer
+     ===================================================================== */
+  function openSkillDrawer(node, m, ks) {
+    var old = document.getElementById('oy8-drawer-bg'); if (old) old.remove();
+    var avgSec = m.timeN ? Math.round(m.timeSum / m.timeN) : null;
+    var acc = pct(m.ok, m.n);
+    var prereqNames = node.prereqs.length
+      ? node.prereqs.map(function (id) {
+          var f = SKILLS_GRAPH.find(function (x) { return x.id === id; });
+          return f ? f.name : id;
+        }).join('، ')
+      : 'مهارة تأسيسية (لا تتطلب متطلبًا سابقًا)';
+    var rec = m.n === 0
+      ? 'ابدأ بجلسة تأسيسية من 5 أسئلة لبناء خط الأساس لهذه المهارة.'
+      : acc < 55 ? 'ركّز على مراجعة الأخطاء المتكررة في هذه المهارة ثم أعد التدريب بـ 8 أسئلة.'
+      : acc < 75 ? 'مستواك يتطور — حل 10 أسئلة متوسطة لتثبيت المفهوم.'
+      : 'إتقان ممتاز! حافظ عليه بمراجعة متباعدة أسبوعيًا.';
+
+    var bg = document.createElement('div');
+    bg.id = 'oy8-drawer-bg'; bg.className = 'oy8-drawer-bg';
+    bg.innerHTML =
+      '<div class="oy8-drawer" dir="rtl" role="dialog" aria-modal="true">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+          '<span class="oy8-pill ' + ks.badge + '">' + ks.ico + ' ' + ks.label + '</span>' +
+          '<button type="button" class="oy8-btn oy8-btn-sm" id="oy8-dr-close">✕ إغلاق</button>' +
+        '</div>' +
+        '<h2 style="margin:0;font-size:1.35rem;font-weight:900">' + esc(node.name) + '</h2>' +
+        '<p class="oy8-sub">المتطلبات السابقة: ' + esc(prereqNames) + '</p>' +
+        '<div class="oy8-g2">' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>الدقة</span></div><div class="oy8-kpi-val">' + (m.n ? acc + '%' : '—') + '</div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>المحاولات</span></div><div class="oy8-kpi-val">' + m.n + '</div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>الأخطاء</span></div><div class="oy8-kpi-val" style="color:var(--ds-err)">' + m.err + '</div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>متوسط الوقت</span></div><div class="oy8-kpi-val">' + (avgSec ? avgSec + 'ث' : '—') + '</div></div>' +
+        '</div>' +
+        '<div style="font-size:0.8rem;color:var(--ds-muted)">آخر محاولة: <b style="color:var(--ds-text)">' + (m.lastTs ? fmtDate(m.lastTs) : 'لم تُجرَّب بعد') + '</b></div>' +
+        '<div class="oy8-card oy8-card-gold" style="padding:14px"><b style="font-size:0.86rem;color:var(--ds-gold)">التوصية التالية</b><p style="margin:6px 0 0;font-size:0.84rem;line-height:1.6">' + esc(rec) + '</p></div>' +
+        '<div style="display:flex;gap:10px;margin-top:auto">' +
+          '<button type="button" class="oy8-btn oy8-btn-gold" style="flex:1" id="oy8-dr-train">✎ تدرّب الآن</button>' +
+          '<a class="oy8-btn" style="flex:1" href="#/errors">⚠ مراجعة الأخطاء</a>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(bg);
+    bg.onclick = function (e) { if (e.target === bg) bg.remove(); };
+    document.getElementById('oy8-dr-close').onclick = function () { bg.remove(); };
+    document.getElementById('oy8-dr-train').onclick = function () {
+      bg.remove();
+      startRealSession({ kind: 'cat', sec: node.sec, skill: node.id, count: 10, fallback: '#/tests' });
+    };
+  }
+
+  function renderKnowledgeMap() {
+    var app = document.getElementById('app'); if (!app) return;
+    var snap = getSnap(), sm = computeSkillMetrics(snap.stats);
+    var nodes = SKILLS_GRAPH.filter(function (n) { return KM_BRANCH === 'all' || n.sec === KM_BRANCH; });
+    var byId = {}; SKILLS_GRAPH.forEach(function (n) { byId[n.id] = n; });
+
+    // SVG connector lines
+    var lines = '';
+    nodes.forEach(function (n) {
+      n.prereqs.forEach(function (pid) {
+        var p = byId[pid]; if (!p) return;
+        if (KM_BRANCH !== 'all' && p.sec !== KM_BRANCH) return;
+        var ks = skillStatus(sm[n.id]);
+        var x1 = p.x + 8, y1 = p.y + 38, x2 = n.x + 170, y2 = n.y + 38;
+        var mx = (x1 + x2) / 2;
+        lines += '<path d="M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2 + '" fill="none" stroke="' + ks.col + '" stroke-opacity="0.55" stroke-width="2.5" stroke-dasharray="' + (sm[n.id].n ? 'none' : '5 5') + '"/>';
+      });
+    });
+
+    var nodesHtml = nodes.map(function (n) {
+      var m = sm[n.id], ks = skillStatus(m), acc = pct(m.ok, m.n);
+      return '<button type="button" class="oy8-km-node ' + ks.cls + '" data-sk="' + n.id + '" style="left:' + n.x + 'px;top:' + n.y + 'px">' +
+        '<b>' + ks.ico + ' ' + esc(n.name) + '</b>' +
+        '<small>' + (m.n ? acc + '% · ' + m.n + ' محاولة' : ks.label) + '</small>' +
+        '<div class="oy8-bar" style="height:5px;margin-top:6px"><i style="width:' + acc + '%;background:' + ks.col + '"></i></div>' +
+      '</button>';
+    }).join('');
+
+    // Mobile accordion grouped by branch
+    var secs = [['quant', '📐 القسم الكمي'], ['verbal', '📖 القسم اللفظي'], ['tahsili', '🧪 قسم التحصيلي']];
+    var mobHtml = secs.map(function (s) {
+      var list = nodes.filter(function (n) { return n.sec === s[0]; });
+      if (!list.length) return '';
+      return '<div class="oy8-acc-item"><div class="oy8-acc-head">' + s[1] + ' <span class="oy8-pill">' + list.length + ' مهارات</span></div><div class="oy8-acc-body">' +
+        list.map(function (n) {
+          var m = sm[n.id], ks = skillStatus(m);
+          return '<button type="button" class="oy8-btn" style="justify-content:space-between;width:100%" data-sk="' + n.id + '">' +
+            '<span>' + ks.ico + ' ' + esc(n.name) + '</span>' +
+            '<span class="oy8-pill ' + ks.badge + '">' + (m.n ? pct(m.ok, m.n) + '%' : ks.label) + '</span></button>';
+        }).join('') + '</div></div>';
+    }).join('');
+
+    app.innerHTML =
+      '<div class="oy8-page" dir="rtl">' +
+        '<section class="oy8-card oy8-card-gold">' +
+          '<div class="oy8-km-toolbar">' +
+            '<div><span class="oy8-pill oy8-pill-gold">Skills Intelligence</span>' +
+              '<h1 style="margin:6px 0 2px;font-size:1.5rem;font-weight:900">خريطة المعرفة التفاعلية</h1>' +
+              '<p class="oy8-sub">استكشف الفروع والمتطلبات السابقة واضغط على أي مهارة لعرض تفاصيلها والتدريب عليها.</p></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+              '<div class="oy8-tabs">' +
+                '<button class="oy8-tab' + (KM_BRANCH === 'all' ? ' active' : '') + '" data-br="all">الكل</button>' +
+                '<button class="oy8-tab' + (KM_BRANCH === 'quant' ? ' active' : '') + '" data-br="quant">الكمي</button>' +
+                '<button class="oy8-tab' + (KM_BRANCH === 'verbal' ? ' active' : '') + '" data-br="verbal">اللفظي</button>' +
+                '<button class="oy8-tab' + (KM_BRANCH === 'tahsili' ? ' active' : '') + '" data-br="tahsili">التحصيلي</button>' +
+              '</div>' +
+              '<div class="oy8-km-zoom" style="display:flex;gap:4px">' +
+                '<button type="button" class="oy8-btn oy8-btn-sm" id="oy8-zm-out">−</button>' +
+                '<button type="button" class="oy8-btn oy8-btn-sm" id="oy8-zm-rst">' + Math.round(KM_ZOOM * 100) + '%</button>' +
+                '<button type="button" class="oy8-btn oy8-btn-sm" id="oy8-zm-in">+</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:0.74rem">' +
+            '<span class="oy8-pill">○ غير مبدوءة</span><span class="oy8-pill oy8-pill-info">◐ قيد التعلم</span>' +
+            '<span class="oy8-pill oy8-pill-err">⚠ تحتاج مراجعة</span><span class="oy8-pill oy8-pill-ok">✓ متقنة</span>' +
+            '<span class="oy8-pill oy8-pill-gold">★ متقدمة</span>' +
+          '</div>' +
+        '</section>' +
+
+        '<div class="oy8-km-viewport">' +
+          '<div class="oy8-km-canvas" id="oy8-km-canvas" style="width:980px;height:600px;transform:scale(' + KM_ZOOM + ')">' +
+            '<svg width="980" height="600" style="position:absolute;inset:0;pointer-events:none">' + lines + '</svg>' +
+            nodesHtml +
+          '</div>' +
+        '</div>' +
+        '<div class="oy8-km-mobile">' + mobHtml + '</div>' +
+      '</div>';
+
+    app.querySelectorAll('[data-br]').forEach(function (b) {
+      b.onclick = function () { KM_BRANCH = b.getAttribute('data-br'); renderKnowledgeMap(); };
+    });
+    app.querySelectorAll('[data-sk]').forEach(function (b) {
+      b.onclick = function () {
+        var n = byId[b.getAttribute('data-sk')];
+        if (n) openSkillDrawer(n, sm[n.id], skillStatus(sm[n.id]));
+      };
+    });
+    var zi = document.getElementById('oy8-zm-in'), zo = document.getElementById('oy8-zm-out'), zr = document.getElementById('oy8-zm-rst');
+    if (zi) zi.onclick = function () { KM_ZOOM = Math.min(1.4, KM_ZOOM + 0.1); renderKnowledgeMap(); };
+    if (zo) zo.onclick = function () { KM_ZOOM = Math.max(0.65, KM_ZOOM - 0.1); renderKnowledgeMap(); };
+    if (zr) zr.onclick = function () { KM_ZOOM = 1; renderKnowledgeMap(); };
+  }
+
+  /* =====================================================================
+     5. EXAMS & PRACTICE HUB (#/tests , #/exams , #/practice)
+     Categorized Qudurat & Tahsili cards + Real Pre-Exam Setup Modal
+     ===================================================================== */
+  function openPreExamModal(cfg) {
+    var old = document.getElementById('oy8-exam-modal'); if (old) old.remove();
+    var bg = document.createElement('div');
+    bg.id = 'oy8-exam-modal'; bg.className = 'oy8-modal-bg';
+    bg.innerHTML =
+      '<div class="oy8-modal" dir="rtl" role="dialog" aria-modal="true">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+          '<span class="oy8-pill oy8-pill-gold">إعداد الاختبار</span>' +
+          '<button type="button" class="oy8-btn oy8-btn-sm" id="oy8-em-close">✕</button>' +
+        '</div>' +
+        '<h2 style="margin:0 0 6px;font-size:1.3rem;font-weight:900">' + esc(cfg.title) + '</h2>' +
+        '<p class="oy8-sub" style="margin-bottom:14px">' + esc(cfg.desc) + '</p>' +
+        '<div class="oy8-g2">' +
+          '<div class="oy8-field"><label>عدد الأسئلة</label><select id="oy8-em-cnt"><option value="5">5 أسئلة (سريع)</option><option value="10" selected>10 أسئلة (قياسي)</option><option value="20">20 سؤال (مركّز)</option><option value="30">30 سؤال (مطوّل)</option></select></div>' +
+          '<div class="oy8-field"><label>مستوى الصعوبة</label><select id="oy8-em-diff"><option value="adaptive" selected>تكيّفي تلقائي (CAT)</option><option value="easy">تأسيسي</option><option value="mid">متوسط</option><option value="hard">متقدم</option></select></div>' +
+          '<div class="oy8-field"><label>المؤقت</label><select id="oy8-em-tmr"><option value="on" selected>مفعّل (محاكاة حقيقية)</option><option value="off">بدون مؤقت (تعلّم هادئ)</option></select></div>' +
+          '<div class="oy8-field"><label>نمط الجلسة</label><select id="oy8-em-mode"><option value="practice" selected>تدريب مع شرح فوري</option><option value="exam">اختبار (النتائج في النهاية)</option></select></div>' +
+        '</div>' +
+        '<div class="oy8-card" style="padding:12px 14px;background:var(--ds-surface-2);margin-bottom:16px" id="oy8-em-sum">' +
+          '<b>ملخص الجلسة:</b> 10 أسئلة · تكيّفي · الوقت المتوقع ≈ 10 دقائق.' +
+        '</div>' +
+        '<div style="display:flex;gap:10px">' +
+          '<button type="button" class="oy8-btn oy8-btn-gold" style="flex:1" id="oy8-em-go">▶ ابدأ الاختبار الآن</button>' +
+          '<button type="button" class="oy8-btn" id="oy8-em-cancel">إلغاء</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(bg);
+    var cnt = document.getElementById('oy8-em-cnt'), sum = document.getElementById('oy8-em-sum');
+    cnt.onchange = function () { sum.innerHTML = '<b>ملخص الجلسة:</b> ' + cnt.value + ' سؤال · الوقت المتوقع ≈ ' + cnt.value + ' دقائق.'; };
+    bg.onclick = function (e) { if (e.target === bg) bg.remove(); };
+    document.getElementById('oy8-em-close').onclick = function () { bg.remove(); };
+    document.getElementById('oy8-em-cancel').onclick = function () { bg.remove(); };
+    document.getElementById('oy8-em-go').onclick = function () {
+      var n = Number(cnt.value) || 10;
+      bg.remove();
+      startRealSession({ kind: cfg.kind || 'cat', sec: cfg.sec, skill: cfg.skill, count: n, href: cfg.href, fallback: '#/practice' });
+    };
+  }
+
+  function renderTestsHub() {
+    var app = document.getElementById('app'); if (!app) return;
+    var bc = getBankCounts();
+    var quduratCards = [
+      { id: 'full', feat: true, title: 'اختبار قدرات كامل', desc: 'محاكاة شاملة تجمع القسمين الكمي واللفظي مع تقرير مفصّل.', count: (bc.quant + bc.verbal) || null, time: '60–90 د', lvl: 'شامل', kind: 'full', href: '#/full' },
+      { id: 'quant', title: 'اختبار كمي', desc: 'أسئلة تكيّفية في الجبر، الهندسة، النسب، والمقارنات.', count: bc.quant || null, time: '10–30 د', lvl: 'تكيّفي', kind: 'cat', sec: 'quant' },
+      { id: 'verbal', title: 'اختبار لفظي', desc: 'تناظر، إكمال جمل، خطأ سياقي، واستيعاب مقروء.', count: bc.verbal || null, time: '10–30 د', lvl: 'تكيّفي', kind: 'cat', sec: 'verbal' },
+      { id: 'skill', title: 'تدريب حسب المهارة', desc: 'اختر مهارة محددة من خريطة المعرفة وتدرّب عليها بتركيز.', count: SKILLS_GRAPH.length + ' مهارة', time: 'مرن', lvl: 'موجّه', href: '#/knowledge' },
+      { id: 'diag', title: 'اختبار تشخيصي', desc: 'جلسة قصيرة تقيس مستواك الفعلي وتقترح خطتك.', count: '10 أسئلة', time: '10 د', lvl: 'مبتدئ/الكل', kind: 'cat', sec: 'quant' },
+      { id: 'mock', title: 'اختبار محاكاة', desc: 'بيئة اختبار حقيقية بمؤقت ونموذج تقييم ختامي.', count: (bc.quant + bc.verbal) || null, time: '45 د', lvl: 'متقدم', href: '#/full-mock' }
+    ];
+    var tahCards = [
+      { id: 't_all', feat: true, title: 'تحصيلي شامل', desc: 'اختبار يغطي المواد العلمية الأربع مع تحليل الأداء.', count: bc.tahsili || null, time: '40 د', lvl: 'شامل', href: '#/tahsili' },
+      { id: 't_math', title: 'الرياضيات (تحصيلي)', desc: 'دوال، حساب مثلثات، احتمالات، وتفاضل.', count: bc.bySkill.tahsili_math || null, time: '15 د', lvl: 'علمي', kind: 'cat', sec: 'tahsili', skill: 'tahsili_math' },
+      { id: 't_phys', title: 'الفيزياء (تحصيلي)', desc: 'ميكانيكا، كهرباء، مغناطيسية، وبصريات.', count: bc.bySkill.tahsili_phys || null, time: '15 د', lvl: 'علمي', kind: 'cat', sec: 'tahsili', skill: 'tahsili_phys' },
+      { id: 't_chem', title: 'الكيمياء (تحصيلي)', desc: 'روابط، تفاعلات، محاليل، وكيمياء عضوية.', count: bc.bySkill.tahsili_chem || null, time: '15 د', lvl: 'علمي', kind: 'cat', sec: 'tahsili', skill: 'tahsili_chem' },
+      { id: 't_bio', title: 'الأحياء (تحصيلي)', desc: 'خلية، وراثة، أجهزة الجسم، والبيئة.', count: bc.bySkill.tahsili_bio || null, time: '15 د', lvl: 'علمي', kind: 'cat', sec: 'tahsili', skill: 'tahsili_bio' }
+    ];
+
+    function cardHtml(c, idx, prefix) {
+      return '<div class="oy8-exam-card' + (c.feat ? ' featured' : '') + '">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span class="oy8-pill ' + (c.feat ? 'oy8-pill-gold' : 'oy8-pill-info') + '">' + esc(c.lvl) + '</span><span class="oy8-sub">' + esc(c.time) + '</span></div>' +
+        '<h3 style="margin:0;font-size:1.05rem;font-weight:900">' + esc(c.title) + '</h3>' +
+        '<p style="margin:0;font-size:0.83rem;color:var(--ds-text-2);line-height:1.55">' + esc(c.desc) + '</p>' +
+        '<div class="oy8-exam-meta">' + (c.count ? '<span>📚 ' + esc(c.count) + (typeof c.count === 'number' ? ' سؤال متاح' : '') + '</span>' : '<span>📚 حسب المتاح في البنك</span>') + '</div>' +
+        '<button type="button" class="oy8-btn ' + (c.feat ? 'oy8-btn-gold' : '') + ' oy8-btn-sm" data-ex="' + prefix + ':' + idx + '" style="margin-top:auto">ابدأ / إعداد ←</button>' +
+      '</div>';
+    }
+
+    app.innerHTML =
+      '<div class="oy8-page" dir="rtl">' +
+        '<section class="oy8-card oy8-card-hero">' +
+          '<span class="oy8-pill oy8-pill-gold">OYOUN Exam Experience</span>' +
+          '<h1 style="margin:8px 0 4px;font-size:1.6rem;font-weight:900">مركز الاختبارات والتدريب</h1>' +
+          '<p class="oy8-sub">اختر نوع الاختبار واضبط عدد الأسئلة والنمط قبل البدء — الأعداد المعروضة حقيقية من بنك الأسئلة المحلي.</p>' +
+        '</section>' +
+        '<section><div class="oy8-sec-head"><h2>📐 أولًا: اختبار القدرات العامة</h2><span class="oy8-pill oy8-pill-gold">' + (bc.quant + bc.verbal) + ' سؤال متاح</span></div>' +
+          '<div class="oy8-g3">' + quduratCards.map(function (c, i) { return cardHtml(c, i, 'q'); }).join('') + '</div></section>' +
+        '<section><div class="oy8-sec-head"><h2>🧪 ثانيًا: الاختبار التحصيلي</h2><span class="oy8-pill oy8-pill-info">4 مواد علمية</span></div>' +
+          '<div class="oy8-g3">' + tahCards.map(function (c, i) { return cardHtml(c, i, 't'); }).join('') + '</div></section>' +
+      '</div>';
+
+    app.querySelectorAll('[data-ex]').forEach(function (b) {
+      b.onclick = function () {
+        var parts = b.getAttribute('data-ex').split(':');
+        var list = parts[0] === 'q' ? quduratCards : tahCards;
+        var c = list[Number(parts[1])];
+        if (!c) return;
+        if (c.href && !c.kind) { location.hash = c.href; return; }
+        openPreExamModal(c);
+      };
+    });
+  }
+
+  /* =====================================================================
+     6. DEDICATED SETTINGS CENTER (#/settings)
+     9 Organized Categories · Search · Save Feedback · Real Backup Wiring
+     ===================================================================== */
+  var SET_CATS = [
+    { id: 'profile', ico: '👤', lbl: 'الحساب والملف' },
+    { id: 'theme', ico: '◐', lbl: 'المظهر والهوية' },
+    { id: 'goals', ico: '🎯', lbl: 'أهداف الدراسة' },
+    { id: 'exams', ico: '✎', lbl: 'الاختبارات' },
+    { id: 'notify', ico: '🔔', lbl: 'الإشعارات' },
+    { id: 'privacy', ico: '🛡', lbl: 'الخصوصية والبيانات' },
+    { id: 'backup', ico: '💾', lbl: 'النسخ الاحتياطي' },
+    { id: 'a11y', ico: '♿', lbl: 'إمكانية الوصول' },
+    { id: 'about', ico: 'ℹ', lbl: 'معلومات المنصة' }
+  ];
+
+  function renderSettings() {
+    var app = document.getElementById('app'); if (!app) return;
+    var snap = getSnap(), prof = snap.prof, prefs = getPrefs(), bc = getBankCounts();
+    var mode = document.documentElement.dataset.themeMode || localStorage.getItem('oy7.themeMode') || 'dark';
+    var fs = prefs.fontScale || 'md';
+    var rm = document.documentElement.classList.contains('oy7-rm');
+
+    var panel = '';
+    if (SET_CAT === 'profile') {
+      panel = '<h2>الحساب والملف الشخصي</h2><p class="oy8-sub">ملف محلي بالكامل يُحفظ على هذا المتصفح دون خادم أو كلمة مرور.</p>' +
+        '<div class="oy8-field" style="margin-top:14px"><label>اسم الطالب</label><input id="oy8-s-name" value="' + esc(prof.name || '') + '" placeholder="اكتب اسمك"></div>' +
+        '<div class="oy8-field"><label>المسار الدراسي</label><select id="oy8-s-track">' +
+          '<option value="both"' + (prof.track === 'both' ? ' selected' : '') + '>القدرات والتحصيلي معًا</option>' +
+          '<option value="qudurat"' + (prof.track === 'qudurat' ? ' selected' : '') + '>القدرات العامة</option>' +
+          '<option value="tahsili"' + (prof.track === 'tahsili' ? ' selected' : '') + '>التحصيلي</option>' +
+        '</select></div>' +
+        '<button type="button" class="oy8-btn oy8-btn-gold" id="oy8-s-save-prof">✓ حفظ التغييرات</button>';
+    } else if (SET_CAT === 'theme') {
+      panel = '<h2>المظهر والهوية</h2><p class="oy8-sub">اختر الوضع الداكن (Midnight Navy) أو الفاتح (Soft Cloud) أو اتبع إعداد الجهاز.</p>' +
+        '<div class="oy8-g3" style="margin-top:14px">' +
+          '<button type="button" class="oy8-btn' + (mode === 'dark' ? ' oy8-btn-gold' : '') + '" data-tm="dark">🌙 الداكن (Midnight)</button>' +
+          '<button type="button" class="oy8-btn' + (mode === 'light' ? ' oy8-btn-gold' : '') + '" data-tm="light">☀️ الفاتح (Cloud)</button>' +
+          '<button type="button" class="oy8-btn' + (mode === 'system' ? ' oy8-btn-gold' : '') + '" data-tm="system">💻 حسب الجهاز</button>' +
+        '</div>';
+    } else if (SET_CAT === 'goals') {
+      panel = '<h2>أهداف الدراسة</h2><p class="oy8-sub">حدّد هدفك اليومي وموعد الاختبار لتظهر مؤشرات التقدم والعد التنازلي بدقة.</p>' +
+        '<div class="oy8-field" style="margin-top:14px"><label>الهدف اليومي (عدد الأسئلة)</label><input id="oy8-s-goal" type="number" min="5" max="200" value="' + esc(prof.dailyGoalQ || 20) + '"></div>' +
+        '<div class="oy8-field"><label>الدرجة المستهدفة (%)</label><input id="oy8-s-target" type="number" min="50" max="100" value="' + esc(prof.targetScore || 90) + '"></div>' +
+        '<div class="oy8-field"><label>تاريخ الاختبار</label><input id="oy8-s-date" type="date" value="' + esc(prof.examDate || '') + '"></div>' +
+        '<button type="button" class="oy8-btn oy8-btn-gold" id="oy8-s-save-goals">✓ حفظ الأهداف</button>';
+    } else if (SET_CAT === 'exams') {
+      panel = '<h2>إعدادات الاختبارات</h2><p class="oy8-sub">التفضيلات الافتراضية لجلسات التدريب.</p>' +
+        '<div class="oy8-set-row"><div><b>المؤقت افتراضيًا</b><div class="oy8-sub">إظهار عداد الوقت أثناء الاختبار</div></div><select id="oy8-s-tmr" style="padding:8px;border-radius:10px;background:var(--ds-surface-2);color:var(--ds-text);border:1px solid var(--ds-line)"><option value="on"' + (prefs.timer !== 'off' ? ' selected' : '') + '>مفعّل</option><option value="off"' + (prefs.timer === 'off' ? ' selected' : '') + '>معطّل</option></select></div>' +
+        '<div class="oy8-set-row"><div><b>عدد الأسئلة الافتراضي</b><div class="oy8-sub">العدد المقترح في شاشة الإعداد</div></div><input id="oy8-s-defq" type="number" min="5" max="50" value="' + esc(prefs.defaultQ || 10) + '" style="width:90px;padding:8px;border-radius:10px;background:var(--ds-surface-2);color:var(--ds-text);border:1px solid var(--ds-line)"></div>' +
+        '<button type="button" class="oy8-btn oy8-btn-gold" id="oy8-s-save-ex" style="margin-top:12px">✓ حفظ</button>';
+    } else if (SET_CAT === 'notify') {
+      panel = '<h2>الإشعارات والتذكيرات</h2><p class="oy8-sub">التنبيهات داخل التطبيق فقط (لا توجد خوادم لإرسال إشعارات خارجية).</p>' +
+        '<div class="oy8-set-row"><div><b>تذكير الهدف اليومي داخل المنصة</b><div class="oy8-sub">إظهار تنبيه هادئ عند فتح التطبيق قبل إكمال الهدف</div></div><select id="oy8-s-rem" style="padding:8px;border-radius:10px;background:var(--ds-surface-2);color:var(--ds-text);border:1px solid var(--ds-line)"><option value="on"' + (prefs.reminders !== 'off' ? ' selected' : '') + '>مفعّل</option><option value="off"' + (prefs.reminders === 'off' ? ' selected' : '') + '>معطّل</option></select></div>' +
+        '<button type="button" class="oy8-btn oy8-btn-gold" id="oy8-s-save-rem" style="margin-top:12px">✓ حفظ</button>';
+    } else if (SET_CAT === 'privacy') {
+      panel = '<h2>الخصوصية والبيانات</h2><p class="oy8-sub">جميع بياناتك وإجاباتك مخزّنة محليًا في متصفحك فقط ولا تُرسل إلى أي طرف ثالث.</p>' +
+        '<div class="oy8-set-row"><div><b>حذف الجلسة المحفوظة مؤقتًا</b><div class="oy8-sub">يزيل جلسة الاستكمال الحالية دون حذف سجلك أو إحصائياتك</div></div><button type="button" class="oy8-btn oy8-btn-danger oy8-btn-sm" id="oy8-s-clrsess">مسح الجلسة</button></div>';
+    } else if (SET_CAT === 'backup') {
+      panel = '<h2>النسخ الاحتياطي والاستعادة</h2><p class="oy8-sub">احتفظ بنسخة من تقدمك أو انقله لجهاز آخر باستخدام محرك النسخ المدمج.</p>' +
+        '<div class="oy8-g2" style="margin-top:14px">' +
+          '<button type="button" class="oy8-btn oy8-btn-gold" id="oy8-bk-dl">⬇ تحميل نسخة احتياطية (JSON)</button>' +
+          '<button type="button" class="oy8-btn" id="oy8-bk-up">⬆ استعادة من ملف</button>' +
+          '<button type="button" class="oy8-btn" id="oy8-bk-code">📋 نسخ كود الاستعادة</button>' +
+          '<button type="button" class="oy8-btn" id="oy8-bk-imp">🔑 استيراد بكود</button>' +
+        '</div><input type="file" id="oy8-bk-file" accept=".json,application/json" style="display:none">';
+    } else if (SET_CAT === 'a11y') {
+      panel = '<h2>إمكانية الوصول</h2><p class="oy8-sub">اضبط حجم الخط والحركة لتجربة قراءة مريحة.</p>' +
+        '<div class="oy8-set-row"><div><b>حجم الخط</b><div class="oy8-sub">ينطبق على كامل المنصة</div></div><select id="oy8-s-fs" style="padding:8px;border-radius:10px;background:var(--ds-surface-2);color:var(--ds-text);border:1px solid var(--ds-line)"><option value="md"' + (fs === 'md' ? ' selected' : '') + '>افتراضي</option><option value="lg"' + (fs === 'lg' ? ' selected' : '') + '>كبير</option><option value="xl"' + (fs === 'xl' ? ' selected' : '') + '>كبير جدًا</option></select></div>' +
+        '<div class="oy8-set-row"><div><b>تقليل الحركة</b><div class="oy8-sub">يوقف الانتقالات الزائدة</div></div><button type="button" class="oy8-btn oy8-btn-sm' + (rm ? ' oy8-btn-gold' : '') + '" id="oy8-s-rm">' + (rm ? '✓ مفعّل' : 'إيقاف') + '</button></div>';
+    } else if (SET_CAT === 'about') {
+      panel = '<h2>معلومات المنصة</h2><p class="oy8-sub">OYOUN — BEYOND LEARNING · الإصدار 8.2</p>' +
+        '<div class="oy8-g2" style="margin-top:12px">' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>أسئلة الكمي</span></div><div class="oy8-kpi-val">' + bc.quant + '</div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>أسئلة اللفظي</span></div><div class="oy8-kpi-val">' + bc.verbal + '</div></div>' +
+        '</div>' +
+        '<p class="oy8-sub" style="margin-top:12px">تعمل المنصة محليًا بالكامل بدون اعتمادات خارجية، وتدعم CAT/IRT وFSRS ونسخ الاحتياطي.</p>';
+    }
+
+    var filteredCats = SET_CATS.filter(function (c) { return !SET_Q || c.lbl.indexOf(SET_Q) !== -1; });
+    app.innerHTML =
+      '<div class="oy8-page" dir="rtl">' +
+        '<section class="oy8-card oy8-card-gold">' +
+          '<div class="oy8-sec-head" style="margin-bottom:0">' +
+            '<div><span class="oy8-pill oy8-pill-gold">OYOUN Settings Center</span><h1 style="margin:6px 0 2px;font-size:1.5rem;font-weight:900">مركز الإعدادات</h1></div>' +
+            '<input id="oy8-s-search" placeholder="ابحث في الإعدادات…" value="' + esc(SET_Q) + '" style="padding:9px 14px;border-radius:999px;border:1px solid var(--ds-line-strong);background:var(--ds-surface-2);color:var(--ds-text);font-family:inherit;min-width:210px">' +
+          '</div>' +
+        '</section>' +
+        '<div class="oy8-set-grid">' +
+          '<nav class="oy8-set-nav" aria-label="أقسام الإعدادات">' +
+            filteredCats.map(function (c) {
+              return '<button type="button" class="' + (SET_CAT === c.id ? 'active' : '') + '" data-cat="' + c.id + '"><span>' + c.ico + '</span><span>' + c.lbl + '</span></button>';
+            }).join('') +
+          '</nav>' +
+          '<div class="oy8-card">' + panel + '</div>' +
+        '</div>' +
+      '</div>';
+
+    var sr = document.getElementById('oy8-s-search');
+    if (sr) sr.oninput = function () { SET_Q = sr.value.trim(); renderSettings(); };
+    app.querySelectorAll('[data-cat]').forEach(function (b) {
+      b.onclick = function () { SET_CAT = b.getAttribute('data-cat'); renderSettings(); };
+    });
+    app.querySelectorAll('[data-tm]').forEach(function (b) {
+      b.onclick = function () { setTheme(b.getAttribute('data-tm')); toast('✓ تم تغيير المظهر'); renderSettings(); };
+    });
+    var sp = document.getElementById('oy8-s-save-prof');
+    if (sp) sp.onclick = function () {
+      if (O() && O().saveProfile) {
+        var np = Object.assign({}, prof, { name: document.getElementById('oy8-s-name').value.trim() || 'طالب عيون', track: document.getElementById('oy8-s-track').value });
+        O().saveProfile(np);
+      }
+      refreshShell(); toast('✓ تم حفظ بيانات الملف');
+    };
+    var sg = document.getElementById('oy8-s-save-goals');
+    if (sg) sg.onclick = function () {
+      if (O() && O().saveProfile) {
+        O().saveProfile(Object.assign({}, prof, {
+          dailyGoalQ: Math.max(5, Number(document.getElementById('oy8-s-goal').value) || 20),
+          targetScore: Math.min(100, Math.max(50, Number(document.getElementById('oy8-s-target').value) || 90)),
+          examDate: document.getElementById('oy8-s-date').value
+        }));
+      }
+      toast('✓ تم حفظ أهداف الدراسة');
+    };
+    var se = document.getElementById('oy8-s-save-ex');
+    if (se) se.onclick = function () {
+      var np = Object.assign({}, prefs, { timer: document.getElementById('oy8-s-tmr').value, defaultQ: Number(document.getElementById('oy8-s-defq').value) || 10 });
+      savePrefs(np); toast('✓ تم حفظ إعدادات الاختبارات');
+    };
+    var srm = document.getElementById('oy8-s-save-rem');
+    if (srm) srm.onclick = function () {
+      savePrefs(Object.assign({}, prefs, { reminders: document.getElementById('oy8-s-rem').value }));
+      toast('✓ تم حفظ إعدادات الإشعارات');
+    };
+    var cs = document.getElementById('oy8-s-clrsess');
+    if (cs) cs.onclick = function () {
+      if (O() && O().clearSession) O().clearSession();
+      toast('✓ تم مسح الجلسة المحفوظة');
+    };
+    var bkdl = document.getElementById('oy8-bk-dl');
+    if (bkdl) bkdl.onclick = function () { if (window.OyBackup && OyBackup.download) { OyBackup.download(); toast('✓ بدأ تحميل النسخة الاحتياطية'); } else toast('⚠ محرك النسخ غير جاهز'); };
+    var bkup = document.getElementById('oy8-bk-up'), bkf = document.getElementById('oy8-bk-file');
+    if (bkup && bkf) {
+      bkup.onclick = function () { bkf.click(); };
+      bkf.onchange = function () { if (bkf.files && bkf.files[0] && window.OyBackup && OyBackup.openFile) OyBackup.openFile(bkf.files[0]); bkf.value = ''; };
+    }
+    var bkc = document.getElementById('oy8-bk-code');
+    if (bkc) bkc.onclick = function () {
+      if (window.OySync && OySync.buildCode && navigator.clipboard) {
+        navigator.clipboard.writeText(OySync.buildCode()).then(function () { toast('✓ تم نسخ كود الاستعادة'); });
+      } else toast('⚠ تعذّر النسخ التلقائي');
+    };
+    var bki = document.getElementById('oy8-bk-imp');
+    if (bki) bki.onclick = function () { if (window.OySync && OySync.promptImport) OySync.promptImport(); };
+    var fsel = document.getElementById('oy8-s-fs');
+    if (fsel) fsel.onchange = function () {
+      applyFontScale(fsel.value);
+      savePrefs(Object.assign({}, prefs, { fontScale: fsel.value }));
+      toast('✓ تم تحديث حجم الخط');
+    };
+    var rmb = document.getElementById('oy8-s-rm');
+    if (rmb) rmb.onclick = function () {
+      var on = document.documentElement.classList.toggle('oy7-rm');
+      try { localStorage.setItem('oy7.reducedMotion', on ? '1' : '0'); } catch (e) {}
+      renderSettings();
+    };
+  }
+
+  /* ---- Route Dispatcher ---- */
+  var ROUTES = {
+    '': renderHome, '#/': renderHome, '#/home': renderHome,
+    '#/dashboard': renderDashboard, '#/progress': renderDashboard, '#/student-dashboard': renderDashboard, '#/stats': renderDashboard,
+    '#/knowledge': renderKnowledgeMap, '#/skills': renderKnowledgeMap,
+    '#/tests': renderTestsHub, '#/exams': renderTestsHub, '#/practice': renderTestsHub,
+    '#/settings': renderSettings
+  };
+
+  function dispatch() {
+    mountDualShell();
+    refreshShell();
+    var h = currentHash();
+    var fn = ROUTES[h];
+    if (fn) {
+      setTimeout(function () { fn(); }, 80);
+    }
+  }
+
+  window.Oy8 = {
+    renderHome: renderHome,
+    renderDashboard: renderDashboard,
+    renderKnowledgeMap: renderKnowledgeMap,
+    renderTestsHub: renderTestsHub,
+    renderSettings: renderSettings,
+    refreshShell: refreshShell,
+    setTheme: setTheme
+  };
+
+  // Init
+  var initPrefs = getPrefs();
+  if (initPrefs.fontScale) applyFontScale(initPrefs.fontScale);
+  new MutationObserver(syncThemeMeta).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  syncThemeMeta();
+
+  window.addEventListener('hashchange', dispatch);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(dispatch, 140); });
+  else setTimeout(dispatch, 140);
+})();
+</script>
+
+
+<style id="oy-v83-exam-css">
+/* ====== OYOUN v8.3 EXAM & RESULTS EXPERIENCE POLISH ====== */
+/* Sticky Exam Topbar / Progress */
+.session-head, .exam-head, .q-head, .oy-exam-top {
+  background: var(--ds-glass) !important;
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--ds-line-gold) !important;
+  border-radius: 16px !important;
+  padding: 12px 16px !important;
+  margin-bottom: 14px !important;
+  box-shadow: var(--ds-shadow-sm);
+}
+.timer, .q-timer, #timer {
+  background: var(--ds-surface-2) !important;
+  border: 1.5px solid var(--ds-line-gold) !important;
+  color: var(--ds-gold) !important;
+  border-radius: 12px !important;
+  padding: 6px 14px !important;
+  font-weight: 900 !important;
+  font-variant-numeric: tabular-nums;
+}
+.timer.warn, .timer.low {
+  border-color: var(--ds-warn) !important;
+  color: var(--ds-warn) !important;
+  background: var(--ds-warn-soft) !important;
+}
+.timer.bad, .timer.danger {
+  border-color: var(--ds-err) !important;
+  color: var(--ds-err) !important;
+  background: var(--ds-err-soft) !important;
+}
+
+/* Question Card & Options */
+.q-card, .question-card, .qbox {
+  background: var(--ds-surface) !important;
+  border: 1px solid var(--ds-line) !important;
+  border-radius: 20px !important;
+  padding: 22px !important;
+  box-shadow: var(--ds-shadow-md) !important;
+}
+.q-text, .qtext {
+  font-size: clamp(1.02rem, 2.2vw, 1.2rem) !important;
+  line-height: 1.8 !important;
+  color: var(--ds-text) !important;
+}
+.opts, .options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px !important;
+  margin-top: 16px !important;
+}
+.opt {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 14px 16px !important;
+  min-height: 54px !important;
+  border-radius: 15px !important;
+  border: 1.5px solid var(--ds-line-strong) !important;
+  background: var(--ds-surface-2) !important;
+  color: var(--ds-text) !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.18s ease, background 0.18s ease;
+}
+.opt:hover:not(:disabled):not(.correct):not(.wrong):not(.ok):not(.bad) {
+  border-color: var(--ds-gold) !important;
+  background: var(--ds-gold-soft) !important;
+  transform: translateY(-1px);
+}
+.opt.selected {
+  border-color: var(--ds-gold) !important;
+  background: var(--ds-gold-soft) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ds-gold) 35%, transparent) !important;
+}
+.opt.correct, .opt.ok {
+  border-color: var(--ds-ok) !important;
+  background: var(--ds-ok-soft) !important;
+  color: var(--ds-text) !important;
+}
+.opt.correct::before, .opt.ok::before {
+  content: "✓";
+  display: inline-grid; place-items: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--ds-ok); color: #FFFFFF;
+  font-weight: 900; font-size: 0.82rem; flex: 0 0 26px;
+}
+.opt.wrong, .opt.bad {
+  border-color: var(--ds-err) !important;
+  background: var(--ds-err-soft) !important;
+  color: var(--ds-text) !important;
+}
+.opt.wrong::before, .opt.bad::before {
+  content: "✕";
+  display: inline-grid; place-items: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--ds-err); color: #FFFFFF;
+  font-weight: 900; font-size: 0.82rem; flex: 0 0 26px;
+}
+
+/* Results Hero Banner injected safely on #/result & #/exam-result */
+.oy8-res-banner {
+  background:
+    radial-gradient(460px 180px at 8% 0%, rgba(214, 174, 99, 0.16), transparent 65%),
+    var(--ds-surface);
+  border: 1.5px solid var(--ds-line-gold);
+  border-radius: 20px;
+  padding: 20px 22px;
+  margin-bottom: 16px;
+  box-shadow: var(--ds-shadow-gold);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.oy8-v83-charts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+@media (max-width: 1024px) {
+  .oy8-v83-charts { grid-template-columns: 1fr; }
+}
+</style>
+
+
+<script id="oy-v83-charts-exam">
+/* ==========================================================================
+   OYOUN v8.3 — 3 Extra Real SVG Charts (Radar · Accuracy vs Speed · Error Breakdown)
+   + Non-destructive Exam Results Action Banner
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function pct(ok, n) { return n > 0 ? Math.round((ok / n) * 100) : 0; }
+
+  function getRealStatsSafe() {
+    if (window.Oy6 && typeof window.Oy6.getRealStats === 'function') return window.Oy6.getRealStats();
+    return {
+      totalQ: 0, totalOk: 0, accuracy: 0,
+      bySec: { quant: { n: 0, ok: 0 }, verbal: { n: 0, ok: 0 }, tahsili: { n: 0, ok: 0 } },
+      weakSkills: [], history: [], skillNames: {}
+    };
+  }
+
+  function collectSkillTiming(stats) {
+    var names = stats.skillNames || {
+      arith: 'الحساب', pct: 'النسب', alg: 'الجبر', geo: 'الهندسة', stats: 'الإحصاء',
+      seq: 'المتتاليات', compare: 'المقارنات', word: 'مسائل لفظية',
+      analogy: 'التناظر', completion: 'إكمال الجمل', error: 'الخطأ السياقي',
+      reading: 'استيعاب المقروء', odd: 'المفردة الشاذة',
+      tahsili_math: 'رياضيات ت', tahsili_phys: 'فيزياء ت', tahsili_chem: 'كيمياء ت', tahsili_bio: 'أحياء ت'
+    };
+    var map = {};
+    (stats.history || []).forEach(function (r) {
+      (r.answers || []).forEach(function (a) {
+        var sk = a.skill || a.sk;
+        if (!sk && window.Bank && typeof window.Bank.byId === 'function') {
+          var q = window.Bank.byId(a.id);
+          if (q) sk = q.skill;
+        }
+        if (!sk) return;
+        if (!map[sk]) map[sk] = { key: sk, name: names[sk] || sk, n: 0, ok: 0, err: 0, tSum: 0, tN: 0 };
+        var ok = window.oyIsCorrect ? window.oyIsCorrect(a) : !!a.correct;
+        map[sk].n++;
+        if (ok) map[sk].ok++; else map[sk].err++;
+        var sec = Number(a.sec || a.time || (a.ms ? a.ms / 1000 : 0));
+        if (sec > 0 && sec < 600) { map[sk].tSum += sec; map[sk].tN++; }
+      });
+    });
+    // Merge weakSkills fallback if answers lacked skill field
+    (stats.weakSkills || []).forEach(function (w) {
+      if (!map[w.key] && w.n > 0) {
+        map[w.key] = { key: w.key, name: w.name || names[w.key] || w.key, n: w.n, ok: w.ok, err: Math.max(0, w.n - w.ok), tSum: 0, tN: 0 };
+      }
+    });
+    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return b.n - a.n; });
+  }
+
+  /* 1. Radar Chart (Skills Balance) */
+  function buildRadarSVG(items) {
+    var list = items.filter(function (x) { return x.n >= 1; }).slice(0, 6);
+    if (list.length < 3) return null;
+    var cx = 135, cy = 122, R = 78, count = list.length;
+    var rings = [0.25, 0.5, 0.75, 1].map(function (f) {
+      var pts = list.map(function (_, i) {
+        var ang = (Math.PI * 2 * i) / count - Math.PI / 2;
+        return (cx + Math.cos(ang) * R * f).toFixed(1) + ',' + (cy + Math.sin(ang) * R * f).toFixed(1);
+      }).join(' ');
+      return '<polygon points="' + pts + '" fill="none" stroke="var(--ds-line-strong)" stroke-width="1"/>';
+    }).join('');
+    var axes = list.map(function (it, i) {
+      var ang = (Math.PI * 2 * i) / count - Math.PI / 2;
+      var x2 = cx + Math.cos(ang) * R, y2 = cy + Math.sin(ang) * R;
+      var lx = cx + Math.cos(ang) * (R + 22), ly = cy + Math.sin(ang) * (R + 22);
+      return '<line x1="' + cx + '" y1="' + cy + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="var(--ds-line)" stroke-width="1"/>' +
+        '<text x="' + lx.toFixed(1) + '" y="' + (ly + 4).toFixed(1) + '" text-anchor="middle" fill="var(--ds-text-2)" font-size="9.5" font-weight="700">' + esc(it.name.slice(0, 12)) + '</text>';
+    }).join('');
+    var polyPts = list.map(function (it, i) {
+      var ang = (Math.PI * 2 * i) / count - Math.PI / 2;
+      var val = pct(it.ok, it.n) / 100;
+      var r = Math.max(0.08, val) * R;
+      return (cx + Math.cos(ang) * r).toFixed(1) + ',' + (cy + Math.sin(ang) * r).toFixed(1);
+    }).join(' ');
+    var dots = list.map(function (it, i) {
+      var ang = (Math.PI * 2 * i) / count - Math.PI / 2;
+      var acc = pct(it.ok, it.n);
+      var r = Math.max(0.08, acc / 100) * R;
+      return '<circle cx="' + (cx + Math.cos(ang) * r).toFixed(1) + '" cy="' + (cy + Math.sin(ang) * r).toFixed(1) + '" r="4" fill="#D6AE63" stroke="var(--ds-surface)" stroke-width="1.5"><title>' + esc(it.name) + ': ' + acc + '%</title></circle>';
+    }).join('');
+    return '<svg viewBox="0 0 270 245" width="100%" height="230" role="img" aria-label="مخطط الرادار لتوازن المهارات">' +
+      rings + axes +
+      '<polygon points="' + polyPts + '" fill="rgba(214,174,99,0.24)" stroke="#D6AE63" stroke-width="2.5"/>' +
+      dots + '</svg>';
+  }
+
+  /* 2. Accuracy vs Speed Scatter Plot */
+  function buildSpeedScatterSVG(items) {
+    var list = items.filter(function (x) { return x.tN > 0 && x.n > 0; });
+    if (list.length < 1) return null;
+    var W = 300, H = 215, P = 34;
+    var maxT = Math.max(90, Math.ceil(Math.max.apply(null, list.map(function (x) { return x.tSum / x.tN; })) / 10) * 10);
+    var midX = P + ((W - P * 2) * (Math.min(60, maxT * 0.5) / maxT));
+    var midY = H - P - ((H - P * 2) * 0.70);
+    var dots = list.map(function (it) {
+      var avgS = Math.round(it.tSum / it.tN);
+      var acc = pct(it.ok, it.n);
+      var x = P + (Math.min(maxT, avgS) / maxT) * (W - P * 2);
+      var y = H - P - (acc / 100) * (H - P * 2);
+      var col = acc >= 75 ? '#22A06B' : acc >= 55 ? '#E6A23C' : '#E05252';
+      return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="6" fill="' + col + '" fill-opacity="0.85" stroke="var(--ds-surface)" stroke-width="1.5"><title>' + esc(it.name) + ' · الدقة ' + acc + '% · ' + avgS + 'ث/س</title></circle>';
+    }).join('');
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="215" role="img" aria-label="مقارنة الدقة والسرعة">' +
+      '<rect x="' + P + '" y="' + P + '" width="' + (W - P * 2) + '" height="' + (H - P * 2) + '" fill="var(--ds-surface-2)" rx="6"/>' +
+      '<line x1="' + midX.toFixed(1) + '" y1="' + P + '" x2="' + midX.toFixed(1) + '" y2="' + (H - P) + '" stroke="var(--ds-line-strong)" stroke-dasharray="4 4"/>' +
+      '<line x1="' + P + '" y1="' + midY.toFixed(1) + '" x2="' + (W - P) + '" y2="' + midY.toFixed(1) + '" stroke="var(--ds-line-strong)" stroke-dasharray="4 4"/>' +
+      '<text x="' + (P + 6) + '" y="' + (P + 13) + '" fill="var(--ds-ok)" font-size="8.5" font-weight="800">سريع ودقيق</text>' +
+      '<text x="' + (W - P - 6) + '" y="' + (H - P - 6) + '" text-anchor="end" fill="var(--ds-err)" font-size="8.5" font-weight="800">بطيء ويحتاج تركيز</text>' +
+      '<text x="' + (W / 2) + '" y="' + (H - 8) + '" text-anchor="middle" fill="var(--ds-muted)" font-size="9">الزمن (ثانية/سؤال) ←</text>' +
+      dots + '</svg>';
+  }
+
+  /* 3. Error Breakdown Bars */
+  function buildErrorBreakdownHTML(stats, items) {
+    var secErrs = [
+      { lbl: 'الكمي', err: Math.max(0, stats.bySec.quant.n - stats.bySec.quant.ok), n: stats.bySec.quant.n },
+      { lbl: 'اللفظي', err: Math.max(0, stats.bySec.verbal.n - stats.bySec.verbal.ok), n: stats.bySec.verbal.n },
+      { lbl: 'التحصيلي', err: Math.max(0, stats.bySec.tahsili.n - stats.bySec.tahsili.ok), n: stats.bySec.tahsili.n }
+    ].filter(function (x) { return x.err > 0; });
+    var topErrSkills = items.filter(function (x) { return x.err > 0; }).sort(function (a, b) { return b.err - a.err; }).slice(0, 4);
+    var totalErr = Math.max(0, stats.totalQ - stats.totalOk);
+    if (!totalErr) {
+      return '<div class="oy8-empty"><div class="e-ico">✓</div><b>لا توجد أخطاء مسجّلة حتى الآن</b><p>عند تسجيل إجابات خاطئة في الاختبارات، سيظهر توزيعها هنا لتعرف أين تركّز مراجعتك.</p></div>';
+    }
+    var maxE = Math.max(1, totalErr);
+    var secHtml = secErrs.map(function (s) {
+      var p = Math.round((s.err / maxE) * 100);
+      return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:3px"><b>' + s.lbl + '</b><span style="color:var(--ds-err);font-weight:800">✕ ' + s.err + ' خطأ (' + p + '%)</span></div>' +
+        '<div class="oy8-bar err"><i style="width:' + p + '%"></i></div></div>';
+    }).join('');
+    var skHtml = topErrSkills.length
+      ? '<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--ds-line)"><div style="font-size:0.75rem;color:var(--ds-muted);font-weight:800;margin-bottom:6px">أكثر المهارات خطأً:</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
+        topErrSkills.map(function (k) {
+          return '<span class="oy8-pill oy8-pill-err">⚠ ' + esc(k.name) + ' (' + k.err + ')</span>';
+        }).join('') + '</div></div>'
+      : '';
+    return secHtml + skHtml;
+  }
+
+  function injectExtraDashboardCharts() {
+    var h = (location.hash || '#/').split('?')[0];
+    if (['#/dashboard', '#/progress', '#/student-dashboard', '#/stats'].indexOf(h) === -1) return;
+    var page = document.querySelector('#app .oy8-page');
+    if (!page || document.getElementById('oy8-v83-charts')) return;
+
+    var stats = getRealStatsSafe();
+    var items = collectSkillTiming(stats);
+    var radar = buildRadarSVG(items);
+    var scatter = buildSpeedScatterSVG(items);
+    var errHtml = buildErrorBreakdownHTML(stats, items);
+
+    var wrap = document.createElement('section');
+    wrap.id = 'oy8-v83-charts';
+    wrap.className = 'oy8-v83-charts';
+    wrap.innerHTML =
+      '<div class="oy8-card">' +
+        '<div class="oy8-sec-head"><h3>◈ مخطط الرادار (توازن المهارات)</h3></div>' +
+        (radar || '<div class="oy8-empty"><div class="e-ico">◈</div><b>يحتاج 3 مهارات على الأقل</b><p>أجب على أسئلة من 3 مهارات مختلفة ليظهر مخطط توازن أدائك تلقائيًا.</p></div>') +
+      '</div>' +
+      '<div class="oy8-card">' +
+        '<div class="oy8-sec-head"><h3>⚡ الدقة مقابل السرعة</h3></div>' +
+        (scatter || '<div class="oy8-empty"><div class="e-ico">⚡</div><b>بانتظار بيانات زمن الحل</b><p>أكمل جلسة اختبار بالمؤقت لتظهر مقارنة سرعتك بدقتك لكل مهارة.</p></div>') +
+      '</div>' +
+      '<div class="oy8-card">' +
+        '<div class="oy8-sec-head"><h3>⚠ توزيع الأخطاء</h3></div>' +
+        errHtml +
+      '</div>';
+    page.appendChild(wrap);
+  }
+
+  function injectResultActionBanner() {
+    var h = (location.hash || '#/').split('?')[0];
+    if (!/^#\/(result|exam-result|full-mock-result)/.test(h)) return;
+    var app = document.getElementById('app');
+    if (!app || document.getElementById('oy8-res-banner')) return;
+    var b = document.createElement('div');
+    b.id = 'oy8-res-banner';
+    b.className = 'oy8-res-banner';
+    b.setAttribute('dir', 'rtl');
+    b.innerHTML =
+      '<div>' +
+        '<span class="oy8-pill oy8-pill-gold">✦ تقرير الأداء</span>' +
+        '<h3 style="margin:6px 0 2px;font-size:1.15rem;font-weight:900">ملخص نتيجتك وتوصيات الخطوة القادمة</h3>' +
+        '<div class="oy8-sub">الأخضر للإجابات الصحيحة (✓) والأحمر للأخطاء (✕).</div>' +
+      '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+        '<a class="oy8-btn oy8-btn-gold oy8-btn-sm" href="#/tests">✎ اختبار جديد</a>' +
+        '<a class="oy8-btn oy8-btn-sm" href="#/errors">⚠ مراجعة الأخطاء</a>' +
+        '<a class="oy8-btn oy8-btn-sm" href="#/dashboard">📊 لوحة التحليلات</a>' +
+      '</div>';
+    app.insertBefore(b, app.firstChild);
+  }
+
+  function tick() {
+    setTimeout(injectExtraDashboardCharts, 180);
+    setTimeout(injectResultActionBanner, 180);
+  }
+
+  // Expose helper for automated QA verification
+  window.Oy8Charts = {
+    buildRadarSVG: buildRadarSVG,
+    buildSpeedScatterSVG: buildSpeedScatterSVG,
+    buildErrorBreakdownHTML: buildErrorBreakdownHTML,
+    collectSkillTiming: collectSkillTiming
+  };
+
+  var app = document.getElementById('app');
+  if (app) {
+    new MutationObserver(function () {
+      var h = (location.hash || '#/').split('?')[0];
+      if (['#/dashboard', '#/progress', '#/student-dashboard', '#/stats'].indexOf(h) !== -1) {
+        setTimeout(injectExtraDashboardCharts, 60);
+      }
+      if (/^#\/(result|exam-result|full-mock-result)/.test(h)) {
+        setTimeout(injectResultActionBanner, 60);
+      }
+    }).observe(app, { childList: true });
+  }
+  window.addEventListener('hashchange', tick);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick);
+  else tick();
 })();
 </script>
 
