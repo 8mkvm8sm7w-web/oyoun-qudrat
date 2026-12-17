@@ -4222,9 +4222,9 @@ function scan(){var A=document.getElementById('app'),i=0;if(!A)return;
  setTimeout(function(){[].forEach.call(A.querySelectorAll('.rv:not(.in)'),function(e){e.classList.add('in')})},2500)}
 var p=0;new MutationObserver(function(){if(p)return;p=1;requestAnimationFrame(function(){p=0;scan()})}).observe(document.getElementById('app'),{childList:true,subtree:true});setTimeout(scan,300);window.addEventListener('oy-name',scan);
 /* ريبل + اهتزاز + توهّج يتبع الإصبع + تبديل الثيم */
-document.addEventListener('pointerdown',function(e){var t=e.target.closest&&e.target.closest('.btn,.mode,.opt');if(!t)return;try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}if(RM)return;var r=t.getBoundingClientRect(),s=Math.max(r.width,r.height)*1.6,d=document.createElement('span');d.className='rp';d.style.cssText='width:'+s+'px;height:'+s+'px;left:'+(e.clientX-r.left-s/2)+'px;top:'+(e.clientY-r.top-s/2)+'px';t.appendChild(d);setTimeout(function(){d.remove()},650)},true);
-document.addEventListener('pointermove',function(e){var c=e.target.closest&&e.target.closest('.card,.mode');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
-document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#themeBtn')){document.documentElement.classList.add('tt');setTimeout(function(){document.documentElement.classList.remove('tt')},600)}},true);
+document.addEventListener('pointerdown',function(e){var t=e.target&&e.target.closest&&e.target.closest('.btn,.mode,.opt');if(!t)return;try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}},true);
+var __oyPmRaf=0,__oyPmEv=null;document.addEventListener('pointermove',function(e){if(RM)return;__oyPmEv=e;if(__oyPmRaf)return;__oyPmRaf=requestAnimationFrame(function(){__oyPmRaf=0;var ev=__oyPmEv;if(!ev)return;var c=ev.target&&ev.target.closest&&ev.target.closest('.card,.mode');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',(ev.clientX-r.left)+'px');c.style.setProperty('--my',(ev.clientY-r.top)+'px')})},{passive:true});
+document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#themeBtn')){document.documentElement.classList.add('tt');setTimeout(function(){document.documentElement.classList.remove('tt')},600)}},true);
 })();
 </script>
 <script>/* شاشة الدخول: مؤثرات + اسم إجباري قبل البدء */
@@ -4844,9 +4844,14 @@ APP.setAttribute('inert','');document.body.appendChild(ov);setTimeout(function()
   window.addEventListener('hashchange', function () { setTimeout(routeHook, 40); });
   var APP = document.getElementById('app');
   if (APP) {
+    var __oy1MoT = 0;
     new MutationObserver(function () {
-      var h = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
-      if (!h || h === 'home') setTimeout(enhanceHome, 50);
+      if (__oy1MoT) return;
+      __oy1MoT = setTimeout(function () {
+        __oy1MoT = 0;
+        var h = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
+        if (!h || h === 'home') enhanceHome();
+      }, 120);
     }).observe(APP, { childList: true });
   }
   setTimeout(routeHook, 400);
@@ -5524,10 +5529,15 @@ APP.setAttribute('inert','');document.body.appendChild(ov);setTimeout(function()
   window.addEventListener('hashchange', function () { setTimeout(route, 50); });
   var APP = document.getElementById('app');
   if (APP) {
+    var __oy2MoT = 0;
     new MutationObserver(function () {
-      var h = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
-      if (!h || h === 'home') setTimeout(enhanceHome2, 60);
-      if ((location.hash || '').indexOf('#/result/') === 0) setTimeout(enhanceResult, 100);
+      if (__oy2MoT) return;
+      __oy2MoT = setTimeout(function () {
+        __oy2MoT = 0;
+        var h = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
+        if (!h || h === 'home') enhanceHome2();
+        if ((location.hash || '').indexOf('#/result/') === 0) enhanceResult();
+      }, 120);
     }).observe(APP, { childList: true });
   }
   setTimeout(function () { navExtra(); route(); enhanceHome2(); }, 500);
@@ -7072,15 +7082,16 @@ APP.setAttribute('inert','');document.body.appendChild(ov);setTimeout(function()
 
   var app = document.getElementById('app');
   if (app) {
+    var __oy31uMoT = 0;
     new MutationObserver(function () {
-      setTimeout(enhanceExamFeedback, 80);
-      if ((location.hash || '').indexOf('#/home') === 0 || location.hash === '#/' || !location.hash) {
-        setTimeout(simplifyHome, 60);
-      }
-      /* إذا فُتحت #/session */
-      if ((location.hash || '').indexOf('#/session') === 0) {
-        setTimeout(guardSessionHash, 40);
-      }
+      if (__oy31uMoT) return;
+      __oy31uMoT = setTimeout(function () {
+        __oy31uMoT = 0;
+        var h = location.hash || '';
+        enhanceExamFeedback();
+        if (h.indexOf('#/home') === 0 || h === '#/' || !h) simplifyHome();
+        if (h.indexOf('#/session') === 0) guardSessionHash();
+      }, 150);
     }).observe(app, { childList: true, subtree: true });
   }
 
@@ -7300,11 +7311,14 @@ APP.setAttribute('inert','');document.body.appendChild(ov);setTimeout(function()
   }
 
   /* 5) حفظ تلقائي للإجابات أثناء الحل */
+  var __lastSavedO31 = '';
   function autosaveFromDom() {
     try {
       var sess = ST.session();
       if (!sess || !sess.__o31) return;
-      /* تأكد أن __o31 يُكتب */
+      var snap = JSON.stringify(sess.__o31);
+      if (snap === __lastSavedO31) return;
+      __lastSavedO31 = snap;
       ST.set('session', sess);
     } catch (e) {}
   }
@@ -7341,9 +7355,11 @@ APP.setAttribute('inert','');document.body.appendChild(ov);setTimeout(function()
     }).observe(app, { childList: true, subtree: true });
   }
   setInterval(function () {
-    bindFinishButtons();
-    autosaveFromDom();
-  }, 2000);
+    if (location.hash.indexOf('#/session') === 0 || location.hash.indexOf('#/exam') === 0) {
+      bindFinishButtons();
+      autosaveFromDom();
+    }
+  }, 5000);
 
   /* 8) إصلاح عرض التقدّم على الرئيسية إن وُجدت إجابات */
   window.__checkProgress = function () {
@@ -7657,7 +7673,7 @@ function route(){
  if(h.indexOf(CHALLENGE)===0){challengePage();return}
 }
 window.addEventListener('hashchange',function(){setTimeout(route,0)});
-var mo=new MutationObserver(function(){if(location.hash.indexOf(DASH)===0&&!$('#oy-student-dashboard'))dashboard();if(location.hash.indexOf(CHALLENGE)===0&&!$('#oy-challenge-app'))route();if(location.hash==='#/full-mock'||location.hash==='#/session')addQuestionTools();if(location.hash==='#/full-mock-result')reportEnhance()});
+var __oySdMoT=0;var mo=new MutationObserver(function(){if(__oySdMoT)return;__oySdMoT=setTimeout(function(){__oySdMoT=0;if(location.hash.indexOf(DASH)===0&&!$('#oy-student-dashboard'))dashboard();if(location.hash.indexOf(CHALLENGE)===0&&!$('#oy-challenge-app'))route();if(location.hash==='#/full-mock'||location.hash==='#/session')addQuestionTools();if(location.hash==='#/full-mock-result')reportEnhance()},140)});
 function init(){
  var app=$('#app');if(app)mo.observe(app,{childList:true,subtree:true});
  if(location.hash===DASH||location.hash.indexOf(CHALLENGE)===0)route();
@@ -10459,7 +10475,7 @@ html[data-theme="light"] .oy-exp-btn{background:linear-gradient(135deg,rgba(30,5
 
   // Override #themeBtn click in capture phase to open sleek 3-mode popover
   document.addEventListener('click', function (e) {
-    var tb = e.target.closest('#themeBtn');
+    var tb = e.target && e.target.closest ? e.target.closest('#themeBtn') : null;
     if (tb) {
       e.preventDefault();
       e.stopPropagation();
