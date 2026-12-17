@@ -3656,7 +3656,7 @@ new MutationObserver(function(){addAll()}).observe(APP,{childList:true});window.
   var A = window.OyAnalysis, ST = window.Store, APP = document.getElementById('app');
   var LET = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
   var WHY = [['read', 'قرأت السؤال خطأ'], ['calc', 'خطأ حسابي'], ['rule', 'نسيت القاعدة'], ['method', 'طريقة غير مناسبة'], ['concept', 'لم أفهم الفكرة'], ['rush', 'تسرّعت'], ['time', 'ضاق الوقت'], ['guess', 'خمّنت']];
-  var CLS = { mastered: ['متقن', '#34d399'], good: ['جيد', '#60a5fa'], consolidate: ['يحتاج إلى تثبيت', '#fbbf24'], weak: ['ضعيف', '#f87171'], insufficient: ['بيانات غير كافية', '#94a3b8'] };
+  var CLS = { mastered: ['متقن', '#22A06B'], good: ['جيد', '#4386D8'], consolidate: ['يحتاج إلى تثبيت', '#E6A23C'], weak: ['ضعيف', '#E05252'], insufficient: ['بيانات غير كافية', '#93A5C0'] };
   var TREND = { improving: '↗ يتحسّن', declining: '↘ يتراجع', flat: '→ مستقر', unknown: '' };
 
   function esc(s) { return String(s == null ? '' : s).replace(/(\d+(?:\.\d+)?%)/g, '\u200E$1\u200E').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -13311,6 +13311,615 @@ body.oy3 #oy3-main { padding-top: 0 !important; padding-bottom: 0 !important; ma
     setTimeout(lockHomeAndIdentity, 250);
     setTimeout(lockHomeAndIdentity, 650);
   }
+})();
+</script>
+
+
+<style id="oy-v85-results-css">
+/* ==========================================================================
+   OYOUN — ELITE RESULTS EXPERIENCE (v8.5)
+   Midnight Navy #101B32 | Royal Gold #D6AE63 | Deep Slate #202D47 | Soft Cloud #EAF0F8
+   Success #22A06B | Error #E05252 | Warning #E6A23C | Info #4386D8
+   ========================================================================== */
+#oy8-res-banner { display: none !important; }
+.oyr-er { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; color: var(--ds-text); }
+.oyr-er * { box-sizing: border-box; }
+
+/* Sticky quick jump nav */
+.oyr-er-nav {
+  position: sticky; top: 68px; z-index: 25;
+  display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px;
+  background: var(--ds-glass); backdrop-filter: blur(14px);
+  border: 1px solid var(--ds-line-gold); border-radius: 14px; scrollbar-width: none;
+}
+.oyr-er-nav::-webkit-scrollbar { display: none; }
+.oyr-er-nav button {
+  flex: 0 0 auto; white-space: nowrap; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--ds-line); background: var(--ds-surface-2); color: var(--ds-text-2);
+  font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer;
+}
+.oyr-er-nav button:hover { border-color: var(--ds-line-gold); color: var(--ds-gold); }
+
+/* Hero Results */
+.oyr-er-hero {
+  background:
+    radial-gradient(540px 260px at 10% 0%, rgba(214, 174, 99, 0.16), transparent 65%),
+    radial-gradient(460px 240px at 92% 100%, rgba(34, 160, 107, 0.10), transparent 65%),
+    var(--ds-surface);
+  border: 1.5px solid var(--ds-line-gold); border-radius: 24px;
+  padding: 26px; box-shadow: var(--ds-shadow-md);
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center;
+}
+@media (max-width: 720px) {
+  .oyr-er-hero { grid-template-columns: 1fr; text-align: center; justify-items: center; padding: 20px 16px; }
+  .oyr-er-hero-stats { justify-content: center !important; }
+}
+.oyr-er-hero-ring { position: relative; width: 176px; height: 176px; flex: 0 0 176px; }
+.oyr-er-hero-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.oyr-er-stat {
+  min-width: 104px; padding: 10px 14px; border-radius: 14px;
+  background: var(--ds-surface-2); border: 1px solid var(--ds-line);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.oyr-er-stat b { font-size: 1.25rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.oyr-er-stat span { font-size: 0.72rem; color: var(--ds-muted); font-weight: 700; }
+
+/* Cards & Grids */
+.oyr-er-card {
+  background: var(--ds-surface); border: 1px solid var(--ds-line);
+  border-radius: 20px; padding: 20px; box-shadow: var(--ds-shadow-sm);
+}
+.oyr-er-card.gold { border-color: var(--ds-line-gold); box-shadow: var(--ds-shadow-gold); }
+.oyr-er-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.oyr-er-head h2 { margin: 0; font-size: 1.12rem; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+.oyr-er-g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.oyr-er-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 820px) { .oyr-er-g2, .oyr-er-g3 { grid-template-columns: 1fr; } }
+
+/* Skill Interactive Row */
+.oyr-er-sk {
+  width: 100%; text-align: right; padding: 12px 14px; border-radius: 14px; cursor: pointer;
+  background: var(--ds-surface-2); border: 1.5px solid var(--ds-line); color: var(--ds-text);
+  font-family: inherit; transition: border-color 0.16s ease, transform 0.14s ease;
+}
+.oyr-er-sk:hover, .oyr-er-sk.active { border-color: var(--ds-line-gold); transform: translateY(-1px); }
+.oyr-er-sk-detail {
+  margin-top: 12px; padding: 14px 16px; border-radius: 14px;
+  background: var(--ds-bg-alt); border: 1.5px solid var(--ds-line-gold);
+}
+
+/* Question Review Cards */
+.oyr-er-q {
+  border-radius: 15px; border: 1.5px solid var(--ds-line);
+  background: var(--ds-surface-2); overflow: hidden; margin-bottom: 10px;
+}
+.oyr-er-q.st-ok { border-color: color-mix(in srgb, var(--ds-ok) 50%, transparent); }
+.oyr-er-q.st-bad { border-color: color-mix(in srgb, var(--ds-err) 55%, transparent); }
+.oyr-er-q.st-skip { border-color: var(--ds-line-strong); }
+.oyr-er-q summary {
+  list-style: none; cursor: pointer; padding: 13px 15px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 800; font-size: 0.9rem;
+}
+.oyr-er-q summary::-webkit-details-marker { display: none; }
+.oyr-er-q-body { padding: 0 15px 15px; border-top: 1px solid var(--ds-line); }
+.oyr-er-opt {
+  padding: 9px 12px; border-radius: 11px; margin-top: 6px;
+  border: 1px solid var(--ds-line); background: var(--ds-surface); font-size: 0.88rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.oyr-er-opt.correct { border-color: var(--ds-ok); background: var(--ds-ok-soft); font-weight: 800; }
+.oyr-er-opt.chosen-bad { border-color: var(--ds-err); background: var(--ds-err-soft); font-weight: 800; }
+.oyr-er-exp {
+  margin-top: 10px; padding: 12px 14px; border-radius: 12px;
+  background: var(--ds-info-soft); border: 1px solid color-mix(in srgb, var(--ds-info) 35%, transparent);
+  font-size: 0.86rem; line-height: 1.7; color: var(--ds-text);
+}
+
+/* Action Footer */
+.oyr-er-actions {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  padding: 18px; border-radius: 20px; background: var(--ds-surface);
+  border: 1.5px solid var(--ds-line-gold); box-shadow: var(--ds-shadow-sm);
+}
+
+/* Print Friendly */
+@media print {
+  .oyr-er-nav, .oy8-sidebar, .oy8-bnav, .topbar, .oyr-er-actions { display: none !important; }
+  body { margin: 0 !important; background: #fff !important; color: #101B32 !important; }
+}
+</style>
+
+
+<script id="oy-v85-elite-results">
+/* ==========================================================================
+   OYOUN — ELITE RESULTS EXPERIENCE (v8.5)
+   Unified 8-section Results Center for #/result/:id, #/exam-result, #/full-mock-result
+   Strictly grounded in real attempt data. Zero fake metrics.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var LETTERS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
+  var WHY_LABELS = {
+    read: 'قراءة السؤال خطأ',
+    calc: 'خطأ حسابي',
+    rule: 'نسيان القاعدة',
+    method: 'طريقة غير مناسبة',
+    concept: 'مفهوم غير واضح',
+    rush: 'تسرّع في الحل'
+  };
+  var REV_FILTER = 'all';
+  var ACTIVE_SKILL = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function pct(a, b) { return b > 0 ? Math.round((a / b) * 100) : 0; }
+  function fmtSec(sec) {
+    if (sec == null || isNaN(sec) || sec < 0) return '—';
+    var s = Math.round(sec);
+    return s >= 60 ? Math.floor(s / 60) + 'د ' + (s % 60) + 'ث' : s + 'ث';
+  }
+  function secName(k) {
+    return k === 'quant' ? 'الكمي' : k === 'verbal' ? 'اللفظي' : k === 'tahsili' ? 'التحصيلي' : (k || 'عام');
+  }
+  function skillName(k) {
+    try { if (window.Bank && Bank.SKILLS && Bank.SKILLS[k]) return Bank.SKILLS[k].name; } catch (e) {}
+    var fb = {
+      arith: 'الحساب', pct: 'النسب والتناسب', alg: 'الجبر والمعادلات', geo: 'الهندسة',
+      stats: 'الإحصاء وتحليل البيانات', seq: 'المتتاليات والأنماط', compare: 'المقارنات الكمية',
+      word: 'المسائل اللفظية', analogy: 'التناظر اللفظي', completion: 'إكمال الجمل',
+      error: 'الخطأ السياقي', reading: 'استيعاب المقروء', odd: 'المفردة الشاذة',
+      tahsili_math: 'الرياضيات (تحصيلي)', tahsili_phys: 'الفيزياء (تحصيلي)',
+      tahsili_chem: 'الكيمياء (تحصيلي)', tahsili_bio: 'الأحياء (تحصيلي)'
+    };
+    return fb[k] || k || 'مهارة عامة';
+  }
+
+  /* ---- Normalize any real attempt record (CAT, Practice, Verbal, Full Mock, Tahsili) ---- */
+  function findAttemptFromHash(h) {
+    var parts = h.split('/');
+    var id = parts[2] || null;
+    var hist = [];
+    try {
+      if (window.Store && typeof Store.history === 'function') hist = Store.history() || [];
+    } catch (e) {}
+    if (!hist.length && window.Oy6 && typeof Oy6.getRealStats === 'function') {
+      hist = Oy6.getRealStats().history || [];
+    }
+    if (id) {
+      var found = hist.find(function (x) { return String(x.id) === String(id); });
+      if (found) return found;
+    }
+    // Check full-mock last result if applicable
+    if (h.indexOf('full-mock-result') !== -1) {
+      try {
+        var fm = JSON.parse(localStorage.getItem('oy_full_mock_last') || 'null');
+        if (fm && fm.answers) return fm;
+      } catch (e) {}
+    }
+    return hist.length ? hist[hist.length - 1] : null;
+  }
+
+  function analyzeAttempt(raw) {
+    if (!raw || !Array.isArray(raw.answers)) return null;
+    var answers = raw.answers.map(function (a, i) {
+      var qObj = null;
+      try { if (window.Bank && typeof Bank.byId === 'function' && a.id != null) qObj = Bank.byId(a.id); } catch (e) {}
+      var skipped = a.choice === null || a.choice === undefined || a.choice === -1 || a.skipped === true;
+      var ok = !skipped && (a.x === true || a.correct === true || (window.oyIsCorrect ? window.oyIsCorrect(a) : false));
+      var secVal = a.sec || (qObj && (qObj.section || qObj.sec)) || 'quant';
+      var skVal = a.skill || a.sk || (qObj && qObj.skill) || 'general';
+      var tSec = Number(a.time != null ? a.time : (a.ms != null ? a.ms / 1000 : (a.dur != null ? a.dur : NaN)));
+      if (!(tSec > 0 && tSec < 900)) tSec = null;
+      return {
+        idx: i + 1,
+        id: a.id,
+        q: a.q || (qObj && qObj.q) || ('سؤال #' + (i + 1)),
+        options: a.options || (qObj && qObj.options) || [],
+        correctIdx: a.a != null ? a.a : (qObj && qObj.a != null ? qObj.a : null),
+        choice: skipped ? null : a.choice,
+        status: skipped ? 'skip' : (ok ? 'ok' : 'bad'),
+        sec: secVal,
+        skill: skVal,
+        timeSec: tSec,
+        exp: a.exp_short || a.exp || (qObj && (qObj.exp_short || qObj.exp)) || '',
+        why: a.why || a.reason || null
+      };
+    });
+
+    var total = answers.length;
+    var okC = answers.filter(function (x) { return x.status === 'ok'; }).length;
+    var badC = answers.filter(function (x) { return x.status === 'bad'; }).length;
+    var skipC = answers.filter(function (x) { return x.status === 'skip'; }).length;
+    var answeredC = okC + badC;
+    var acc = answeredC ? pct(okC, answeredC) : 0;
+    var scorePct = total ? pct(okC, total) : 0;
+
+    // Duration
+    var durSec = Number(raw.duration || 0);
+    if (durSec > 10000) durSec = durSec / 1000; // handle ms
+    var timed = answers.filter(function (x) { return x.timeSec != null; });
+    if (!durSec && timed.length) durSec = timed.reduce(function (s, x) { return s + x.timeSec; }, 0);
+    var avgSec = durSec && total ? durSec / total : (timed.length ? timed.reduce(function (s, x) { return s + x.timeSec; }, 0) / timed.length : null);
+
+    // Group by section
+    var bySec = {};
+    answers.forEach(function (x) {
+      if (!bySec[x.sec]) bySec[x.sec] = { key: x.sec, name: secName(x.sec), n: 0, ok: 0, bad: 0, skip: 0, tSum: 0, tN: 0 };
+      var s = bySec[x.sec]; s.n++;
+      if (x.status === 'ok') s.ok++; else if (x.status === 'bad') s.bad++; else s.skip++;
+      if (x.timeSec != null) { s.tSum += x.timeSec; s.tN++; }
+    });
+
+    // Group by skill
+    var bySkill = {};
+    answers.forEach(function (x) {
+      if (!bySkill[x.skill]) bySkill[x.skill] = { key: x.skill, name: skillName(x.skill), n: 0, ok: 0, bad: 0, skip: 0, tSum: 0, tN: 0, items: [] };
+      var k = bySkill[x.skill]; k.n++;
+      if (x.status === 'ok') k.ok++; else if (x.status === 'bad') k.bad++; else k.skip++;
+      if (x.timeSec != null) { k.tSum += x.timeSec; k.tN++; }
+      k.items.push(x);
+    });
+    var skillsList = Object.keys(bySkill).map(function (k) {
+      var v = bySkill[k];
+      v.acc = v.n ? pct(v.ok, v.n) : 0;
+      v.avgSec = v.tN ? v.tSum / v.tN : null;
+      return v;
+    }).sort(function (a, b) { return a.acc - b.acc || b.bad - a.bad; });
+
+    // Error reasons
+    var whyMap = {};
+    answers.filter(function (x) { return x.status === 'bad' && x.why; }).forEach(function (x) {
+      whyMap[x.why] = (whyMap[x.why] || 0) + 1;
+    });
+
+    // Slowest questions
+    var slowest = timed.slice().sort(function (a, b) { return b.timeSec - a.timeSec; }).slice(0, 4);
+
+    // Performance tier & concise honest message
+    var tier, tierCol, tierMsg;
+    if (!total) { tier = 'لا توجد أسئلة'; tierCol = '#4386D8'; tierMsg = 'لم تُسجَّل أسئلة في هذه الجلسة.'; }
+    else if (scorePct >= 85) { tier = 'أداء متميز'; tierCol = '#22A06B'; tierMsg = 'تحكّم رائع في الأسئلة. حافظ على مستواك عبر التحديات المتقدمة والمراجعة المتباعدة.'; }
+    else if (scorePct >= 70) { tier = 'أداء جيد جدًا'; tierCol = '#D6AE63'; tierMsg = 'أساس قوي جدًا — معالجة الأخطاء القليلة التالية ستنقل نتيجتك بسرعة لمستوى الامتياز.'; }
+    else if (scorePct >= 50) { tier = 'أداء متوسط'; tierCol = '#E6A23C'; tierMsg = 'تقدّم واضح مع وجود فجوات محددة. ركّز على أضعف مهارتين أدناه لرفع الدقة.'; }
+    else { tier = 'يحتاج تأسيس ومراجعة'; tierCol = '#E05252'; tierMsg = 'هذه الجلسة كشفت نقاط البداية الأهم — مراجعة الأخطاء مع الشروحات سترفع مستواك بشكل ملموس.'; }
+
+    return {
+      raw: raw,
+      kind: raw.kind || 'practice',
+      catScore: raw.score || null,
+      theta: raw.theta != null ? raw.theta : null,
+      se: raw.se != null ? raw.se : null,
+      answers: answers,
+      total: total, ok: okC, bad: badC, skip: skipC,
+      acc: acc, scorePct: scorePct,
+      durSec: durSec || null, avgSec: avgSec,
+      bySec: Object.keys(bySec).map(function (k) { return bySec[k]; }),
+      skills: skillsList,
+      whyMap: whyMap,
+      slowest: slowest,
+      timedCount: timed.length,
+      tier: tier, tierCol: tierCol, tierMsg: tierMsg
+    };
+  }
+
+  /* ---- SVG Charts ---- */
+  function scoreRingSVG(val, col) {
+    var r = 72, C = 2 * Math.PI * r, dash = (Math.max(0, Math.min(100, val)) / 100) * C;
+    return '<svg viewBox="0 0 176 176" width="176" height="176" role="img" aria-label="النتيجة ' + val + '%">' +
+      '<circle cx="88" cy="88" r="' + r + '" fill="none" stroke="var(--ds-surface-3)" stroke-width="14"/>' +
+      '<circle cx="88" cy="88" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + dash.toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 88 88)"/>' +
+      '<text x="88" y="84" text-anchor="middle" fill="var(--ds-text)" font-size="36" font-weight="900">' + val + '%</text>' +
+      '<text x="88" y="110" text-anchor="middle" fill="var(--ds-muted)" font-size="11.5" font-weight="800">النتيجة الكلية</text></svg>';
+  }
+
+  function donutSVG(segs, cVal, cLbl) {
+    var tot = segs.reduce(function (a, b) { return a + b.v; }, 0);
+    if (!tot) return '';
+    var r = 58, C = 2 * Math.PI * r, off = 0;
+    var arcs = segs.map(function (s) {
+      if (!s.v) return '';
+      var l = (s.v / tot) * C;
+      var el = '<circle cx="76" cy="76" r="' + r + '" fill="none" stroke="' + s.c + '" stroke-width="18" stroke-dasharray="' + l.toFixed(1) + ' ' + C.toFixed(1) + '" stroke-dashoffset="-' + off.toFixed(1) + '" transform="rotate(-90 76 76)"><title>' + esc(s.l) + ': ' + s.v + '</title></circle>';
+      off += l; return el;
+    }).join('');
+    return '<svg viewBox="0 0 152 152" width="152" height="152" role="img" aria-label="توزيع الإجابات">' +
+      '<circle cx="76" cy="76" r="' + r + '" fill="none" stroke="var(--ds-surface-3)" stroke-width="18"/>' + arcs +
+      '<text x="76" y="74" text-anchor="middle" fill="var(--ds-text)" font-size="22" font-weight="900">' + esc(cVal) + '</text>' +
+      '<text x="76" y="92" text-anchor="middle" fill="var(--ds-muted)" font-size="10" font-weight="700">' + esc(cLbl) + '</text></svg>';
+  }
+
+  function radarSVG(skills) {
+    var list = skills.slice(0, 6);
+    if (list.length < 3) return '';
+    var cx = 135, cy = 118, R = 74, n = list.length;
+    var rings = [0.25, 0.5, 0.75, 1].map(function (f) {
+      return '<polygon points="' + list.map(function (_, i) {
+        var a = (Math.PI * 2 * i) / n - Math.PI / 2;
+        return (cx + Math.cos(a) * R * f).toFixed(1) + ',' + (cy + Math.sin(a) * R * f).toFixed(1);
+      }).join(' ') + '" fill="none" stroke="var(--ds-line-strong)" stroke-width="1"/>';
+    }).join('');
+    var axes = list.map(function (it, i) {
+      var a = (Math.PI * 2 * i) / n - Math.PI / 2;
+      return '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.cos(a) * R).toFixed(1) + '" y2="' + (cy + Math.sin(a) * R).toFixed(1) + '" stroke="var(--ds-line)"/>' +
+        '<text x="' + (cx + Math.cos(a) * (R + 22)).toFixed(1) + '" y="' + (cy + Math.sin(a) * (R + 22) + 4).toFixed(1) + '" text-anchor="middle" fill="var(--ds-text-2)" font-size="9.5" font-weight="700">' + esc(it.name.slice(0, 12)) + '</text>';
+    }).join('');
+    var poly = list.map(function (it, i) {
+      var a = (Math.PI * 2 * i) / n - Math.PI / 2;
+      var rr = Math.max(0.08, it.acc / 100) * R;
+      return (cx + Math.cos(a) * rr).toFixed(1) + ',' + (cy + Math.sin(a) * rr).toFixed(1);
+    }).join(' ');
+    return '<svg viewBox="0 0 270 236" width="100%" height="225" role="img" aria-label="رادار المهارات">' +
+      rings + axes + '<polygon points="' + poly + '" fill="rgba(214,174,99,0.24)" stroke="#D6AE63" stroke-width="2.5"/></svg>';
+  }
+
+  function speedScatterSVG(skills) {
+    var list = skills.filter(function (s) { return s.avgSec != null; });
+    if (!list.length) return '';
+    var W = 320, H = 200, P = 34;
+    var maxT = Math.max(90, Math.ceil(Math.max.apply(null, list.map(function (x) { return x.avgSec; })) / 10) * 10);
+    var dots = list.map(function (s) {
+      var x = P + (Math.min(maxT, s.avgSec) / maxT) * (W - P * 2);
+      var y = H - P - (s.acc / 100) * (H - P * 2);
+      var col = s.acc >= 75 ? '#22A06B' : s.acc >= 55 ? '#E6A23C' : '#E05252';
+      return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="6" fill="' + col + '" stroke="var(--ds-surface)" stroke-width="1.5"><title>' + esc(s.name) + ' · ' + s.acc + '% · ' + Math.round(s.avgSec) + 'ث</title></circle>';
+    }).join('');
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="200" role="img" aria-label="مقارنة السرعة بالدقة">' +
+      '<rect x="' + P + '" y="' + P + '" width="' + (W - P * 2) + '" height="' + (H - P * 2) + '" fill="var(--ds-surface-2)" rx="8"/>' +
+      '<text x="' + (W / 2) + '" y="' + (H - 8) + '" text-anchor="middle" fill="var(--ds-muted)" font-size="9">الزمن (ثانية/سؤال) ←</text>' +
+      dots + '</svg>';
+  }
+
+  /* ---- Main 8-Section HTML Renderer (Testable in Node vm!) ---- */
+  function buildResultsHTML(data) {
+    if (!data || !data.total) {
+      return '<div class="oyr-er" dir="rtl"><div class="oyr-er-card gold" style="text-align:center;padding:34px 20px">' +
+        '<div style="font-size:2.4rem">📊</div><h1 style="margin:8px 0">لا توجد نتيجة متاحة للعرض حاليًا</h1>' +
+        '<p class="oy8-sub">ابدأ جلسة تدريبية أو اختبارًا ليتم تحليل أدائك وبناء تقريرك التفصيلي تلقائيًا.</p>' +
+        '<div style="margin-top:16px"><a class="oy8-btn oy8-btn-gold" href="#/tests">ابدأ اختبارًا الآن</a></div></div></div>';
+    }
+
+    var weakest = data.skills[0] || null;
+    var strongest = data.skills.slice().sort(function (a, b) { return b.acc - a.acc; })[0] || null;
+    var errSkills = data.skills.filter(function (s) { return s.bad > 0; }).sort(function (a, b) { return b.bad - a.bad; });
+    var whyKeys = Object.keys(data.whyMap);
+
+    var filteredQ = data.answers.filter(function (q) {
+      return REV_FILTER === 'all' || q.status === REV_FILTER;
+    });
+
+    var sec1 =
+      '<section id="er-hero" class="oyr-er-hero">' +
+        '<div class="oyr-er-hero-ring">' + scoreRingSVG(data.scorePct, data.tierCol) + '</div>' +
+        '<div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">' +
+            '<span class="oy8-pill oy8-pill-gold">✦ ' + (data.kind === 'cat' ? 'اختبار تكيّفي (CAT)' : 'تقرير نتائج الاختبار') + '</span>' +
+            '<span class="oy8-pill" style="border-color:' + data.tierCol + ';color:' + data.tierCol + '">' + esc(data.tier) + '</span>' +
+            (data.catScore && data.catScore.score != null ? '<span class="oy8-pill oy8-pill-info">التقدير: ' + data.catScore.low + '–' + data.catScore.high + '</span>' : '') +
+          '</div>' +
+          '<h1 style="margin:0 0 6px;font-size:clamp(1.4rem,3vw,1.9rem);font-weight:900">ملخص أدائك التحليلي</h1>' +
+          '<p style="margin:0;color:var(--ds-text-2);font-size:0.94rem;line-height:1.65">' + esc(data.tierMsg) + '</p>' +
+          '<div class="oyr-er-hero-stats">' +
+            '<div class="oyr-er-stat"><b style="color:var(--ds-ok)">✓ ' + data.ok + '</b><span>صحيحة</span></div>' +
+            '<div class="oyr-er-stat"><b style="color:var(--ds-err)">✕ ' + data.bad + '</b><span>خاطئة</span></div>' +
+            '<div class="oyr-er-stat"><b style="color:var(--ds-muted)">○ ' + data.skip + '</b><span>متروكة</span></div>' +
+            '<div class="oyr-er-stat"><b style="color:var(--ds-gold)">' + data.acc + '%</b><span>الدقة</span></div>' +
+            '<div class="oyr-er-stat"><b>' + fmtSec(data.durSec) + '</b><span>المدة</span></div>' +
+          '</div>' +
+        '</div>' +
+      '</section>';
+
+    var sec2 =
+      '<section id="er-perf" class="oyr-er-card">' +
+        '<div class="oyr-er-head"><h2>📊 التحليل الإحصائي للأداء</h2></div>' +
+        '<div class="oyr-er-g2">' +
+          '<div style="display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap">' +
+            donutSVG([
+              { l: 'صحيحة', v: data.ok, c: '#22A06B' },
+              { l: 'خاطئة', v: data.bad, c: '#E05252' },
+              { l: 'متروكة', v: data.skip, c: '#64748B' }
+            ], data.total, 'إجمالي الأسئلة') +
+            '<div style="display:flex;flex-direction:column;gap:7px;font-size:0.84rem;font-weight:700">' +
+              '<span><b style="color:#22A06B">●</b> صحيحة: ' + data.ok + ' (' + pct(data.ok, data.total) + '%)</span>' +
+              '<span><b style="color:#E05252">●</b> خاطئة: ' + data.bad + ' (' + pct(data.bad, data.total) + '%)</span>' +
+              '<span><b style="color:#64748B">●</b> متروكة: ' + data.skip + ' (' + pct(data.skip, data.total) + '%)</span>' +
+              (data.avgSec != null ? '<span><b style="color:#D6AE63">●</b> متوسط الزمن: ' + fmtSec(data.avgSec) + '/س</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div><h3 style="margin:0 0 10px;font-size:0.95rem">مقارنة الأقسام</h3>' +
+            data.bySec.map(function (s) {
+              var sp = pct(s.ok, s.n);
+              return '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:4px"><b>' + esc(s.name) + '</b><span>' + s.ok + '/' + s.n + ' (' + sp + '%)</span></div>' +
+                '<div class="oy8-bar ' + (sp >= 75 ? 'ok' : sp >= 55 ? 'warn' : 'err') + '"><i style="width:' + sp + '%"></i></div></div>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+      '</section>';
+
+    var rad = radarSVG(data.skills);
+    var actSk = data.skills.find(function (x) { return x.key === ACTIVE_SKILL; }) || null;
+    var sec3 =
+      '<section id="er-skills" class="oyr-er-card">' +
+        '<div class="oyr-er-head"><h2>🧭 تحليل المهارات (Skill Intelligence)</h2><span class="oy8-sub">اضغط على أي مهارة لعرض تفاصيلها</span></div>' +
+        '<div class="' + (rad ? 'oyr-er-g2' : '') + '">' +
+          (rad ? '<div style="display:flex;align-items:center;justify-content:center">' + rad + '</div>' : '') +
+          '<div style="display:flex;flex-direction:column;gap:8px">' +
+            data.skills.map(function (s) {
+              var badge = s.acc >= 75 ? 'oy8-pill-ok' : s.acc >= 55 ? 'oy8-pill-warn' : 'oy8-pill-err';
+              var ico = s.acc >= 75 ? '✓' : s.acc >= 55 ? '◐' : '⚠';
+              return '<button type="button" class="oyr-er-sk' + (ACTIVE_SKILL === s.key ? ' active' : '') + '" data-erskill="' + esc(s.key) + '">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px"><b>' + esc(s.name) + '</b><span class="oy8-pill ' + badge + '">' + ico + ' ' + s.acc + '%</span></div>' +
+                '<div class="oy8-bar ' + (s.acc >= 75 ? 'ok' : s.acc >= 55 ? 'warn' : 'err') + '"><i style="width:' + s.acc + '%"></i></div>' +
+                '<div style="font-size:0.72rem;color:var(--ds-muted);margin-top:4px">صحيح: ' + s.ok + ' · خطأ: ' + s.bad + (s.skip ? ' · متروك: ' + s.skip : '') + '</div>' +
+              '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        (actSk ? '<div class="oyr-er-sk-detail"><b>تفاصيل مهارة: ' + esc(actSk.name) + '</b>' +
+          '<p class="oy8-sub" style="margin:6px 0">أجبت على ' + actSk.n + ' أسئلة بدقة ' + actSk.acc + '% (أخطأت في ' + actSk.bad + '). ' +
+          (actSk.acc >= 75 ? 'مستوى قوي — حافظ عليه بمراجعة دورية.' : 'يوصى بمراجعة أخطاء هذه المهارة وحل تدريب مركّز من 8 أسئلة.') + '</p>' +
+          '<a class="oy8-btn oy8-btn-gold oy8-btn-sm" href="#/knowledge">افتحها في خريطة المعرفة ←</a></div>' : '') +
+      '</section>';
+
+    var sec4 =
+      '<section id="er-errors" class="oyr-er-card">' +
+        '<div class="oyr-er-head"><h2>⚠ تحليل الأخطاء (Error Intelligence)</h2>' +
+          '<span class="oy8-pill ' + (data.bad ? 'oy8-pill-err' : 'oy8-pill-ok') + '">' + (data.bad ? data.bad + ' خطأ بحاجة لمراجعة' : '✓ لا توجد أخطاء') + '</span></div>' +
+        (!data.bad
+          ? '<div class="oy8-empty"><div class="e-ico">✓</div><b>جلسة خالية من الأخطاء!</b><p>أحسنت — جميع الأسئلة التي أجبت عليها كانت صحيحة.</p></div>'
+          : '<div class="oyr-er-g2">' +
+              '<div><h3 style="margin:0 0 8px;font-size:0.94rem">أكثر المهارات تسببًا في الأخطاء</h3>' +
+                errSkills.slice(0, 5).map(function (s) {
+                  var p = pct(s.bad, data.bad);
+                  return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:0.83rem;margin-bottom:3px"><b>' + esc(s.name) + '</b><span style="color:var(--ds-err);font-weight:800">' + s.bad + ' خطأ (' + p + '%)</span></div>' +
+                    '<div class="oy8-bar err"><i style="width:' + p + '%"></i></div></div>';
+                }).join('') +
+              '</div>' +
+              '<div><h3 style="margin:0 0 8px;font-size:0.94rem">أسباب الأخطاء المسجّلة</h3>' +
+                (whyKeys.length
+                  ? whyKeys.map(function (k) {
+                      return '<div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--ds-surface-2);border:1px solid var(--ds-line);margin-bottom:6px;font-size:0.83rem"><span>' + esc(WHY_LABELS[k] || k) + '</span><b style="color:var(--ds-err)">' + data.whyMap[k] + '</b></div>';
+                    }).join('')
+                  : '<p class="oy8-sub">لم تُسجَّل أسباب أخطاء تفصيلية لهذه الجلسة. يمكنك مراجعة الأسئلة الخاطئة أدناه مباشرة مع شروحاتها.</p>') +
+              '</div>' +
+            '</div>') +
+      '</section>';
+
+    var scSvg = speedScatterSVG(data.skills);
+    var sec5 =
+      '<section id="er-time" class="oyr-er-card">' +
+        '<div class="oyr-er-head"><h2>⏱ تحليل الوقت والسرعة</h2>' +
+          (data.avgSec != null ? '<span class="oy8-pill oy8-pill-info">متوسط ' + fmtSec(data.avgSec) + '/س</span>' : '') + '</div>' +
+        (!data.timedCount && data.avgSec == null
+          ? '<div class="oy8-empty"><div class="e-ico">⏱</div><b>بيانات الزمن التفصيلية غير متوفرة لهذه الجلسة</b><p>فعّل المؤقت في الاختبار القادم لتحليل سرعتك في كل سؤال ومقارنتها بالدقة.</p></div>'
+          : '<div class="oyr-er-g2">' +
+              '<div>' + (scSvg || '<p class="oy8-sub">البيانات الزمنية متوفرة بشكل إجمالي للجلسة فقط (' + fmtSec(data.durSec) + ').</p>') + '</div>' +
+              '<div><h3 style="margin:0 0 8px;font-size:0.94rem">الأسئلة الأكثر استهلاكًا للوقت</h3>' +
+                (data.slowest.length
+                  ? data.slowest.map(function (q) {
+                      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:var(--ds-surface-2);border:1px solid var(--ds-line);margin-bottom:6px;font-size:0.82rem">' +
+                        '<span>س' + q.idx + ' · ' + esc(skillName(q.skill)) + '</span><b style="color:var(--ds-warn)">' + fmtSec(q.timeSec) + '</b></div>';
+                    }).join('')
+                  : '<p class="oy8-sub">لا يوجد قياس زمني فردي لكل سؤال في هذه الجلسة.</p>') +
+              '</div>' +
+            '</div>') +
+      '</section>';
+
+    var sec6 =
+      '<section id="er-next" class="oyr-er-card gold">' +
+        '<div class="oyr-er-head"><h2>✦ التوصيات الذكية (Next Best Action)</h2></div>' +
+        '<div class="oyr-er-g3">' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>أولوية المراجعة</span><span style="color:var(--ds-err)">⚠</span></div>' +
+            '<b style="font-size:1rem">' + esc(weakest && weakest.acc < 75 ? weakest.name : 'مراجعة عامة') + '</b>' +
+            '<div class="oy8-kpi-foot">' + (weakest && weakest.acc < 75 ? 'دقتك الحالية ' + weakest.acc + '% — ابدأ بها.' : 'لا توجد مهارة متدنية بشكل حاد.') + '</div></div>' +
+          '<div class="oy8-kpi"><div class="oy8-kpi-top"><span>نقطة قوة تحافظ عليها</span><span style="color:var(--ds-ok)">✓</span></div>' +
+            '<b style="font-size:1rem">' + esc(strongest ? strongest.name : '—') + '</b>' +
+            '<div class="oy8-kpi-foot">' + (strongest ? 'دقة ' + strongest.acc + '% في هذه الجلسة.' : '—') + '</div></div>' +
+          '<div class="oy8-kpi featured"><div class="oy8-kpi-top"><span>الجلسة المقترحة</span><span style="color:var(--ds-gold)">★</span></div>' +
+            '<b style="font-size:1rem">' + (data.bad ? 'تدريب تصحيحي (' + Math.min(10, Math.max(5, data.bad * 2)) + ' س)' : 'تحدٍّ متقدم (10 س)') + '</b>' +
+            '<div class="oy8-kpi-foot">' + (data.bad ? 'لتثبيت تصحيح أخطاء هذه الجلسة.' : 'لرفع مستواك في المستوى التالي.') + '</div></div>' +
+        '</div>' +
+      '</section>';
+
+    var sec7 =
+      '<section id="er-review" class="oyr-er-card">' +
+        '<div class="oyr-er-head"><h2>📝 مراجعة الأسئلة</h2>' +
+          '<div class="oy8-tabs">' +
+            '<button type="button" class="oy8-tab' + (REV_FILTER === 'all' ? ' active' : '') + '" data-rf="all">الكل (' + data.total + ')</button>' +
+            '<button type="button" class="oy8-tab' + (REV_FILTER === 'ok' ? ' active' : '') + '" data-rf="ok">✓ الصحيحة (' + data.ok + ')</button>' +
+            '<button type="button" class="oy8-tab' + (REV_FILTER === 'bad' ? ' active' : '') + '" data-rf="bad">✕ الخاطئة (' + data.bad + ')</button>' +
+            '<button type="button" class="oy8-tab' + (REV_FILTER === 'skip' ? ' active' : '') + '" data-rf="skip">○ المتروكة (' + data.skip + ')</button>' +
+          '</div>' +
+        '</div>' +
+        (filteredQ.length
+          ? filteredQ.map(function (q) {
+              var badge = q.status === 'ok' ? 'oy8-pill-ok' : q.status === 'bad' ? 'oy8-pill-err' : 'oy8-pill';
+              var lbl = q.status === 'ok' ? '✓ صحيح' : q.status === 'bad' ? '✕ خطأ' : '○ متروك';
+              return '<details class="oyr-er-q st-' + q.status + '"' + (q.status === 'bad' && filteredQ.length <= 15 ? ' open' : '') + '>' +
+                '<summary><span class="oy8-pill ' + badge + '">' + lbl + '</span><span>سؤال ' + q.idx + ' · ' + esc(skillName(q.skill)) + '</span>' +
+                  (q.timeSec != null ? '<span class="oy8-sub" style="margin-right:auto">' + fmtSec(q.timeSec) + '</span>' : '') +
+                '</summary>' +
+                '<div class="oyr-er-q-body">' +
+                  '<p style="font-weight:700;line-height:1.75;margin:10px 0">' + esc(q.q) + '</p>' +
+                  (q.options && q.options.length
+                    ? q.options.map(function (o, oi) {
+                        var isC = q.correctIdx === oi, isCh = q.choice === oi;
+                        var cls = isC ? 'correct' : (isCh && !isC ? 'chosen-bad' : '');
+                        return '<div class="oyr-er-opt ' + cls + '"><span>' + (LETTERS[oi] || oi + 1) + ') ' + esc(o) + '</span>' +
+                          (isC ? '<span style="color:var(--ds-ok)">✓ الإجابة الصحيحة</span>' : (isCh ? '<span style="color:var(--ds-err)">✕ اختيارك</span>' : '')) + '</div>';
+                      }).join('')
+                    : '') +
+                  (q.why ? '<div style="margin-top:8px;font-size:0.8rem;color:var(--ds-warn)">سبب الخطأ المسجّل: ' + esc(WHY_LABELS[q.why] || q.why) + '</div>' : '') +
+                  (q.exp ? '<div class="oyr-er-exp"><b>💡 الشرح التعليمي:</b> ' + esc(q.exp) + '</div>' : '') +
+                '</div>' +
+              '</details>';
+            }).join('')
+          : '<div class="oy8-empty"><b>لا توجد أسئلة مطابقة لهذا التصنيف</b></div>') +
+      '</section>';
+
+    var sec8 =
+      '<section id="er-actions" class="oyr-er-actions">' +
+        '<a class="oy8-btn oy8-btn-gold" href="#/tests">↻ إعادة اختبار جديد</a>' +
+        '<a class="oy8-btn" href="#/errors">⚠ تدريب على الأخطاء</a>' +
+        '<button type="button" class="oy8-btn" id="oyr-er-print">🖨 طباعة / حفظ PDF</button>' +
+        '<a class="oy8-btn" href="#/dashboard">📊 العودة للوحة الطالب</a>' +
+      '</section>';
+
+    return '<div class="oyr-er" dir="rtl">' +
+      '<nav class="oyr-er-nav" aria-label="أقسام تقرير النتيجة">' +
+        '<button type="button" data-jmp="er-hero">النتيجة</button>' +
+        '<button type="button" data-jmp="er-perf">الإحصائيات</button>' +
+        '<button type="button" data-jmp="er-skills">المهارات</button>' +
+        '<button type="button" data-jmp="er-errors">الأخطاء</button>' +
+        '<button type="button" data-jmp="er-time">الوقت</button>' +
+        '<button type="button" data-jmp="er-next">التوصيات</button>' +
+        '<button type="button" data-jmp="er-review">مراجعة الأسئلة</button>' +
+      '</nav>' +
+      sec1 + sec2 + sec3 + sec4 + sec5 + sec6 + sec7 + sec8 +
+    '</div>';
+  }
+
+  function mountEliteResults() {
+    var h = (location.hash || '').split('?')[0];
+    if (!/^#\/(result|exam-result|full-mock-result)/.test(h)) return;
+    var app = document.getElementById('app'); if (!app) return;
+    var raw = findAttemptFromHash(h);
+    if (!raw) return; // keep existing fallback if no attempt found
+    var data = analyzeAttempt(raw);
+    app.innerHTML = buildResultsHTML(data);
+
+    app.querySelectorAll('[data-jmp]').forEach(function (b) {
+      b.onclick = function () {
+        var t = document.getElementById(b.getAttribute('data-jmp'));
+        if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+    });
+    app.querySelectorAll('[data-rf]').forEach(function (b) {
+      b.onclick = function () { REV_FILTER = b.getAttribute('data-rf'); mountEliteResults(); };
+    });
+    app.querySelectorAll('[data-erskill]').forEach(function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-erskill');
+        ACTIVE_SKILL = (ACTIVE_SKILL === k ? null : k);
+        mountEliteResults();
+      };
+    });
+    var pr = document.getElementById('oyr-er-print');
+    if (pr) pr.onclick = function () { window.print(); };
+  }
+
+  window.Oy8Results = {
+    analyzeAttempt: analyzeAttempt,
+    buildResultsHTML: buildResultsHTML,
+    mount: mountEliteResults
+  };
+
+  window.addEventListener('hashchange', function () { setTimeout(mountEliteResults, 140); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mountEliteResults, 200); });
+  else setTimeout(mountEliteResults, 200);
 })();
 </script>
 
