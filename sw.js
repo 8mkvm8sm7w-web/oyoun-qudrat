@@ -1,22 +1,12 @@
-/* OYOUN — BEYOND LEARNING Service Worker (v10.1.0 — Cache Bypass Hardening)
- * Cache strategy:
- *   - Core HTML: network-first with cache fallback
- *   - Static question banks & icons: cache-first with safe versioned cache
- *   - Requests containing ?nocache bypass both cache reads and writes
- *   - Never caches student data, backups, or localStorage payloads
- */
-const CACHE_NAME = 'oyoun-shell-v10.1.0';
+/* OYOUN — Unified Production Service Worker */
+const CACHE_NAME = 'oyoun-shell-living-20261218-r5';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './oyoun-engine.js',
   './quant-bank.js',
   './verbal-bank.js',
-  './psychometrics-engine.js',
-  './oyoun-v10-ui.js',
-  './oyoun-testing-twin.js',
-  './oyoun-learning-intel.js',
-  './oyoun-core.js',
   './icon-192.png',
   './icon-512.png'
 ];
@@ -42,49 +32,37 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
-
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-
-  // Restore/backup flows must remain outside the Service Worker cache.
-  if (url.searchParams.has('oy_restore')) return;
-
-  // Explicit cache-bypass: do not read from or write to any cache.
   if (url.searchParams.has('nocache')) {
-    event.respondWith(fetch(req));
+    event.respondWith(fetch(req, { cache: 'no-store' }));
     return;
   }
-
-  const isHtml = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
+  const isHtml = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
   if (isHtml) {
     event.respondWith(
       fetch(req)
         .then((res) => {
           if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
           }
           return res;
         })
-        .catch(() => caches.open(CACHE_NAME).then((cache) =>
-          cache.match(req).then((cached) => cached || cache.match('./index.html'))
-        ))
+        .catch(() => caches.match(req).then((m) => m || caches.match('./index.html')))
     );
     return;
   }
-
   event.respondWith(
-    caches.open(CACHE_NAME).then((cache) =>
-      cache.match(req).then((cached) => {
-        if (cached) return cached;
-        return fetch(req).then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            cache.put(req, copy);
-          }
-          return res;
-        });
-      })
-    )
+    caches.match(req).then((cached) => {
+      if (cached) return cached;
+      return fetch(req).then((res) => {
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+        }
+        return res;
+      });
+    })
   );
 });

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="oyoun-build-id" content="OYOUN-10.1.0-20261217">
+<meta name="oyoun-build-id" content="OYOUN-11.0.0-20261217">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101B32">
 <link rel="manifest" href="manifest.webmanifest">
@@ -2293,11 +2293,7 @@ input:focus, select:focus, textarea:focus {
 })();
 </script>
 <script src="quant-bank.js"></script>
-<script src="psychometrics-engine.js"></script>
-<script src="oyoun-core.js"></script>
-<script src="oyoun-learning-intel.js"></script>
-<script src="oyoun-testing-twin.js"></script>
-<script src="oyoun-v10-ui.js"></script>
+<script src="oyoun-engine.js"></script>
 <script id="oy-quarantine-registry">/* ===== OYOUN v9.4.2 — Quarantine Registry (read-only, release-controlled) =====
    Keeps the 6 owner-designated conflicting items excluded from Bank / CAT / FSRS /
    training / exam / stats / prediction pools WITHOUT touching either source bank.
@@ -3272,7 +3268,7 @@ function renderTeacher(){
    var tr=el('tr');[String(r.name||'—').slice(0,40),a.length,last,best,fmt(r.updatedAt)].forEach(function(v){tr.appendChild(el('td',null,v))});tb.appendChild(tr);
    csv.push('"'+String(r.name||'').replace(/"/g,'""')+'",'+a.length+','+last+','+best+','+fmt(r.updatedAt))});
   var sc=el('div');sc.style.overflowX='auto';sc.appendChild(tb);box.appendChild(sc);
-  var ex=el('button','btn sm section','تصدير CSV');ex.onclick=async function(){try{var d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:'oyoun-results.csv',data:'\ufeff'+csv.join('\n')})}catch(e){toast('التصدير غير متاح هنا')}};box.appendChild(ex)
+  var ex=el('button','btn sm section','تصدير CSV');ex.onclick=function(){try{var blob=new Blob(['\ufeff'+csv.join('\n')],{type:'text/csv;charset=utf-8'});var u=URL.createObjectURL(blob);var a=document.createElement('a');a.href=u;a.download='oyoun-results.csv';a.click();setTimeout(function(){URL.revokeObjectURL(u)},1500);toast('تم تصدير ملف CSV ✓')}catch(e){toast('تعذّر التصدير')}};
  },function(){box.textContent='';box.appendChild(el('p','muted','تعذّر قراءة النتائج.'))})}
 function addAll(){
  var h=location.hash;
@@ -4332,7 +4328,7 @@ function diag(rid){var rec=null;try{rec=ST.history().filter(function(r){return S
 async function explain(id,choice,box,btn){var q=CAT.byId[id];if(!q)return;var raw=q.raw,ex=ST.get('expl',{});
  if(ex[id]){box.textContent=ex[id];return}
  var L=['أ','ب','ج','د','هـ'];btn.disabled=true;box.textContent='جارٍ تحضير الشرح…';
- try{var smp=window.claude&&claude.use?await claude.use('sample'):null;if(!smp){box.textContent='الشرح بالذكاء الاصطناعي متاح في النسخة المنشورة على claude.ai فقط.';btn.disabled=false;return}
+ try{var smp=window.claude&&claude.use?await claude.use('sample'):null;if(!smp){var locExp=(raw&&(raw.exp||raw.explanation||raw.hint))||'';box.textContent=locExp?('الشرح المحلي: '+locExp):'الشرح التفاعلي الفوري غير مفعل في وضع العمل المحلي؛ راجع القاعدة وخطوات الحل في بطاقة الشرح المحلية.';btn.disabled=false;return}
   var opts={modelTier:'default'},note='';
   if(q.img||raw.img){var lim=smp.limits?await smp.limits():null;if(lim&&lim.images){opts.images=[await (await fetch(q.img||raw.img)).blob()]}else note='\n(السؤال فيه شكل ما تقدر تشوفه، فنبّه الطالب إن الشرح بدون الشكل.)'}
   var p='أنت مدرّس قدرات (اختبار القدرات العامة) تشرح بالعربية البسيطة لطالب سعودي. اشرح طريقة حل السؤال خطوة بخطوة في 6 أسطر كحد أقصى، ثم اكتب سطراً أخيراً بعنوان "الفكرة:" تلخّص القاعدة. اكتب الرموز الرياضية كنص عادي بدون LaTeX.\nالسؤال: '+raw.q+'\nالخيارات: '+raw.options.map(function(o,i){return L[i]+') '+o}).join(' | ')+'\nالإجابة الصحيحة حسب البنك: '+L[raw.a]+'\nاختار الطالب: '+(choice==null?'لم يجب':L[choice])+'\nإذا كانت إجابة البنك خاطئة بوضوح فقل ذلك صراحة.'+note;
@@ -12407,7 +12403,7 @@ html[data-oy8-fs="xl"] { font-size: 124%; }
     { title: 'الاختبارات والتدريب', items: [
       { href: '#/tests', ico: '✎', lbl: 'مركز الاختبارات', match: ['#/tests', '#/exams', '#/practice'] },
       { href: '#/full', ico: '🎯', lbl: 'اختبار كامل', match: ['#/full', '#/full-mock'] },
-      { href: '#/tahsili', ico: '🧪', lbl: 'التحصيلي', match: ['#/tahsili'] }
+      (window.OYOUN_FEATURES && window.OYOUN_FEATURES.tahsili ? { href: '#/tahsili', ico: '🧪', lbl: 'التحصيلي', match: ['#/tahsili'] } : null)
     ]},
     { title: 'المعرفة والتعلّم', items: [
       { href: '#/knowledge', ico: '🧭', lbl: 'خريطة المعرفة', match: ['#/knowledge', '#/skills'] },
@@ -12487,7 +12483,7 @@ html[data-oy8-fs="xl"] { font-size: 124%; }
         '</div>' +
         NAV_GROUPS.map(function (g) {
           return '<div class="oy8-sb-group"><div class="oy8-sb-group-t">' + g.title + '</div>' +
-            g.items.map(function (it) {
+            g.items.filter(Boolean).map(function (it) {
               var act = it.match.indexOf(h) !== -1;
               return '<a class="oy8-sb-link' + (act ? ' active' : '') + '" href="' + it.href + '" title="' + it.lbl + '">' +
                 '<span class="oy8-ico">' + it.ico + '</span><span class="oy8-sb-lbl">' + it.lbl + '</span></a>';
@@ -14811,7 +14807,7 @@ body.oy3 #oy3-main { padding-top: 0 !important; padding-bottom: 0 !important; ma
     wrap.id = 'oy9-intel-panel';
     wrap.innerHTML =
       '<section class="oy9-card gold">' +
-        '<div class="oy9-head"><h3>⇄ مقارنة آخر محاولتين (القدرات)</h3><span class="oy8-pill oy8-pill-gold">v9.0 Analytics</span></div>' +
+        '<div class="oy9-head"><h3>⇄ مقارنة آخر محاولتين (القدرات)</h3><span class="oy8-pill oy8-pill-gold">تحليلات OYOUN</span></div>' +
         cmpHtml +
       '</section>' +
       '<section class="oy9-card">' +
@@ -14932,7 +14928,7 @@ body.oy3 #oy3-main { padding-top: 0 !important; padding-bottom: 0 !important; ma
     app.innerHTML =
       '<div class="oy8-page" dir="rtl">' +
         '<section class="oy8-card oy8-card-gold">' +
-          '<span class="oy8-pill oy8-pill-gold">v9.2.1 · Live Dynamic Audit</span>' +
+          '<span class="oy8-pill oy8-pill-gold">تدقيق مباشر للبنك</span>' +
           '<h1 style="margin:8px 0 4px;font-size:1.5rem;font-weight:900">مركز جودة بنك الأسئلة (مباشر)</h1>' +
           '<p class="oy8-sub">جميع الأرقام هنا مقروءة مباشرةً من بنكي الكمي واللفظي المحمّلين في الذاكرة — ليست أرقامًا ثابتة.</p>' +
         '</section>' +
@@ -16826,7 +16822,7 @@ body.oy3 #oy3-main { padding-top: 0 !important; padding-bottom: 0 !important; ma
       '<div class="oyp-wrap" dir="rtl" id="oyp-dashboard">' +
         /* 1. Executive Header */
         '<section class="oyp-hero">' +
-          '<div class="oyp-head"><div><span class="oy8-pill oy8-pill-gold">OYOUN Adaptive Planner · v9.6</span>' +
+          '<div class="oyp-head"><div><span class="oy8-pill oy8-pill-gold">مخطط OYOUN التكيفي</span>' +
             '<h1 style="margin-top:6px;font-size:1.45rem">مدربك الدراسي التكيفي</h1>' +
             '<div class="oyp-sub">المرحلة الحالية: <b style="color:var(--ds-gold)">' + esc(curPhase.name) + '</b> · الاختبار القادم: ' + (nextExamDay ? ('يوم ' + nextExamDay.day + ' (' + esc(fmtDateAr(nextExamDay.date)) + ')') : 'قريبًا') + '</div></div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
@@ -18094,6 +18090,12 @@ body.light .oy98-input, body.light .oy98-select {
   }
 
   function getEngine() { return window.OyPsychometrics || null; }
+  function isOyounAdmin() {
+    try {
+      // No hardcoded URL password or client-side secret. Developer/QA tools activate ONLY when explicitly enabled in local dev environment.
+      return window.OYOUN_DEV_TOOLS === true;
+    } catch (e) { return false; }
+  }
 
   /* SVG Histogram for 40-persona distribution with optional student marker */
   function renderDistributionSvg(bins, studentPct, meanPct) {
@@ -18208,20 +18210,30 @@ body.light .oy98-input, body.light .oy98-select {
         '<div class="oy98-kpi"><small>المئين الافتراضي (Percentile)</small><strong>' + res.percentile + '%</strong><small>مقابل 40 طالبًا افتراضيًا</small></div>' +
         '<div class="oy98-kpi"><small>تقدير القدرة القياسي (EAP θ)</small>' + eapHtml + '</div>' +
       '</div>' +
+      '<div style="font-size:0.83rem;font-weight:700;margin:8px 0 4px">أولًا: توزيع نسب الأداء الخام (%) للعينة الافتراضية (40 طالبًا):</div>' +
       '<div class="oy98-stats-strip">' +
-        '<span class="oy98-chip">المتوسط: <b>' + res.distribution.mean + '%</b></span>' +
-        '<span class="oy98-chip">الانحراف المعياري: <b>' + res.distribution.sd + '</b></span>' +
+        '<span class="oy98-chip">المتوسط الخام: <b>' + res.distribution.mean + '%</b></span>' +
+        '<span class="oy98-chip">الانحراف المعياري الخام: <b>' + res.distribution.sd + '</b></span>' +
         '<span class="oy98-chip">الوسيط: <b>' + res.distribution.median + '%</b></span>' +
         '<span class="oy98-chip">Q1–Q3: <b>' + res.distribution.q1 + '% – ' + res.distribution.q3 + '%</b></span>' +
         '<span class="oy98-chip">النطاق: <b>' + res.distribution.min + '% – ' + res.distribution.max + '%</b></span>' +
       '</div>' +
+      (res.t_distribution ? (
+        '<div style="font-size:0.83rem;font-weight:700;margin:8px 0 4px">ثانيًا: توزيع درجات OYOUN المعيارية (T = 60 + 10Z، مقصوصة على 20–100):</div>' +
+        '<div class="oy98-stats-strip">' +
+          '<span class="oy98-chip">متوسط T الفعلي: <b>' + res.t_distribution.actual_mean + '</b> (المستهدف 60)</span>' +
+          '<span class="oy98-chip">انحراف T الفعلي: <b>' + res.t_distribution.actual_sd + '</b> (المستهدف 10)</span>' +
+          '<span class="oy98-chip">الوسيط: <b>' + res.t_distribution.median + '</b></span>' +
+          '<span class="oy98-chip">Q1–Q3: <b>' + res.t_distribution.q1 + ' – ' + res.t_distribution.q3 + '</b></span>' +
+          '<span class="oy98-chip">نطاق T: <b>' + res.t_distribution.min + ' – ' + res.t_distribution.max + '</b> (قصّ علوي: ' + res.t_distribution.clamped_high_count + ' · سفلي: ' + res.t_distribution.clamped_low_count + ')</span>' +
+        '</div>' +
+        '<div style="font-size:0.8rem;opacity:0.86;margin-bottom:8px">ℹ️ ' + esc(res.rounding_and_bounds_note_ar) + '</div>'
+      ) : '') +
       '<div class="oy98-svg-box">' + renderDistributionSvg(res.distribution.bins, res.pct, res.distribution.mean) + '</div>' +
       '<div style="font-size:0.86rem;font-weight:700;margin:10px 0 6px">توزيع أدائك حسب صعوبة الأسئلة:</div>' +
       '<div class="oy98-stats-strip">' + bandHtml + '</div>' +
       '<div class="oy98-disclaimer">⚠️ ' + esc(res.disclaimer) + '</div>' +
-      '<div style="margin-top:10px;display:flex;justify-content:flex-end">' +
-        '<a class="oy8-btn oy8-btn-sm" href="#/psychometrics">فتح لوحة القياس النفسي والإحصائي ←</a>' +
-      '</div>';
+      (isOyounAdmin() ? '<div style="margin-top:10px;display:flex;justify-content:flex-end"><a class="oy8-btn oy8-btn-sm" href="#/psychometrics">لوحة الإدارة التحليلية ←</a></div>' : '');
 
     var leg2 = host.querySelector ? host.querySelector('.oyr-legacy') : null;
     if (leg2 && leg2.parentElement === host) host.insertBefore(box, leg2); else host.appendChild(box);
@@ -18247,7 +18259,7 @@ body.light .oy98-input, body.light .oy98-select {
     card.innerHTML =
       '<div class="oy98-head">' +
         '<h3 class="oy98-title">🧠 إشارات القياس النفسي المرتبطة بالخطة</h3>' +
-        '<a class="oy8-btn oy8-btn-sm" href="#/psychometrics">لوحة القياس النفسي</a>' +
+        '<a class="oy8-btn oy8-btn-sm" href="#/intelligence">مركز الذكاء المتكامل</a>' +
       '</div>' +
       '<div class="oy98-kpis">' +
         '<div class="oy98-kpi"><small>القدرة العامة (EAP θ)</small><strong>' + (sig.eap_overall.sufficient ? (sig.eap_overall.theta + ' ± ' + sig.eap_overall.se) : 'غير كافٍ') + '</strong><small>' + (sig.eap_overall.sufficient ? esc(sig.eap_overall.interpretation_ar) : 'يلزم 5+ إجابات') + '</small></div>' +
@@ -18264,7 +18276,8 @@ body.light .oy98-input, body.light .oy98-select {
 
   /* 3. Link in #/about / Settings */
   function mountAboutLink() {
-    var h = location.hash || '';
+    if (!isOyounAdmin()) return;
+    var h = (location.hash || '').split('?')[0];
     if (h !== '#/about' && h !== '#/settings') return;
     if (document.getElementById('oy98-about-entry')) return;
     var host = document.querySelector('#app .oy6-page') || document.getElementById('app');
@@ -18274,7 +18287,7 @@ body.light .oy98-input, body.light .oy98-select {
     card.className = 'oy98-card';
     card.innerHTML =
       '<div class="oy98-head">' +
-        '<h3 class="oy98-title">🔬 محرك القياس النفسي والإحصائي (v9.8.0)</h3>' +
+        '<h3 class="oy98-title">🔬 محرك القياس النفسي والإحصائي</h3>' +
         '<span class="oy98-badge">لوحة تحليلية/إدارية</span>' +
       '</div>' +
       '<p style="margin:0 0 10px;font-size:0.88rem;line-height:1.7">استعرض تحليل 2,438 سؤالًا، محاكاة 40 طالبًا افتراضيًا، مقارنة نماذج 1PL/2PL/3PL، بناء ومقارنة النماذج المتوازنة، وتقرير فحص جودة الأسئلة للقراءة فقط.</p>' +
@@ -18293,7 +18306,15 @@ body.light .oy98-input, body.light .oy98-select {
   var selectedItemId = null;
 
   function renderPsychometricsDashboard() {
-    if ((location.hash || '') !== '#/psychometrics') return;
+    var baseHash = (location.hash || '').split('?')[0];
+    if (baseHash !== '#/psychometrics') return;
+    if (!isOyounAdmin()) {
+      var appLocked = document.getElementById('app');
+      if (appLocked) {
+        appLocked.innerHTML = '<div class="oy6-page" id="oy98-locked" style="padding-bottom:96px"><div class="oy98-card" style="text-align:center;padding:28px 18px"><h2 class="oy98-title">🔒 لوحة إدارية خاصة</h2><p style="margin:10px 0 16px;font-size:0.9rem;opacity:0.86">هذه اللوحة التحليلية مخصصة لإدارة المنصة فقط، وتعمل محركاتها في الخلفية لخدمة نتائجك وخطتك الدراسية تلقائيًا.</p><a class="oy8-btn oy8-btn-gold oy8-btn-sm" href="#/">العودة للرئيسية</a></div></div>';
+      }
+      return;
+    }
     var app = document.getElementById('app');
     var eng = getEngine();
     if (!app || !eng) return;
@@ -18508,7 +18529,7 @@ body.light .oy98-input, body.light .oy98-select {
       '<div class="oy6-page" id="oy98-dashboard" style="padding-bottom:96px">' +
         '<div class="oy98-card">' +
           '<div class="oy98-head">' +
-            '<div><h2 class="oy98-title" style="font-size:1.3rem">🔬 لوحة القياس النفسي والإحصائي — OYOUN v9.8.0</h2>' +
+            '<div><h2 class="oy98-title" style="font-size:1.3rem">🔬 لوحة القياس النفسي والإحصائي</h2>' +
             '<div style="font-size:0.84rem;opacity:0.82;margin-top:4px">تحليل ومعايرة استكشافية لـ 2,438 سؤالًا مع محاكاة 40 طالبًا افتراضيًا — للقراءة والتحليل فقط دون تعديل بنكي الأسئلة</div></div>' +
             '<span class="oy98-badge">لوحة تحليلية/إدارية · تجريبي</span>' +
           '</div>' +
@@ -18557,7 +18578,7 @@ body.light .oy98-input, body.light .oy98-select {
 
   function tick() {
     try {
-      if ((location.hash || '') === '#/psychometrics') {
+      if (((location.hash || '').split('?')[0]) === '#/psychometrics') {
         renderPsychometricsDashboard();
       } else {
         mountResultsDistribution();
@@ -18572,7 +18593,7 @@ body.light .oy98-input, body.light .oy98-select {
   if (appEl && typeof MutationObserver !== 'undefined') {
     var timer = null;
     new MutationObserver(function () {
-      if ((location.hash || '') === '#/psychometrics') return;
+      if (((location.hash || '').split('?')[0]) === '#/psychometrics') return;
       clearTimeout(timer);
       timer = setTimeout(tick, 150);
     }).observe(appEl, { childList: true });
