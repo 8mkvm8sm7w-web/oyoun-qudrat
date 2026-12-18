@@ -386,92 +386,547 @@
   }
 
   /* ==================== TAB 1: DIGITAL TWIN 3D ==================== */
+  /* ============================================================================
+   * OYOUN — LIVING 3D HUMAN DIGITAL TWIN & INTERACTIVE KNOWLEDGE UNIVERSE
+   * 100% Local-First, Zero External Dependencies, Offline-Ready, RTL Arabic
+   * Dark & Light Adaptive, Reduced-Motion Fallback, Strictly Grounded in Real Data
+   * ============================================================================ */
+
+  function computeCognitiveSummary(allSkills, attempts, coreState, snap) {
+    var now = Date.now();
+    var d7 = now - 7 * 86400000;
+    var d30 = now - 30 * 86400000;
+    var hist = Array.isArray(attempts) ? attempts : [];
+    var srs = window.OyEcosystem ? window.OyEcosystem.safeReadJson('qv2.srs', {}) : {};
+    var dueBySkill = {};
+    var totalDue = 0;
+    Object.keys(srs || {}).forEach(function (qid) {
+      var card = srs[qid];
+      if (card && card.due && Number(card.due) <= now) {
+        totalDue++;
+        var sk = card.skill || (coreState && coreState.dna && coreState.dna.byId && coreState.dna.byId[qid] && coreState.dna.byId[qid].skill);
+        if (sk) dueBySkill[sk] = (dueBySkill[sk] || 0) + 1;
+      }
+    });
+
+    // Build per-skill chronological accuracy timeline + 7d/30d counters from real qv2.history
+    var timelineBySkill = {};
+    var ok7 = 0, n7 = 0, ok30 = 0, n30 = 0, okPrev30 = 0, nPrev30 = 0;
+    var recentAccs = [];
+    hist.forEach(function (att) {
+      if (!att || !Array.isArray(att.answers)) return;
+      var ts = Number(att.date || 0);
+      var attOk = 0, attN = 0;
+      att.answers.forEach(function (a) {
+        if (!a) return;
+        var isOk = !!(a.ok || a.correct);
+        attN++; if (isOk) attOk++;
+        if (ts >= d7) { n7++; if (isOk) ok7++; }
+        if (ts >= d30) { n30++; if (isOk) ok30++; }
+        else if (ts >= d30 - 30 * 86400000) { nPrev30++; if (isOk) okPrev30++; }
+        if (a.skill) {
+          if (!timelineBySkill[a.skill]) timelineBySkill[a.skill] = [];
+          timelineBySkill[a.skill].push({ ts: ts, ok: isOk ? 1 : 0 });
+        }
+      });
+      if (attN > 0) recentAccs.push(Math.round((attOk / attN) * 100));
+    });
+
+    // Stability from variance of recent session accuracies
+    var stabilityPct = null;
+    if (recentAccs.length >= 2) {
+      var mean = recentAccs.reduce(function (s, v) { return s + v; }, 0) / recentAccs.length;
+      var variance = recentAccs.reduce(function (s, v) { return s + Math.pow(v - mean, 2); }, 0) / recentAccs.length;
+      stabilityPct = Math.max(0, Math.min(100, Math.round(100 - Math.sqrt(variance) * 1.4)));
+    }
+
+    var mastered = 0, developing = 0, weak = 0, untested = 0;
+    var qOk = 0, qN = 0, vOk = 0, vN = 0, totalAns = 0, totalOk = 0;
+    var enriched = allSkills.map(function (sk) {
+      var tl = timelineBySkill[sk.id] || [];
+      var nA = sk.nAns || tl.length || 0;
+      var okA = tl.length ? tl.reduce(function (s, x) { return s + x.ok; }, 0) : (sk.acc != null ? Math.round((sk.acc / 100) * nA) : 0);
+      var accVal = nA >= 3 ? Math.round((okA / nA) * 100) : null;
+      totalAns += nA; totalOk += okA;
+      if (sk.section === 'quant') { qN += nA; qOk += okA; } else { vN += nA; vOk += okA; }
+
+      var stKey = 'untested', stIcon = '○', stLabel = 'لم يُقيّم بعد', stCol = '#94a3b8';
+      var confAr = 'غير كافية (أقل من 3 إجابات)';
+      if (nA >= 5 && accVal >= 80) {
+        stKey = 'mastered'; stIcon = '✓'; stLabel = 'متقن'; stCol = '#22c55e'; mastered++;
+        confAr = nA >= 15 ? 'مرتفعة (عينة كبيرة)' : 'متوسطة إلى مرتفعة';
+      } else if (nA >= 3 && accVal >= 55) {
+        stKey = 'developing'; stIcon = '◐'; stLabel = 'قيد التطوير'; stCol = '#D6AE63'; developing++;
+        confAr = nA >= 10 ? 'متوسطة' : 'أولية (تتحسن بالمزيد من الإجابات)';
+      } else if (nA >= 3 && accVal < 55) {
+        stKey = 'weak'; stIcon = '⚠'; stLabel = 'يحتاج تحسين'; stCol = '#f97316'; weak++;
+        confAr = nA >= 10 ? 'متوسطة' : 'أولية (تتحسن بالمزيد من الإجابات)';
+      } else {
+        untested++;
+      }
+
+      // Compute rolling accuracy points (max 8 points) for sparkline
+      var spark = [];
+      if (tl.length >= 2) {
+        var step = Math.max(1, Math.floor(tl.length / 8));
+        var runOk = 0;
+        for (var i = 0; i < tl.length; i++) {
+          runOk += tl[i].ok;
+          if ((i + 1) % step === 0 || i === tl.length - 1) {
+            spark.push(Math.round((runOk / (i + 1)) * 100));
+          }
+        }
+      }
+
+      var dueCnt = dueBySkill[sk.id] || (sk.dueRisk ? 1 : 0);
+      return Object.assign({}, sk, {
+        nAns: nA,
+        acc: accVal,
+        statusKey: stKey,
+        statusIcon: stIcon,
+        statusAr: stLabel,
+        col: stCol,
+        confidenceAr: confAr,
+        dueCount: dueCnt,
+        sparkline: spark
+      });
+    });
+
+    var overallMastery = totalAns >= 5 ? Math.round((totalOk / totalAns) * 100) : null;
+    var quantAcc = qN >= 3 ? Math.round((qOk / qN) * 100) : null;
+    var verbalAcc = vN >= 3 ? Math.round((vOk / vN) * 100) : null;
+    var acc7 = n7 >= 3 ? Math.round((ok7 / n7) * 100) : null;
+    var acc30 = n30 >= 3 ? Math.round((ok30 / n30) * 100) : null;
+    var prev30 = nPrev30 >= 3 ? Math.round((okPrev30 / nPrev30) * 100) : null;
+    var delta30 = (acc30 != null && prev30 != null) ? (acc30 - prev30) : null;
+
+    var strongestDomain = (quantAcc == null && verbalAcc == null) ? 'بانتظار التشخيص' : (quantAcc != null && (verbalAcc == null || quantAcc >= verbalAcc) ? 'القسم الكمي' : 'القسم اللفظي');
+    var weakestDomain = (quantAcc == null && verbalAcc == null) ? 'بانتظار التشخيص' : (quantAcc != null && (verbalAcc == null || quantAcc < verbalAcc) ? 'القسم الكمي' : 'القسم اللفظي');
+
+    // Pick next recommended skill (priority: due reviews -> weak -> developing -> untested foundation)
+    var recSkill = enriched.find(function (s) { return s.dueCount > 0; })
+      || enriched.find(function (s) { return s.statusKey === 'weak'; })
+      || enriched.find(function (s) { return s.statusKey === 'developing'; })
+      || enriched[0];
+
+    // Multi-dimensional 4-stage Living Twin Evolution (scientifically gated!)
+    var stageNum = 1, stageTitle = 'مرحلة التأسيس والاكتشاف', stageDesc = 'البيانات ما تزال محدودة؛ أكمل 5 إجابات حقيقية على الأقل لبدء تطور التوأم وبناء هالتك المعرفية.';
+    var stageReason = 'العينة الفعلية الحالية (' + totalAns + ' إجابة) دون الحد الأدنى للانتقال إلى مرحلة البناء.';
+    if (totalAns >= 30 && overallMastery >= 83 && mastered >= 3) {
+      stageNum = 4; stageTitle = 'مرحلة الإتقان المتقدم';
+      stageDesc = 'اكتمال الدرع المعرفي الملكي وتوهّج الكوكبة المتقنة مع استقرار عالٍ عبر المجالات.';
+      stageReason = 'تحقيق إتقان عام ' + overallMastery + '% مع ' + mastered + ' مهارات متقنة وعينة ' + totalAns + ' إجابة حقيقية.';
+    } else if (totalAns >= 15 && overallMastery >= 65) {
+      stageNum = 3; stageTitle = 'مرحلة التمكّن والاستقرار';
+      stageDesc = 'ظهور خطوط الطاقة الهندسية وتعدد الحلقات المدارية المرتبطة بإتقانك الفعلي واستقرار أدائك.';
+      stageReason = 'بلوغ إتقان عام ' + overallMastery + '% عبر ' + totalAns + ' إجابة حقيقية' + (stabilityPct != null ? (' واستقرار ' + stabilityPct + '%') : '') + '.';
+    } else if (totalAns >= 5 && overallMastery >= 45) {
+      stageNum = 2; stageTitle = 'مرحلة البناء والانطلاق';
+      stageDesc = 'توهّج نواة الصدر الذهبية وتشكّل أول حلقة مدارية لمهاراتك مع بدء رسم بصمتك المعرفية.';
+      stageReason = 'تجاوز حد التشخيص (' + totalAns + ' إجابة حقيقية) بإتقان مبدئي ' + overallMastery + '%.';
+    } else if (totalAns >= 5) {
+      stageNum = 1; stageTitle = 'مرحلة التأسيس وتقوية الأساس';
+      stageDesc = 'بدأت بياناتك بالظهور، والتوأم يركز الآن على إضاءة الفجوات الأساسية لرفع مستواك سريعًا.';
+      stageReason = 'توفر ' + totalAns + ' إجابة حقيقية بإتقان ' + overallMastery + '% — التركيز على بناء الأساس أولًا.';
+    }
+
+    return {
+      skills: enriched,
+      totalAns: totalAns,
+      overallMastery: overallMastery,
+      mastered: mastered,
+      developing: developing,
+      weak: weak,
+      untested: untested,
+      quantAcc: quantAcc,
+      verbalAcc: verbalAcc,
+      qN: qN,
+      vN: vN,
+      acc7: acc7,
+      n7: n7,
+      acc30: acc30,
+      n30: n30,
+      delta30: delta30,
+      totalDue: totalDue || (snap && snap.twin && snap.twin.due_reviews_count) || 0,
+      stabilityPct: stabilityPct,
+      strongestDomain: strongestDomain,
+      weakestDomain: weakestDomain,
+      recSkill: recSkill,
+      stageNum: stageNum,
+      stageTitle: stageTitle,
+      stageDesc: stageDesc,
+      stageReason: stageReason,
+      confidenceAr: totalAns >= 20 ? 'ثقة مرتفعة' : (totalAns >= 5 ? 'ثقة متوسطة' : 'بيانات غير كافية بعد')
+    };
+  }
+
+  function renderSparklineSvg(points, col) {
+    if (!points || points.length < 2) {
+      return '<div style="font-size:0.76rem;color:var(--nd-muted);padding:6px 0">تحتاج محاولتين على الأقل في هذه المهارة لرسم منحنى التطور الزمني.</div>';
+    }
+    var w = 220, h = 54, pad = 6;
+    var coords = points.map(function (v, i) {
+      var x = pad + (i / (points.length - 1)) * (w - pad * 2);
+      var y = h - pad - (Math.max(0, Math.min(100, v)) / 100) * (h - pad * 2);
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;max-width:260px;height:54px;display:block;margin-top:4px" role="img" aria-label="رسم تطور دقة المهارة عبر الزمن">' +
+      '<line x1="6" y1="27" x2="214" y2="27" stroke="rgba(148,163,184,0.22)" stroke-dasharray="3 3"/>' +
+      '<polyline fill="none" stroke="' + col + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + coords + '"/>' +
+      points.map(function (v, i) {
+        var x = pad + (i / (points.length - 1)) * (w - pad * 2);
+        var y = h - pad - (Math.max(0, Math.min(100, v)) / 100) * (h - pad * 2);
+        return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3" fill="' + col + '"/>';
+      }).join('') +
+    '</svg>';
+  }
+
+  function renderCognitiveBannerHtml(sum) {
+    var qPct = sum.quantAcc != null ? sum.quantAcc : 0;
+    var vPct = sum.verbalAcc != null ? sum.verbalAcc : 0;
+    return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-bottom:12px">' +
+      '<div class="oynd-card" style="padding:10px 12px;border-color:rgba(214,174,99,0.45)">' +
+        '<div style="font-size:0.74rem;color:var(--nd-muted)">مستوى الإتقان العام</div>' +
+        '<div style="font-size:1.35rem;font-weight:900;color:var(--nd-gold)">' + (sum.overallMastery != null ? (sum.overallMastery + '%') : 'قيد التأسيس') + '</div>' +
+        '<div style="font-size:0.71rem;color:var(--nd-muted)">' + esc(sum.confidenceAr) + ' (' + sum.totalAns + ' إجابة)</div>' +
+      '</div>' +
+      '<div class="oynd-card" style="padding:10px 12px">' +
+        '<div style="font-size:0.74rem;color:var(--nd-muted)">توزيع المهارات</div>' +
+        '<div style="font-size:0.84rem;font-weight:800;margin-top:3px"><span style="color:#22c55e">✓ ' + sum.mastered + ' متقنة</span> · <span style="color:#D6AE63">◐ ' + sum.developing + ' تطوير</span></div>' +
+        '<div style="font-size:0.74rem;color:var(--nd-muted)"><span style="color:#f97316">⚠ ' + sum.weak + ' تحسين</span> · <span>○ ' + sum.untested + ' لم تُقيّم</span></div>' +
+      '</div>' +
+      '<div class="oynd-card" style="padding:10px 12px">' +
+        '<div style="font-size:0.74rem;color:var(--nd-muted)">الأداء (7 أيام / 30 يومًا)</div>' +
+        '<div style="font-size:0.95rem;font-weight:800;margin-top:3px">' + (sum.acc7 != null ? (sum.acc7 + '%') : '—') + ' <span style="color:var(--nd-muted);font-weight:500">/</span> ' + (sum.acc30 != null ? (sum.acc30 + '%') : '—') + '</div>' +
+        '<div style="font-size:0.71rem;color:var(--nd-muted)">' + (sum.delta30 != null ? ('التغيّر الشهري: ' + (sum.delta30 >= 0 ? '+' : '') + sum.delta30 + '%') : ('المراجعات المستحقة: ' + sum.totalDue)) + '</div>' +
+      '</div>' +
+      '<div class="oynd-card" style="padding:10px 12px">' +
+        '<div style="font-size:0.74rem;color:var(--nd-muted)">توازن الكمي واللفظي</div>' +
+        '<div style="font-size:0.76rem;margin-top:4px;display:flex;justify-content:space-between"><span>الكمي</span><b>' + (sum.quantAcc != null ? (sum.quantAcc + '%') : '—') + '</b></div>' +
+        '<div style="height:5px;border-radius:99px;background:var(--nd-grid);overflow:hidden;margin:2px 0 5px"><div style="height:100%;width:' + qPct + '%;background:#38bdf8"></div></div>' +
+        '<div style="font-size:0.76rem;display:flex;justify-content:space-between"><span>اللفظي</span><b>' + (sum.verbalAcc != null ? (sum.verbalAcc + '%') : '—') + '</b></div>' +
+        '<div style="height:5px;border-radius:99px;background:var(--nd-grid);overflow:hidden;margin-top:2px"><div style="height:100%;width:' + vPct + '%;background:#D6AE63"></div></div>' +
+      '</div>' +
+      '<div class="oynd-card" style="padding:10px 12px">' +
+        '<div style="font-size:0.74rem;color:var(--nd-muted)">المهارة المقترحة الآن</div>' +
+        '<div style="font-size:0.86rem;font-weight:800;color:var(--nd-gold);margin-top:3px">' + esc(sum.recSkill ? sum.recSkill.name : '—') + '</div>' +
+        '<div style="font-size:0.71rem;color:var(--nd-muted)">الأقوى: ' + esc(sum.strongestDomain) + '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* ==================== 3D SHADED ARTICULATED FUTURISTIC HUMANOID RENDERER ==================== */
+  function drawLivingHumanoid3D(ctx, proj, w, h, isLight, hits, sum, previewStage, selSkillId, tSec) {
+    var stg = previewStage || sum.stageNum;
+    var breath = Math.sin(tSec * 2.1) * 2.6;
+    var sway = Math.sin(tSec * 1.1) * 1.4;
+    var goldMain = isLight ? '#B88A34' : '#D6AE63';
+    var goldBright = isLight ? '#D6AE63' : '#F3D28B';
+    var suitDark = isLight ? '#1E3156' : '#162542';
+    var suitMid = isLight ? '#2C4470' : '#24375C';
+    var suitEdge = isLight ? '#3B598C' : '#3A5485';
+    var cyanGlow = isLight ? '#0284C7' : '#38BDF8';
+    var amberAlert = '#F59E0B';
+
+    // 1. Holographic Royal Pedestal Base (3 concentric projected ellipses)
+    var pedY = 104;
+    for (var ring = 0; ring < 3; ring++) {
+      var rr = 58 + ring * 24;
+      ctx.beginPath();
+      for (var a = 0; a <= 48; a++) {
+        var ang = (a / 48) * Math.PI * 2;
+        var pt = proj(Math.cos(ang) * rr, pedY, Math.sin(ang) * rr, w, h);
+        if (a === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
+      }
+      ctx.strokeStyle = ring === 0 ? goldMain : (ring === 1 ? 'rgba(56,189,248,0.35)' : 'rgba(214,174,99,0.18)');
+      ctx.lineWidth = ring === 0 ? 2 : 1;
+      ctx.stroke();
+    }
+
+    // 2. Stage 3 & 4 Cinematic Geometric Energy Wings behind humanoid
+    if (stg >= 3) {
+      var wingCount = stg === 4 ? 4 : 2;
+      for (var side = -1; side <= 1; side += 2) {
+        for (var wi = 0; wi < wingCount; wi++) {
+          var p0 = proj(side * 16, -24 + wi * 10 + breath, -12, w, h);
+          var p1 = proj(side * (62 + wi * 16), -54 - wi * 8 + breath, -26 - wi * 6, w, h);
+          var p2 = proj(side * (44 + wi * 12), 14 + wi * 6 + breath, -20, w, h);
+          ctx.beginPath();
+          ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.closePath();
+          ctx.fillStyle = stg === 4 ? 'rgba(214,174,99,0.13)' : 'rgba(56,189,248,0.10)';
+          ctx.fill();
+          ctx.strokeStyle = stg === 4 ? 'rgba(214,174,99,0.52)' : 'rgba(56,189,248,0.38)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // 3. Helper to draw a shaded 3D capsule segment between two 3D points
+    function drawCapsule(ax, ay, az, bx, by, bz, rA, rB, fillCol, strokeCol) {
+      var pa = proj(ax, ay, az, w, h);
+      var pb = proj(bx, by, bz, w, h);
+      var rad = Math.max(2, ((rA + rB) * 0.5) * ((pa.scale + pb.scale) * 0.5));
+      return {
+        z: (pa.z + pb.z) * 0.5,
+        draw: function () {
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy); ctx.lineTo(pb.sx, pb.sy);
+          ctx.strokeStyle = strokeCol; ctx.lineWidth = rad * 2 + 2; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy); ctx.lineTo(pb.sx, pb.sy);
+          ctx.strokeStyle = fillCol; ctx.lineWidth = rad * 2; ctx.stroke();
+          // Subtle inner highlight line for 3D cylindrical volume
+          ctx.beginPath(); ctx.moveTo(pa.sx - rad * 0.22, pa.sy); ctx.lineTo(pb.sx - rad * 0.22, pb.sy);
+          ctx.strokeStyle = 'rgba(234,240,248,0.18)'; ctx.lineWidth = Math.max(1, rad * 0.35); ctx.stroke();
+          ctx.restore();
+        }
+      };
+    }
+
+    function drawSphere(x, y, z, r, cInner, cOuter, glowCol) {
+      var p = proj(x, y, z, w, h);
+      var sr = Math.max(3, r * p.scale);
+      return {
+        z: p.z,
+        draw: function () {
+          ctx.save();
+          if (glowCol) {
+            ctx.shadowColor = glowCol;
+            ctx.shadowBlur = 14;
+          }
+          var g = ctx.createRadialGradient(p.sx - sr * 0.3, p.sy - sr * 0.3, sr * 0.1, p.sx, p.sy, sr);
+          g.addColorStop(0, cInner);
+          g.addColorStop(1, cOuter);
+          ctx.beginPath(); ctx.arc(p.sx, p.sy, sr, 0, Math.PI * 2);
+          ctx.fillStyle = g; ctx.fill();
+          ctx.restore();
+        }
+      };
+    }
+
+    // 4. Construct Z-Sorted Articulated Humanoid Body Parts
+    var parts = [];
+    // Legs (grounded heroic stance)
+    parts.push(drawCapsule(-13, 30, 0, -17, 68, 4, 7.5, 6.2, suitDark, suitEdge));
+    parts.push(drawCapsule(-17, 68, 4, -19, 100, 0, 6.0, 5.0, suitMid, suitEdge));
+    parts.push(drawCapsule(13, 30, 0, 17, 68, -4, 7.5, 6.2, suitDark, suitEdge));
+    parts.push(drawCapsule(17, 68, -4, 19, 100, 2, 6.0, 5.0, suitMid, suitEdge));
+    // Knee joints
+    parts.push(drawSphere(-17, 68, 4, 5.5, goldBright, suitDark, stg >= 2 ? goldMain : null));
+    parts.push(drawSphere(17, 68, -4, 5.5, goldBright, suitDark, stg >= 2 ? goldMain : null));
+    // Pelvis & Torso (sculpted athletic V-taper)
+    parts.push(drawCapsule(0, 28, 0, sway, -24 + breath, 0, 14, 21, suitMid, stg >= 2 ? goldMain : suitEdge));
+    parts.push(drawCapsule(-14 + sway, -22 + breath, 0, 14 + sway, -22 + breath, 0, 11, 11, suitDark, stg >= 2 ? goldMain : suitEdge));
+    // Arms (natural calm pose, slight breathing lift)
+    parts.push(drawCapsule(-25 + sway, -20 + breath, 0, -34 + sway, 10 + breath * 1.1, 6, 6.2, 5.2, suitDark, suitEdge));
+    parts.push(drawCapsule(-34 + sway, 10 + breath * 1.1, 6, -28 + sway, 34 + breath * 0.8, 14, 5.0, 4.2, suitMid, stg >= 3 ? goldMain : suitEdge));
+    parts.push(drawCapsule(25 + sway, -20 + breath, 0, 34 + sway, 10 + breath * 1.1, -4, 6.2, 5.2, suitDark, suitEdge));
+    parts.push(drawCapsule(34 + sway, 10 + breath * 1.1, -4, 29 + sway, 34 + breath * 0.8, 8, 5.0, 4.2, suitMid, stg >= 3 ? goldMain : suitEdge));
+    // Shoulder pauldrons (evolve from Stage 2+)
+    if (stg >= 2) {
+      parts.push(drawSphere(-26 + sway, -24 + breath, 0, 8.5, goldBright, suitDark, goldMain));
+      parts.push(drawSphere(26 + sway, -24 + breath, 0, 8.5, goldBright, suitDark, goldMain));
+    }
+    // Neck & Sculpted Futuristic Head + Glowing Visor
+    parts.push(drawCapsule(sway, -32 + breath, 0, sway, -44 + breath, 0, 5.8, 5.4, suitDark, suitEdge));
+    parts.push(drawSphere(sway, -57 + breath, 0, 15.5, suitEdge, '#0B1426', stg >= 3 ? goldMain : cyanGlow));
+    // Glowing Visor Band across front of head
+    parts.push(drawCapsule(-9 + sway, -58 + breath, 12.5, 9 + sway, -58 + breath, 12.5, 3.0, 3.0, stg >= 3 ? goldBright : cyanGlow, goldMain));
+    // Chest OYOUN Energy Core (scales & brightens with real mastery)
+    var coreR = 5.5 + stg * 1.3;
+    parts.push(drawSphere(sway, -10 + breath, 15, coreR, '#FFFFFF', stg >= 2 ? goldMain : cyanGlow, stg >= 2 ? goldBright : cyanGlow));
+    // Stage 4 Royal Cognitive Halo above head
+    if (stg >= 4) {
+      var haloP = proj(sway, -80 + breath, 0, w, h);
+      parts.push({
+        z: haloP.z,
+        draw: function () {
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(haloP.sx, haloP.sy, 22 * haloP.scale, 6 * haloP.scale, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = goldBright; ctx.lineWidth = 2.4;
+          ctx.shadowColor = goldBright; ctx.shadowBlur = 14;
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+    }
+
+    // 5. Orbiting Clickable Skill Constellation Nodes around the Humanoid
+    var orbitR = 112;
+    var orbitY = -12;
+    // Draw subtle orbital ring
+    ctx.beginPath();
+    for (var oa = 0; oa <= 60; oa++) {
+      var oang = (oa / 60) * Math.PI * 2;
+      var opt = proj(Math.cos(oang) * orbitR, orbitY + Math.sin(oang * 2) * 14, Math.sin(oang) * orbitR, w, h);
+      if (oa === 0) ctx.moveTo(opt.sx, opt.sy); else ctx.lineTo(opt.sx, opt.sy);
+    }
+    ctx.strokeStyle = sum.totalDue > 0 ? 'rgba(245,158,11,0.36)' : 'rgba(214,174,99,0.28)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    sum.skills.forEach(function (sk, idx) {
+      var ang = (idx / Math.max(1, sum.skills.length)) * Math.PI * 2 + tSec * 0.14;
+      var ox = Math.cos(ang) * orbitR;
+      var oz = Math.sin(ang) * orbitR;
+      var oy = orbitY + Math.sin(ang * 2) * 18;
+      var p = proj(ox, oy, oz, w, h);
+      var isSel = sk.id === selSkillId;
+      var rad = (isSel ? 9 : 6.2) * p.scale;
+      hits.push({ id: sk.id, sx: p.sx, sy: p.sy, r: Math.max(12, rad + 4), data: sk });
+      parts.push({
+        z: p.z,
+        draw: function () {
+          ctx.save();
+          if (sk.statusKey === 'mastered' || isSel) {
+            ctx.shadowColor = sk.col; ctx.shadowBlur = isSel ? 16 : 9;
+          }
+          ctx.beginPath(); ctx.arc(p.sx, p.sy, rad, 0, Math.PI * 2);
+          ctx.fillStyle = sk.col; ctx.fill();
+          ctx.strokeStyle = isSel ? '#FFFFFF' : (isLight ? '#101B32' : '#EAF0F8');
+          ctx.lineWidth = isSel ? 2.2 : 1;
+          ctx.stroke();
+          if (sk.dueCount > 0) {
+            ctx.beginPath(); ctx.arc(p.sx, p.sy, rad + 4, 0, Math.PI * 2);
+            ctx.strokeStyle = amberAlert; ctx.lineWidth = 1.4; ctx.setLineDash([3, 2]); ctx.stroke();
+          }
+          // Only render crisp label for front-hemisphere or selected node to prevent clutter!
+          if (isSel || p.z < 20) {
+            ctx.font = (isSel ? 'bold 11px ' : '10px ') + 'system-ui, sans-serif';
+            var lbl = sk.statusIcon + ' ' + sk.name;
+            var tw = ctx.measureText(lbl).width + 10;
+            var lx = Math.max(tw / 2 + 6, Math.min(w - tw / 2 - 6, p.sx));
+            var ly = p.sy - rad - 10;
+            ctx.fillStyle = isLight ? 'rgba(255,255,255,0.88)' : 'rgba(16,27,50,0.84)';
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(lx - tw / 2, ly - 9, tw, 17, 6) : ctx.rect(lx - tw / 2, ly - 9, tw, 17);
+            ctx.fill();
+            ctx.fillStyle = isSel ? goldBright : (isLight ? '#101B32' : '#EAF0F8');
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(lbl, lx, ly);
+          }
+          ctx.restore();
+        }
+      });
+    });
+
+    // Painter's algorithm (back to front)
+    parts.sort(function (a, b) { return b.z - a.z; });
+    parts.forEach(function (part) { part.draw(); });
+  }
+
+  /* ==================== TAB 1: OYOUN LIVING 3D DIGITAL TWIN ==================== */
   function renderDigitalTwinView(coreState, snap, attempts) {
-    var twin = snap.twin || {};
+    var allSkills = buildSkillNodes(coreState, snap);
+    var sum = computeCognitiveSummary(allSkills, attempts, coreState, snap);
+    var selSk = sum.skills.find(function (s) { return s.id === state.selSkillId; }) || sum.recSkill || sum.skills[0];
+    var previewStg = state.twinPreviewStage || null;
+    var activeStg = previewStg || sum.stageNum;
     var rd = snap.readiness || {};
-    var skills = buildSkillNodes(coreState, snap);
-    var selSk = skills.find(function (s) { return s.id === state.selSkillId; }) || skills[0];
-    var webglSupported = detectWebGL();
-    var modeBtns = [
-      { id: 'overview', lbl: 'نظرة عامة' },
-      { id: 'skill', lbl: 'المهارات' },
-      { id: 'growth', lbl: 'تطورك' },
-      { id: 'prediction', lbl: 'التوقعات' },
-      { id: 'whatif', lbl: 'تجربة سيناريو' }
+    var twin = snap.twin || {};
+    var dna = (window.OyFuturePhase2 && window.OyFuturePhase2.buildKnowledgeDNA) ? window.OyFuturePhase2.buildKnowledgeDNA() : null;
+    var snaps = window.OyInfinityCore ? window.OyInfinityCore.getTwinSnapshots() : [];
+
+    var stageMeta = [
+      { n: 1, title: '1. التأسيس', req: 'البداية (< 5 إجابات أو < 45%)' },
+      { n: 2, title: '2. البناء', req: '≥ 5 إجابات وإتقان ≥ 45%' },
+      { n: 3, title: '3. التمكّن', req: '≥ 15 إجابة وإتقان ≥ 65%' },
+      { n: 4, title: '4. الإتقان المتقدم', req: '≥ 30 إجابة وإتقان ≥ 83%' }
     ];
 
-    var modeCard = '';
-    if (state.twinMode === 'whatif') {
-      var fl = window.OyFuture.FlightSimulator.simulate(snap, state.flightA.min, state.flightA.days, state.flightA.adh);
-      var sc = fl.scenarios[1] || fl.scenarios[0];
-      modeCard =
-        '<div class="oynd-card"><h4>🧪 تجربة سيناريو افتراضي (لا يؤثر على نتائجك)</h4>' +
-        '<div class="oynd-slider-row">' +
-          '<label class="oynd-slider">دقائق/يوم: <b>' + state.flightA.min + '</b><input type="range" id="nd-wi-min" min="15" max="180" step="5" value="' + state.flightA.min + '"/></label>' +
-          '<label class="oynd-slider">الأيام: <b>' + state.flightA.days + '</b><input type="range" id="nd-wi-days" min="7" max="120" value="' + state.flightA.days + '"/></label>' +
-        '</div>' +
-        '<div>التوقع المشروط: <b>' + (sc ? sc.projected_score_mid : '—') + '</b> (' + esc(fl.confidence_ar) + ') — لا يعدّل سجلك الحقيقي.</div></div>';
-    } else if (state.twinMode === 'growth') {
-      var gr = window.OyCore.GrowthTracker ? window.OyCore.GrowthTracker.analyze(attempts, coreState) : { valid_eap_points: 0, verdict_ar: 'بيانات غير كافية' };
-      modeCard = '<div class="oynd-card"><h4>📈 تطور مستواك عبر الزمن</h4>' +
-        '<div>المحاولات المؤهلة: <b>' + gr.valid_eap_points + '</b> · Δθ: <b>' + (gr.delta_theta != null ? gr.delta_theta : '—') + '</b></div>' +
-        '<div style="margin-top:4px">' + esc(gr.verdict_ar) + '</div></div>';
-    } else if (state.twinMode === 'prediction') {
-      var unc = window.OyFuture.UncertaintyMap.build(snap);
-      modeCard = '<div class="oynd-card"><h4>🎯 التوقعات مع عدم اليقين</h4>' +
-        unc.entries.map(function (e) { return '<div style="margin:4px 0"><b>' + esc(e.metric_ar) + ':</b> ' + esc(e.estimate) + ' (' + esc(e.uncertainty) + ')</div>'; }).join('') +
+    var compareHtml = '';
+    if (snaps.length) {
+      var prev = snaps[0];
+      var dRead = (rd.score != null && prev.readiness != null) ? (rd.score - prev.readiness) : null;
+      compareHtml =
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font-size:0.79rem">' +
+          '<div style="padding:8px;border-radius:10px;background:rgba(148,163,184,0.08);border:1px solid var(--nd-border)">' +
+            '<div style="color:var(--nd-muted)">اللقطة السابقة (' + new Date(prev.ts).toLocaleDateString('ar-SA') + ')</div>' +
+            '<div>العينة: <b>' + (prev.answers || 0) + ' إجابة</b></div>' +
+            '<div>الجاهزية: <b>' + (prev.readiness != null ? (prev.readiness + '/100') : '—') + '</b></div>' +
+          '</div>' +
+          '<div style="padding:8px;border-radius:10px;background:rgba(214,174,99,0.10);border:1px solid var(--nd-gold)">' +
+            '<div style="color:var(--nd-gold)">الحالة الحالية الآن</div>' +
+            '<div>العينة: <b>' + sum.totalAns + ' إجابة</b></div>' +
+            '<div>الجاهزية: <b>' + (rd.score != null ? (rd.score + '/100') : 'بانتظار التشخيص') + '</b>' + (dRead != null ? (' (' + (dRead >= 0 ? '+' : '') + dRead + ')') : '') + '</div>' +
+          '</div>' +
         '</div>';
+    } else {
+      compareHtml = '<div style="margin-top:6px;font-size:0.79rem;color:var(--nd-muted)">احفظ لقطة اليوم لمقارنة تطور شخصيتك ومهاراتك بعد أسبوع أو شهر بأرقام حقيقية.</div>';
+    }
+    var recentEvts = (Array.isArray(attempts) ? attempts : []).slice(-4).reverse();
+    if (recentEvts.length) {
+      compareHtml += '<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--nd-grid)"><div style="font-size:0.78rem;font-weight:800;margin-bottom:4px">📌 آخر الأحداث التعليمية المؤثرة في التوأم:</div>' +
+        recentEvts.map(function (ev) {
+          var dt = ev.date ? new Date(ev.date).toLocaleDateString('ar-SA') : 'جلسة';
+          var sc = ev.score != null ? (ev.score + '%') : '—';
+          var cnt = Array.isArray(ev.answers) ? ev.answers.length : (ev.total || 0);
+          return '<div style="font-size:0.75rem;padding:3px 0;display:flex;justify-content:space-between;border-bottom:1px dashed var(--nd-grid)"><span>' + esc(dt) + ' · ' + cnt + ' أسئلة</span><b style="color:var(--nd-gold)">' + esc(sc) + '</b></div>';
+        }).join('') + '</div>';
     }
 
     var html =
-      '<div class="oynd-chips">' +
-        modeBtns.map(function (m) {
-          return '<button type="button" class="oynd-btn' + (state.twinMode === m.id ? ' active' : '') + '" data-tmode="' + m.id + '">' + esc(m.lbl) + '</button>';
-        }).join('') +
-        '<button type="button" class="oynd-btn" id="nd-3d-zin">تكبير +</button>' +
-        '<button type="button" class="oynd-btn" id="nd-3d-zout">تصغير −</button>' +
-        '<button type="button" class="oynd-btn" id="nd-3d-reset">إعادة التدوير ↻</button>' +
+      renderCognitiveBannerHtml(sum) +
+      '<div class="oynd-chips" style="justify-content:space-between;align-items:center">' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+          '<button type="button" class="oynd-btn gold" data-ndtab="twin">👤 التوأم الرقمي الحي</button>' +
+          '<button type="button" class="oynd-btn" data-ndtab="universe">🌌 افتح الكون المعرفي ←</button>' +
+          '<button type="button" class="oynd-btn" id="nd-3d-zin">تكبير +</button>' +
+          '<button type="button" class="oynd-btn" id="nd-3d-zout">تصغير −</button>' +
+          '<button type="button" class="oynd-btn" id="nd-3d-reset">إعادة التدوير ↻</button>' +
+        '</div>' +
+        '<span class="oynd-chip" style="border-color:var(--nd-gold);color:var(--nd-gold)">المرحلة الفعلية: ' + esc(sum.stageTitle) + '</span>' +
       '</div>' +
       '<div class="oynd-workspace">' +
-        '<div class="oynd-stage" id="nd-twin-stage">' +
-          '<canvas id="nd-twin-canvas" aria-label="نموذج التوأم الرقمي ثلاثي الأبعاد"></canvas>' +
+        '<div class="oynd-stage" id="nd-twin-stage" style="min-height:460px">' +
+          '<canvas id="nd-twin-canvas" style="height:460px" aria-label="التوأم الرقمي البشري ثلاثي الأبعاد لعيون"></canvas>' +
           '<div class="oynd-stage-hud">' +
-            '<span class="oynd-hud-pill">اسحب لتدوير المجسم · مرّر للتقريب</span>' +
-            '<span class="oynd-hud-pill">العينة الفعلية: ' + (twin.total_answers || 0) + ' إجابة · ' + esc(twin.data_quality_ar || 'مبدئية') + '</span>' +
+            '<span class="oynd-hud-pill">اسحب 360° لاستكشاف التوأم · اضغط أي كوكب مهارة</span>' +
+            '<span class="oynd-hud-pill">' + (previewStg ? ('معاينة المرحلة ' + previewStg + ' (غير فعلي)') : ('مستوى فعلي · العينة: ' + sum.totalAns + ' إجابة')) + '</span>' +
           '</div>' +
         '</div>' +
         '<div class="oynd-side">' +
-          '<div class="oynd-card">' +
-            '<h4>💠 حالة التوأم الفعلية</h4>' +
+          '<div class="oynd-card" style="border-color:var(--nd-gold)">' +
+            '<h4>✨ حالة التوأم الحي: ' + esc(sum.stageTitle) + '</h4>' +
+            '<div style="font-size:0.83rem;margin-bottom:6px">' + esc(sum.stageDesc) + '</div>' +
+            '<div style="font-size:0.78rem;color:var(--nd-gold);margin-bottom:8px"><b>سبب المظهر الحالي:</b> ' + esc(sum.stageReason) + '</div>' +
             '<div class="oynd-chips">' +
-              '<span class="oynd-chip">θ: ' + (twin.theta_overall != null ? twin.theta_overall : 'غير كافٍ') + '</span>' +
-              '<span class="oynd-chip">SE: ' + (twin.se_overall != null ? twin.se_overall : '—') + '</span>' +
-              '<span class="oynd-chip">الجاهزية: ' + (rd.score != null ? (rd.score + '/100') : 'بانتظار التشخيص') + '</span>' +
-              '<span class="oynd-chip">مراجعات مستحقة: ' + (twin.due_reviews_count || 0) + '</span>' +
+              '<span class="oynd-chip">مستوى القدرة المقدّر: ' + (twin.theta_overall != null ? Number(twin.theta_overall).toFixed(2) : 'بانتظار 5 إجابات') + '</span>' +
+              '<span class="oynd-chip">الثقة: ' + esc(sum.confidenceAr) + '</span>' +
+              '<span class="oynd-chip">الاستقرار: ' + (sum.stabilityPct != null ? (sum.stabilityPct + '%') : '—') + '</span>' +
+              '<span class="oynd-chip">مراجعات الذاكرة المستحقة: ' + sum.totalDue + '</span>' +
             '</div>' +
+            (dna && dna.archetype_ar ? ('<div style="font-size:0.78rem;color:var(--nd-muted);margin-top:4px">🧬 البصمة المعرفية: <b>' + esc(dna.archetype_ar) + '</b></div>') : '') +
           '</div>' +
-          modeCard +
+          '<div class="oynd-card">' +
+            '<h4>🧬 مراحل تطور التوأم (مرتبطة بالبيانات الفعلية)</h4>' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0">' +
+              '<button type="button" class="oynd-btn' + (!previewStg ? ' gold' : '') + '" data-tstage="0" style="font-size:0.75rem;padding:4px 9px">حالتي الفعلية (' + sum.stageNum + ')</button>' +
+              stageMeta.map(function (st) {
+                return '<button type="button" class="oynd-btn' + (previewStg === st.n ? ' gold' : '') + '" data-tstage="' + st.n + '" style="font-size:0.75rem;padding:4px 9px" title="' + esc(st.req) + '">' + esc(st.title) + '</button>';
+              }).join('') +
+            '</div>' +
+            '<div style="font-size:0.75rem;color:var(--nd-muted)">' + (previewStg ? ('معاينة شكل المرحلة ' + previewStg + ' فقط — لا تغيّر مستواك الحقيقي.') : 'يتطور مظهر التوأم وبيئته تلقائيًا عند تحقيق شروط كل مرحلة من إجاباتك الفعلية.') + '</div>' +
+          '</div>' +
           '<div class="oynd-card" id="nd-twin-inspector">' +
-            '<h4>🔍 النقطة المحددة: ' + esc(selSk ? selSk.name : '—') + '</h4>' +
+            '<h4>🔍 المهارة المحددة في المدار: ' + esc(selSk ? selSk.name : '—') + '</h4>' +
             (selSk ? (
-              '<div>القسم: <b>' + (selSk.section === 'quant' ? 'الكمي' : 'اللفظي') + '</b> · الحالة: <b style="color:' + selSk.col + '">' + esc(selSk.statusAr) + '</b></div>' +
-              '<div>أسئلة البنك: <b>' + selSk.bankCount + '</b> · إجاباتك: <b>' + selSk.nAns + '</b>' + (selSk.acc != null ? (' · الدقة: <b>' + selSk.acc + '%</b>') : '') + '</div>' +
-              (selSk.dueRisk ? '<div style="color:#f59e0b;margin-top:4px">⚠️ هذه المهارة تحتاج مراجعة قريبًا لتثبيتها في الذاكرة.</div>' : '') +
-              '<div style="margin-top:8px"><a class="oynd-btn gold" href="#/practice">تدريب مركّز على المهارة ←</a></div>'
+              '<div>المجال: <b>' + (selSk.section === 'quant' ? 'الكمي' : 'اللفظي') + '</b> · الحالة: <b style="color:' + selSk.col + '">' + selSk.statusIcon + ' ' + esc(selSk.statusAr) + '</b></div>' +
+              '<div>إجاباتك: <b>' + selSk.nAns + '</b> من <b>' + selSk.bankCount + '</b> سؤال' + (selSk.acc != null ? (' · الدقة: <b>' + selSk.acc + '%</b>') : ' · الدقة: بانتظار 3 إجابات') + '</div>' +
+              (selSk.dueCount > 0 ? '<div style="color:#f59e0b;margin-top:4px">🔔 تنبيه الذاكرة: توجد ' + selSk.dueCount + ' بطاقة مراجعة مستحقة في هذه المهارة.</div>' : '') +
+              '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">' +
+                '<button type="button" class="oynd-btn gold" data-trainskill="' + esc(selSk.id) + '">ابدأ تدريبًا مركّزًا على ' + esc(selSk.name) + ' ←</button>' +
+                '<button type="button" class="oynd-btn" data-ndtab="universe">عرضها في الكون المعرفي</button>' +
+              '</div>'
             ) : '') +
           '</div>' +
           '<div class="oynd-card" id="inf-twin-compare">' +
-            '<h4>🕒 مقارنة تقدمك مع لقطات سابقة</h4>' +
+            '<h4>🕒 سجل التطور الزمني والمقارنة</h4>' +
             '<button type="button" class="oynd-btn gold" id="inf-save-tsnap">حفظ لقطة حالة حالية 📸</button>' +
-            (function(){
-              var snaps = window.OyInfinityCore ? window.OyInfinityCore.getTwinSnapshots() : [];
-              if (!snaps.length) return '<div style="margin-top:6px;font-size:0.8rem;color:var(--nd-muted)">احفظ لقطة اليوم لمقارنتها لاحقًا بتقدمك المستقبلي.</div>';
-              var prev = snaps[0];
-              var dTh = (twin.theta_overall != null && prev.theta != null) ? (twin.theta_overall - prev.theta).toFixed(3) : '—';
-              return '<div style="margin-top:6px;font-size:0.81rem">آخر لقطة (' + esc(prev.label) + '): θ=' + (prev.theta != null ? prev.theta : '—') + ' · الجاهزية=' + (prev.readiness != null ? prev.readiness : '—') + ' · <b>Δθ: ' + dTh + '</b></div>';
-            })() +
+            compareHtml +
           '</div>' +
-          '<div class="oynd-disclaimer">ℹ️ تنبيه علمي: النموذج ثلاثي الأبعاد هو تمثيل بصري تفاعلي لحالتك التعليمية والبيانات المتاحة فقط، وليس قياسًا عصبيًا أو نفسيًا حقيقيًا.</div>' +
         '</div>' +
       '</div>';
 
@@ -480,159 +935,121 @@
       mount: function () {
         var canvas = document.getElementById('nd-twin-canvas');
         if (!canvas) return;
+        var tStart = Date.now();
         active3D = create3DViewport(canvas, {
-          initRotY: 0.45, initRotX: 0.28, initZoom: 1.0,
+          initRotY: 0.28, initRotX: 0.14, initZoom: 1.08,
           onHit: function (id) { state.selSkillId = id; renderAll(); },
           render: function (ctx, proj, w, h, isLight, hits) {
-            // Draw Dual Orbital Rings (Quant & Verbal)
-            [
-              { r: 128, tilt: 0.35, col: 'rgba(56,189,248,0.45)', lbl: 'الكمي' },
-              { r: 158, tilt: -0.35, col: 'rgba(214,174,99,0.45)', lbl: 'اللفظي' }
-            ].forEach(function (ring) {
-              ctx.beginPath();
-              for (var a = 0; a <= Math.PI * 2 + 0.1; a += 0.14) {
-                var px = Math.cos(a) * ring.r;
-                var py = Math.sin(a) * ring.r * Math.sin(ring.tilt);
-                var pz = Math.sin(a) * ring.r * Math.cos(ring.tilt);
-                var p = proj(px, py, pz, w, h);
-                if (a === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
-              }
-              ctx.strokeStyle = ring.col;
-              ctx.lineWidth = 1.6;
-              ctx.stroke();
-            });
-
-            // Central Glassmorphic Octahedron Core (represents overall Digital Twin state)
-            var coreScale = 44 + Math.min(20, ((rd.score || 40) / 100) * 20);
-            var verts = [
-              [0, -coreScale, 0], [coreScale, 0, 0], [0, 0, coreScale],
-              [-coreScale, 0, 0], [0, 0, -coreScale], [0, coreScale, 0]
-            ].map(function (v) { return proj(v[0], v[1], v[2], w, h); });
-            var faces = [[0,1,2],[0,2,3],[0,3,4],[0,4,1],[5,2,1],[5,3,2],[5,4,3],[5,1,4]];
-            faces.sort(function (f1, f2) {
-              var z1 = (verts[f1[0]].z + verts[f1[1]].z + verts[f1[2]].z) / 3;
-              var z2 = (verts[f2[0]].z + verts[f2[1]].z + verts[f2[2]].z) / 3;
-              return z2 - z1;
-            });
-            faces.forEach(function (f, fi) {
-              ctx.beginPath();
-              ctx.moveTo(verts[f[0]].sx, verts[f[0]].sy);
-              ctx.lineTo(verts[f[1]].sx, verts[f[1]].sy);
-              ctx.lineTo(verts[f[2]].sx, verts[f[2]].sy);
-              ctx.closePath();
-              ctx.fillStyle = state.twinMode === 'whatif'
-                ? 'rgba(214,174,99,' + (0.14 + (fi % 3) * 0.06) + ')'
-                : 'rgba(56,189,248,' + (0.14 + (fi % 3) * 0.06) + ')';
-              ctx.fill();
-              ctx.strokeStyle = state.twinMode === 'whatif' ? 'rgba(214,174,99,0.75)' : 'rgba(214,174,99,0.55)';
-              ctx.lineWidth = 1.3;
-              ctx.stroke();
-            });
-
-            // Orbiting 3D Skill Hotspots (Helical vertical spread + screen-space label de-collision)
-            var nodes3D = skills.map(function (sk, i) {
-              var ang = (i / Math.max(1, skills.length)) * Math.PI * 2 + 0.35;
-              var rad = sk.section === 'quant' ? 132 : 166;
-              var ySpread = ((i % 4) - 1.5) * 34;
-              var yOff = state.twinMode === 'growth' ? ((sk.acc || 50) - 50) * 1.5 : ySpread;
-              var p = proj(Math.cos(ang) * rad, yOff, Math.sin(ang) * rad, w, h);
-              return { sk: sk, p: p };
-            }).sort(function (a, b) { return b.p.z - a.p.z; });
-
-            var centerP = proj(0, 0, 0, w, h);
-            var placedLabels = [];
-            function canPlaceLabel(lx, ly, lw) {
-              for (var j = 0; j < placedLabels.length; j++) {
-                var o = placedLabels[j];
-                if (Math.abs(lx - o.x) < (lw + o.w) * 0.52 && Math.abs(ly - o.y) < 17) return false;
-              }
-              placedLabels.push({ x: lx, y: ly, w: lw });
-              return true;
-            }
-            nodes3D.forEach(function (item) {
-              var sk = item.sk, p = item.p;
-              var r = Math.max(6, Math.min(13, (5.5 + Math.sqrt(sk.bankCount) * 0.22) * p.scale));
-              var isSel = selSk && selSk.id === sk.id;
-              ctx.beginPath(); ctx.moveTo(centerP.sx, centerP.sy); ctx.lineTo(p.sx, p.sy);
-              ctx.strokeStyle = isSel ? 'rgba(214,174,99,0.8)' : 'rgba(148,163,184,0.16)';
-              ctx.lineWidth = isSel ? 1.8 : 1; ctx.stroke();
-
-              if (isSel || sk.dueRisk || state.twinMode === 'prediction') {
-                ctx.beginPath(); ctx.arc(p.sx, p.sy, r + 5, 0, Math.PI * 2);
-                ctx.strokeStyle = isSel ? '#D6AE63' : (sk.dueRisk ? '#f59e0b' : 'rgba(56,189,248,0.45)');
-                ctx.lineWidth = 1.8; ctx.stroke();
-              }
-              ctx.beginPath(); ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
-              ctx.fillStyle = sk.col; ctx.fill();
-              ctx.strokeStyle = isLight ? '#101B32' : '#EAF0F8'; ctx.lineWidth = 1.2; ctx.stroke();
-
-              var lx = Math.max(48, Math.min(w - 48, p.sx));
-              var ly = p.sy - r - 7;
-              var lw = sk.name.length * 6.5 + 14;
-              if (isSel || ((state.twinMode === 'skill' || p.z < 40) && canPlaceLabel(lx, ly, lw))) {
-                ctx.fillStyle = isLight ? 'rgba(255,255,255,0.82)' : 'rgba(16,27,50,0.78)';
-                ctx.fillRect(lx - lw / 2, ly - 11, lw, 15);
-                ctx.fillStyle = isSel ? '#D6AE63' : (isLight ? '#101B32' : '#EAF0F8');
-                ctx.font = (isSel ? '800 ' : '700 ') + '10px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(sk.name, lx, ly);
-              }
-              hits.push({ id: sk.id, sx: p.sx, sy: p.sy, r: r, data: sk });
-            });
+            var tSec = (Date.now() - tStart) / 1000;
+            drawLivingHumanoid3D(ctx, proj, w, h, isLight, hits, sum, activeStg, selSk ? selSk.id : null, tSec);
           }
+        });
+        document.querySelectorAll('[data-tstage]').forEach(function (b) {
+          b.onclick = function () {
+            var v = Number(b.getAttribute('data-tstage')) || 0;
+            state.twinPreviewStage = v > 0 ? v : null;
+            renderAll();
+          };
         });
       }
     };
   }
 
-  /* ==================== TAB 2: SKILL UNIVERSE 3D ==================== */
+  /* ==================== TAB 2: OYOUN INTERACTIVE KNOWLEDGE UNIVERSE ==================== */
   function renderSkillUniverseView(coreState, snap) {
+    var attempts = getAttempts();
     var allSkills = buildSkillNodes(coreState, snap);
-    var skills = state.uniDomain === 'all' ? allSkills : allSkills.filter(function (s) { return s.section === state.uniDomain; });
+    var sum = computeCognitiveSummary(allSkills, attempts, coreState, snap);
     var edges = (window.OyCore.SkillGraph && window.OyCore.SkillGraph.edges) || [];
-    var selSk = skills.find(function (s) { return s.id === state.selSkillId; }) || skills[0];
+    var stFilter = state.uniStatusFilter || 'all';
+    var skills = sum.skills.filter(function (s) {
+      if (state.uniDomain !== 'all' && s.section !== state.uniDomain) return false;
+      if (stFilter === 'due') return s.dueCount > 0;
+      if (stFilter !== 'all' && s.statusKey !== stFilter) return false;
+      return true;
+    });
+    if (!skills.length) skills = sum.skills.slice();
+
+    var selSk = sum.skills.find(function (s) { return s.id === state.selSkillId; }) || skills[0];
     var prereqs = selSk ? edges.filter(function (e) { return e.to === selSk.id; }) : [];
     var dependents = selSk ? edges.filter(function (e) { return e.from === selSk.id; }) : [];
-    var nameById = {};
-    allSkills.forEach(function (s) { nameById[s.id] = s.name; });
+    var byId = {};
+    sum.skills.forEach(function (s) { byId[s.id] = s; });
+
+    // Compute tier depth (0 = foundation, 1 = intermediate, 2 = advanced) for clean hierarchy
+    var tierOf = {};
+    sum.skills.forEach(function (s) {
+      var pCnt = edges.filter(function (e) { return e.to === s.id; }).length;
+      tierOf[s.id] = pCnt === 0 ? 0 : (pCnt === 1 ? 1 : 2);
+    });
+
+    // Future Path impact note for selected skill
+    var fpImpact = (selSk && selSk.statusKey === 'weak')
+      ? 'إغلاق فجوة هذه المهارة يرفع منحنى مسار المستقبل والجاهزية العامة بأعلى أثر مباشر.'
+      : (selSk && selSk.dueCount > 0
+        ? 'مراجعة بطاقات هذه المهارة الآن تمنع تراجع ثبات الذاكرة وتحافظ على مسارك المتوقع.'
+        : 'التدريب المنتظم في هذه المهارة يفتح المهارات المتقدمة المرتبطة بها في رحلة الإتقان.');
 
     var html =
-      '<div class="oynd-chips">' +
-        [['all', 'الكل (' + allSkills.length + ')'], ['quant', 'مجموعة الكمي'], ['verbal', 'مجموعة اللفظي']].map(function (d) {
-          return '<button type="button" class="oynd-btn' + (state.uniDomain === d[0] ? ' active' : '') + '" data-udom="' + d[0] + '">' + esc(d[1]) + '</button>';
+      renderCognitiveBannerHtml(sum) +
+      '<div class="oynd-chips" style="align-items:center">' +
+        [['all', 'الكل (' + sum.skills.length + ')'], ['quant', 'الكمي'], ['verbal', 'اللفظي']].map(function (d) {
+          return '<button type="button" class="oynd-btn' + (state.uniDomain === d[0] ? ' gold' : '') + '" data-udom="' + d[0] + '">' + esc(d[1]) + '</button>';
         }).join('') +
-        '<button type="button" class="oynd-btn" id="nd-3d-zin">تكبير +</button>' +
-        '<button type="button" class="oynd-btn" id="nd-3d-zout">تصغير −</button>' +
-        '<span class="oynd-chip" style="color:#22c55e">● متقن</span>' +
-        '<span class="oynd-chip" style="color:#f97316">● يحتاج تطوير</span>' +
-        '<span class="oynd-chip" style="color:#94a3b8">● بيانات غير كافية</span>' +
+        [['all', 'كل الحالات'], ['mastered', '✓ متقن'], ['developing', '◐ تطوير'], ['weak', '⚠ تحسين'], ['untested', '○ لم يُقيّم'], ['due', '🔔 مراجعة']].map(function (sf) {
+          return '<button type="button" class="oynd-btn' + (stFilter === sf[0] ? ' active' : '') + '" data-ustf="' + sf[0] + '" style="font-size:0.76rem;padding:5px 9px">' + esc(sf[1]) + '</button>';
+        }).join('') +
+        '<button type="button" class="oynd-btn" id="ku-zoom-in">تكبير +</button>' +
+        '<button type="button" class="oynd-btn" id="ku-zoom-out">تصغير −</button>' +
+        '<button type="button" class="oynd-btn" id="ku-reset-view">عرض كامل ↻</button>' +
+        '<button type="button" class="oynd-btn" data-ndtab="twin">👤 العودة للتوأم</button>' +
       '</div>' +
       '<div class="oynd-workspace">' +
-        '<div class="oynd-stage">' +
-          '<canvas id="nd-uni-canvas" aria-label="الكون المعرفي ثلاثي الأبعاد للمهارات"></canvas>' +
-          '<div class="oynd-stage-hud"><span class="oynd-hud-pill">🌌 استكشف الكون المعرفي · ' + skills.length + ' مهارة · ' + edges.length + ' علاقة اعتماد</span></div>' +
+        '<div class="oynd-stage" style="min-height:480px">' +
+          '<canvas id="nd-uni-canvas" style="height:480px" aria-label="الكون المعرفي التفاعلي وخريطة المهارات"></canvas>' +
+          '<div class="oynd-stage-hud">' +
+            '<span class="oynd-hud-pill">🌌 اسحب لتحريك الخريطة · مرّر للتكبير · اضغط أي كوكب مهارة</span>' +
+            '<span class="oynd-hud-pill">الأساسيات أسفل ← المتقدمة أعلى · ' + skills.length + ' مهارة</span>' +
+          '</div>' +
         '</div>' +
         '<div class="oynd-side">' +
-          '<div class="oynd-card" id="nd-uni-inspector">' +
-            '<h4>🪐 تفاصيل المهارة: ' + esc(selSk ? selSk.name : '—') + '</h4>' +
+          '<div class="oynd-card" id="nd-uni-inspector" style="border-color:var(--nd-gold)">' +
+            '<h4>🪐 ' + esc(selSk ? selSk.name : '—') + '</h4>' +
             (selSk ? (
-              '<div>المجال: <b>' + (selSk.section === 'quant' ? 'الكمي' : 'اللفظي') + '</b> · عدد أسئلة البنك: <b>' + selSk.bankCount + '</b></div>' +
-              '<div>الحالة: <b style="color:' + selSk.col + '">' + esc(selSk.statusAr) + '</b> (' + selSk.nAns + ' إجابة فعلية)</div>' +
-              '<div style="margin-top:8px"><b>المهارات السابقة المطلوبة قبلها:</b><br>' +
-                (prereqs.length ? prereqs.map(function (e) { return '• ' + esc(nameById[e.from] || e.from) + ' (' + esc(e.type || 'اعتماد') + ')'; }).join('<br>') : 'مهارة تأسيسية (لا تتطلب مهارة سابقة)') +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' +
+                '<span class="oynd-chip">' + (selSk.section === 'quant' ? 'المجال: الكمي' : 'المجال: اللفظي') + '</span>' +
+                '<span class="oynd-chip" style="border-color:' + selSk.col + ';color:' + selSk.col + '">' + selSk.statusIcon + ' ' + esc(selSk.statusAr) + '</span>' +
+                (selSk.dueCount > 0 ? '<span class="oynd-chip" style="border-color:#f59e0b;color:#f59e0b">🔔 ' + selSk.dueCount + ' مراجعة مستحقة</span>' : '') +
               '</div>' +
-              '<div style="margin-top:8px"><b>المهارات التي تعتمد عليها:</b><br>' +
-                (dependents.length ? dependents.map(function (e) { return '• ' + esc(nameById[e.to] || e.to); }).join('<br>') : 'مهارة طرفية متقدمة') +
+              '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:0.8rem;margin-bottom:8px">' +
+                '<div style="padding:7px;border-radius:9px;background:rgba(148,163,184,0.08)">أسئلة البنك: <b>' + selSk.bankCount + '</b></div>' +
+                '<div style="padding:7px;border-radius:9px;background:rgba(148,163,184,0.08)">إجاباتك الفعلية: <b>' + selSk.nAns + '</b></div>' +
+                '<div style="padding:7px;border-radius:9px;background:rgba(148,163,184,0.08)">نسبة الصحة: <b>' + (selSk.acc != null ? (selSk.acc + '%') : 'بانتظار 3 إجابات') + '</b></div>' +
+                '<div style="padding:7px;border-radius:9px;background:rgba(148,163,184,0.08)">الثقة: <b>' + esc(selSk.confidenceAr) + '</b></div>' +
               '</div>' +
-              (function(){
-                if (!selSk || !window.OyInfinityCore) return '';
-                var u = window.OyInfinityCore.getUnifiedState();
-                var path = window.OyInfinityCore.findLearningPath(selSk.id, u);
-                return '<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--nd-grid)"><b>🧭 أقصر مسار مقترح لإتقان هذه المهارة:</b><div style="font-size:0.8rem;margin-top:4px">' +
-                  path.steps.map(function(st, idx){ return (idx+1) + '. ' + esc(st.name) + (st.mastered ? ' ✓' : ' ○'); }).join(' ← ') +
-                '</div></div>';
-              })() +
-              '<div style="margin-top:10px"><a class="oynd-btn gold" href="#/practice">ابدأ تدريبًا على هذه المهارة ←</a></div>'
+              '<div style="margin:6px 0"><b style="font-size:0.8rem">📈 تطور المهارة عبر الزمن:</b>' + renderSparklineSvg(selSk.sparkline, selSk.col) + '</div>' +
+              '<div style="margin-top:8px"><b style="font-size:0.8rem">⬅ المهارات السابقة المطلوبة (اضغط للانتقال):</b><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">' +
+                (prereqs.length
+                  ? prereqs.map(function (e) {
+                      var ps = byId[e.from];
+                      return '<button type="button" class="oynd-btn" data-jumpskill="' + esc(e.from) + '" style="font-size:0.75rem;padding:4px 8px">' + (ps ? ps.statusIcon : '○') + ' ' + esc(ps ? ps.name : e.from) + '</button>';
+                    }).join('')
+                  : '<span style="font-size:0.78rem;color:var(--nd-muted)">مهارة تأسيسية (نقطة بداية)</span>') +
+              '</div></div>' +
+              '<div style="margin-top:8px"><b style="font-size:0.8rem">➡ المهارات التي تفتح بعدها (اضغط للانتقال):</b><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">' +
+                (dependents.length
+                  ? dependents.map(function (e) {
+                      var ds = byId[e.to];
+                      return '<button type="button" class="oynd-btn" data-jumpskill="' + esc(e.to) + '" style="font-size:0.75rem;padding:4px 8px">' + (ds ? ds.statusIcon : '○') + ' ' + esc(ds ? ds.name : e.to) + '</button>';
+                    }).join('')
+                  : '<span style="font-size:0.78rem;color:var(--nd-muted)">مهارة قمة متقدمة</span>') +
+              '</div></div>' +
+              '<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--nd-grid);font-size:0.8rem">' +
+                '<div><b>🎯 التوصية والأثر على مسار المستقبل:</b> ' + esc(fpImpact) + '</div>' +
+              '</div>' +
+              '<div style="margin-top:10px;display:flex;gap:7px;flex-wrap:wrap">' +
+                '<button type="button" class="oynd-btn gold" data-trainskill="' + esc(selSk.id) + '">ابدأ تدريبًا مركّزًا على ' + esc(selSk.name) + ' ←</button>' +
+              '</div>'
             ) : '') +
           '</div>' +
         '</div>' +
@@ -643,69 +1060,216 @@
       mount: function () {
         var canvas = document.getElementById('nd-uni-canvas');
         if (!canvas) return;
-        active3D = create3DViewport(canvas, {
-          initRotY: 0.3, initRotX: 0.22, initZoom: 1.0,
-          onHit: function (id) { state.selSkillId = id; renderAll(); },
-          render: function (ctx, proj, w, h, isLight, hits) {
-            var posById = {};
-            skills.forEach(function (sk, i) {
-              var clusterX = sk.section === 'quant' ? -90 : 90;
-              var ang = (i / Math.max(1, skills.length)) * Math.PI * 2 * 1.4;
-              var r = 65 + (i % 3) * 32;
-              var x = (state.uniDomain === 'all' ? clusterX : 0) + Math.cos(ang) * r;
-              var y = ((i % 5) - 2) * 36;
-              var z = Math.sin(ang) * r;
-              posById[sk.id] = { sk: sk, p: proj(x, y, z, w, h) };
-            });
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
 
-            // Draw dependency edges
-            edges.forEach(function (ed) {
-              var a = posById[ed.from], b = posById[ed.to];
-              if (!a || !b) return;
-              var hl = selSk && (ed.from === selSk.id || ed.to === selSk.id);
-              ctx.beginPath(); ctx.moveTo(a.p.sx, a.p.sy); ctx.lineTo(b.p.sx, b.p.sy);
-              ctx.strokeStyle = hl ? '#D6AE63' : (isLight ? 'rgba(16,27,50,0.16)' : 'rgba(234,240,248,0.18)');
-              ctx.lineWidth = hl ? 2.4 : 1.1; ctx.stroke();
-            });
-
-            // Draw Z-sorted stars with de-collided pill labels
-            var uniLabels = [];
-            function canPlaceUni(lx, ly, lw) {
-              for (var j = 0; j < uniLabels.length; j++) {
-                var o = uniLabels[j];
-                if (Math.abs(lx - o.x) < (lw + o.w) * 0.52 && Math.abs(ly - o.y) < 17) return false;
-              }
-              uniLabels.push({ x: lx, y: ly, w: lw });
-              return true;
-            }
-            Object.keys(posById).map(function (k) { return posById[k]; })
-              .sort(function (a, b) { return b.p.z - a.p.z; })
-              .forEach(function (item) {
-                var sk = item.sk, p = item.p;
-                var r = Math.max(7, Math.min(17, (5.5 + Math.sqrt(sk.bankCount) * 0.30) * p.scale));
-                var isSel = selSk && selSk.id === sk.id;
-                if (isSel) {
-                  ctx.beginPath(); ctx.arc(p.sx, p.sy, r + 6, 0, Math.PI * 2);
-                  ctx.strokeStyle = '#D6AE63'; ctx.lineWidth = 2.2; ctx.stroke();
-                }
-                ctx.beginPath(); ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
-                ctx.fillStyle = sk.col; ctx.fill();
-                ctx.strokeStyle = isLight ? '#101B32' : '#EAF0F8'; ctx.lineWidth = 1.2; ctx.stroke();
-                var lx = Math.max(48, Math.min(w - 48, p.sx));
-                var ly = p.sy - r - 7;
-                var lw = sk.name.length * 6.5 + 14;
-                if (isSel || canPlaceUni(lx, ly, lw)) {
-                  ctx.fillStyle = isLight ? 'rgba(255,255,255,0.82)' : 'rgba(16,27,50,0.80)';
-                  ctx.fillRect(lx - lw / 2, ly - 11, lw, 15);
-                  ctx.fillStyle = isSel ? '#D6AE63' : (isLight ? '#101B32' : '#EAF0F8');
-                  ctx.font = (isSel ? '800 ' : '700 ') + '10px sans-serif';
-                  ctx.textAlign = 'center';
-                  ctx.fillText(sk.name, lx, ly);
-                }
-                hits.push({ id: sk.id, sx: p.sx, sy: p.sy, r: r, data: sk });
-              });
-          }
+        // Wire status filter & jump-to-skill buttons
+        document.querySelectorAll('[data-ustf]').forEach(function (b) {
+          b.onclick = function () { state.uniStatusFilter = b.getAttribute('data-ustf'); renderAll(); };
         });
+        document.querySelectorAll('[data-jumpskill]').forEach(function (b) {
+          b.onclick = function () { state.selSkillId = b.getAttribute('data-jumpskill'); renderAll(); };
+        });
+
+        // Clean collision-free 2.5D Pan/Zoom Planetary Constellation Map
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        var panX = 0, panY = 0, zoom = 1.0, dragging = false, lx = 0, ly = 0, dist = 0;
+        var nodeHits = [];
+
+        // Arrange visible skills into clean non-overlapping tiers (bottom = foundation, top = advanced)
+        function computeLayout(w, h) {
+          var tiers = { 0: [], 1: [], 2: [] };
+          skills.forEach(function (s) {
+            var t = tierOf[s.id] != null ? tierOf[s.id] : 1;
+            tiers[t].push(s);
+          });
+          var pos = {};
+          var rowYs = { 0: h * 0.78, 1: h * 0.49, 2: h * 0.22 };
+          [0, 1, 2].forEach(function (t) {
+            var arr = tiers[t];
+            var n = arr.length;
+            arr.forEach(function (s, idx) {
+              var frac = n === 1 ? 0.5 : (0.14 + (idx / (n - 1)) * 0.72);
+              // Slight organic vertical wave so labels never collide horizontally
+              var yJitter = (idx % 2 === 0 ? -10 : 12);
+              pos[s.id] = { x: w * frac, y: rowYs[t] + yJitter, sk: s };
+            });
+          });
+          return pos;
+        }
+
+        function drawUniverse() {
+          var rect = canvas.getBoundingClientRect();
+          var w = Math.max(300, Math.round(rect.width || 680));
+          var h = Math.max(340, Math.round(rect.height || 480));
+          if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+            canvas.width = w * dpr; canvas.height = h * dpr;
+          }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          var isLight = document.body.classList.contains('light') || document.documentElement.getAttribute('data-theme') === 'light';
+
+          // Deep cosmic backdrop
+          var bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+          if (isLight) { bg.addColorStop(0, '#FFFFFF'); bg.addColorStop(1, '#DCE6F5'); }
+          else { bg.addColorStop(0, '#162747'); bg.addColorStop(1, '#080F1E'); }
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+          // Subtle tier guide bands (Foundation -> Intermediate -> Advanced)
+          var tierLabels = [
+            { y: h * 0.22, txt: 'المهارات المتقدمة' },
+            { y: h * 0.49, txt: 'المهارات الوسيطة' },
+            { y: h * 0.78, txt: 'المهارات التأسيسية' }
+          ];
+          ctx.save();
+          ctx.translate(w / 2 + panX, h / 2 + panY);
+          ctx.scale(zoom, zoom);
+          ctx.translate(-w / 2, -h / 2);
+
+          tierLabels.forEach(function (tl) {
+            ctx.beginPath(); ctx.moveTo(24, tl.y); ctx.lineTo(w - 24, tl.y);
+            ctx.strokeStyle = isLight ? 'rgba(16,27,50,0.06)' : 'rgba(214,174,99,0.08)';
+            ctx.setLineDash([4, 6]); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+            ctx.font = '10px system-ui, sans-serif';
+            ctx.fillStyle = isLight ? 'rgba(16,27,50,0.38)' : 'rgba(159,176,201,0.45)';
+            ctx.textAlign = 'right';
+            ctx.fillText(tl.txt, w - 18, tl.y - 8);
+          });
+
+          var pos = computeLayout(w, h);
+          var selId = selSk ? selSk.id : null;
+
+          // Draw curved dependency links (prerequisite = cyan, unlockable = royal gold)
+          edges.forEach(function (e) {
+            var a = pos[e.from], b = pos[e.to];
+            if (!a || !b) return;
+            var isPrereq = selId && e.to === selId;
+            var isDep = selId && e.from === selId;
+            ctx.beginPath();
+            var cx = (a.x + b.x) * 0.5;
+            var cy = (a.y + b.y) * 0.5 - 18;
+            ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(cx, cy, b.x, b.y);
+            if (isPrereq) { ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.6; }
+            else if (isDep) { ctx.strokeStyle = '#D6AE63'; ctx.lineWidth = 2.6; }
+            else { ctx.strokeStyle = isLight ? 'rgba(16,27,50,0.16)' : 'rgba(234,240,248,0.16)'; ctx.lineWidth = 1.2; }
+            ctx.stroke();
+          });
+
+          // Draw planetary skill nodes + collision-free pill labels
+          nodeHits = [];
+          skills.forEach(function (s) {
+            var p = pos[s.id];
+            if (!p) return;
+            var isSel = s.id === selId;
+            var r = isSel ? 21 : (s.statusKey === 'mastered' ? 17 : 15);
+            // Map screen coordinates for accurate hit detection under pan/zoom
+            var screenX = (p.x - w / 2) * zoom + w / 2 + panX;
+            var screenY = (p.y - h / 2) * zoom + h / 2 + panY;
+            nodeHits.push({ id: s.id, sx: screenX, sy: screenY, r: Math.max(18, r * zoom + 6) });
+
+            ctx.save();
+            // Outer halo / status ring (never color-only: dashed for untested, pulsing amber for due)
+            if (s.statusKey === 'untested') {
+              ctx.beginPath(); ctx.arc(p.x, p.y, r + 4, 0, Math.PI * 2);
+              ctx.strokeStyle = isLight ? 'rgba(71,85,105,0.45)' : 'rgba(148,163,184,0.45)';
+              ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
+            } else if (s.dueCount > 0) {
+              ctx.beginPath(); ctx.arc(p.x, p.y, r + 5, 0, Math.PI * 2);
+              ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 2; ctx.stroke();
+            } else if (s.statusKey === 'mastered' || isSel) {
+              ctx.shadowColor = s.col; ctx.shadowBlur = isSel ? 22 : 12;
+            }
+
+            // Shaded planetary sphere
+            var pg = ctx.createRadialGradient(p.x - r * 0.3, p.y - r * 0.3, r * 0.12, p.x, p.y, r);
+            pg.addColorStop(0, isSel ? '#FFF8E7' : '#EAF0F8');
+            pg.addColorStop(0.35, s.col);
+            pg.addColorStop(1, isLight ? '#1E293B' : '#0B1324');
+            ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+            ctx.fillStyle = pg; ctx.fill();
+            ctx.strokeStyle = isSel ? '#D6AE63' : (isLight ? '#101B32' : 'rgba(234,240,248,0.65)');
+            ctx.lineWidth = isSel ? 2.8 : 1.2;
+            ctx.stroke();
+
+            // Status icon inside planet (accessible non-color indicator!)
+            ctx.shadowBlur = 0;
+            ctx.font = 'bold 12px system-ui, sans-serif';
+            ctx.fillStyle = '#FFFFFF';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(s.statusIcon, p.x, p.y + 0.5);
+
+            // Crisp pill label directly below planet
+            ctx.font = (isSel ? 'bold 11.5px ' : '600 10.5px ') + 'system-ui, sans-serif';
+            var labelTxt = s.name + (s.acc != null ? (' · ' + s.acc + '%') : '');
+            var tw = ctx.measureText(labelTxt).width + 14;
+            var lx = Math.max(tw / 2 + 8, Math.min(w - tw / 2 - 8, p.x));
+            var ly = p.y + r + 15;
+            ctx.fillStyle = isSel ? (isLight ? '#101B32' : '#D6AE63') : (isLight ? 'rgba(255,255,255,0.92)' : 'rgba(16,27,50,0.90)');
+            ctx.strokeStyle = isSel ? '#D6AE63' : (isLight ? 'rgba(16,27,50,0.18)' : 'rgba(214,174,99,0.28)');
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(lx - tw / 2, ly - 10, tw, 20, 8) : ctx.rect(lx - tw / 2, ly - 10, tw, 20);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = isSel ? (isLight ? '#FFFFFF' : '#101B32') : (isLight ? '#101B32' : '#EAF0F8');
+            ctx.fillText(labelTxt, lx, ly + 0.5);
+            ctx.restore();
+          });
+          ctx.restore();
+        }
+
+        function onDown(ev) {
+          dragging = true; dist = 0;
+          var pt = ev.touches ? ev.touches[0] : ev;
+          lx = pt.clientX; ly = pt.clientY;
+        }
+        function onMove(ev) {
+          if (!dragging) return;
+          var pt = ev.touches ? ev.touches[0] : ev;
+          var dx = pt.clientX - lx, dy = pt.clientY - ly;
+          dist += Math.abs(dx) + Math.abs(dy);
+          panX += dx; panY += dy; lx = pt.clientX; ly = pt.clientY;
+          drawUniverse();
+        }
+        function onUp(ev) {
+          if (!dragging) return;
+          dragging = false;
+          if (dist < 8) {
+            var rect = canvas.getBoundingClientRect();
+            var pt = ev.changedTouches ? ev.changedTouches[0] : ev;
+            var mx = pt.clientX - rect.left, my = pt.clientY - rect.top;
+            var hit = nodeHits.find(function (n) { return Math.hypot(mx - n.sx, my - n.sy) <= n.r; });
+            if (hit) { state.selSkillId = hit.id; renderAll(); }
+          }
+        }
+        function onWheel(ev) {
+          ev.preventDefault();
+          zoom = Math.max(0.65, Math.min(1.9, zoom + (ev.deltaY < 0 ? 0.12 : -0.12)));
+          drawUniverse();
+        }
+
+        canvas.addEventListener('mousedown', onDown);
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+        canvas.addEventListener('touchstart', onDown, { passive: true });
+        canvas.addEventListener('touchmove', onMove, { passive: true });
+        canvas.addEventListener('touchend', onUp);
+        canvas.addEventListener('wheel', onWheel, { passive: false });
+
+        var zi = document.getElementById('ku-zoom-in');
+        var zo = document.getElementById('ku-zoom-out');
+        var zr = document.getElementById('ku-reset-view');
+        if (zi) zi.onclick = function () { zoom = Math.min(1.9, zoom + 0.18); drawUniverse(); };
+        if (zo) zo.onclick = function () { zoom = Math.max(0.65, zoom - 0.18); drawUniverse(); };
+        if (zr) zr.onclick = function () { panX = 0; panY = 0; zoom = 1.0; drawUniverse(); };
+
+        drawUniverse();
+        active3D = {
+          zoomBy: function (d) { zoom = Math.max(0.65, Math.min(1.9, zoom + d)); drawUniverse(); },
+          resetView: function () { panX = 0; panY = 0; zoom = 1.0; drawUniverse(); },
+          destroy: function () {
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onUp);
+          }
+        };
       }
     };
   }
@@ -2310,6 +2874,22 @@
     if (view.mount) view.mount();
 
     // Wire common controls
+    app.querySelectorAll('[data-trainskill]').forEach(function (b) {
+      b.onclick = function () {
+        var skId = b.getAttribute('data-trainskill');
+        try {
+          if (window.OyExperiencePhase3 && window.OyExperiencePhase3.createArenaSession) {
+            state.arenaSkill = skId;
+            state.arenaMode = 'verify';
+            state.tab = 'exp_arena';
+            try { history.replaceState(null, '', '#/exp/arena'); } catch (e) {}
+            renderAll();
+            return;
+          }
+        } catch (e) {}
+        location.hash = '#/practice';
+      };
+    });
     app.querySelectorAll('[data-ndtab]').forEach(function (b) {
       b.onclick = function () { var t = b.getAttribute('data-ndtab'); state.tab = t; try { history.replaceState(null, '', '#/nd/' + t); } catch (e) {} renderAll(); };
     });

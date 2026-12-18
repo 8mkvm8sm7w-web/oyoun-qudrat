@@ -1,5 +1,5 @@
 /* OYOUN — Hardened Production Service Worker (Strict Shell + Verified Persistent Bank Cache) */
-const CACHE_NAME = 'oyoun-shell-infinity-20261218-r3-hardened';
+const CACHE_NAME = 'oyoun-shell-infinity-20261218-ku-twin';
 const BANK_CACHE = 'oyoun-banks-v1';
 const SHELL_ASSETS = [
   './',
