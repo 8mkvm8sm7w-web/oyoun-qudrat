@@ -1461,56 +1461,56 @@
 
   /* ==================== TAB 6: ERROR AUTOPSY LAB (TIMELINE + PATTERN EXPLORER + REAL BANK EXPLANATIONS) ==================== */
   function renderErrorAutopsyView(coreState, snap, attempts) {
-    var diags = (snap.twin && snap.twin.recurring_errors) || [];
-    var rawBank = getRawBankById();
-    var dnaById = (coreState.dna && coreState.dna.byId) || {};
-    var missedByAtt = (attempts || []).map(function (a, i) {
-      var ans = Array.isArray(a.answers) ? a.answers : [];
-      var misses = ans.filter(function (x) { return x && !(x.ok || x.correct || x.x === true); });
-      return { idx: i + 1, label: a.date ? new Date(a.date).toLocaleDateString('ar-SA', { month: 'numeric', day: 'numeric' }) : ('م' + (i + 1)), misses: misses };
-    });
+    var report = (window.OyCore && window.OyCore.ErrorIntel) ? window.OyCore.ErrorIntel.diagnose(attempts, coreState) : { diagnoses: [], cause_distribution: [], timing_baselines: { overall: { n: 0 }, by_domain: { quant: { n: 0 }, verbal: { n: 0 } } } };
+    var tb = report.timing_baselines || { overall: {}, by_domain: { quant: {}, verbal: {} } };
+    var diags = report.diagnoses || [];
+    var dist = report.cause_distribution || [];
+    var totalDist = dist.reduce(function (s, d) { return s + d.count; }, 0) || 1;
 
-    // Error Timeline SVG
-    var W = 640, H = 175, pL = 42, pR = 20, pT = 30, pB = 28, pw = W - pL - pR, ph = H - pT - pB;
-    var maxM = Math.max.apply(null, [3].concat(missedByAtt.map(function (x) { return x.misses.length; })));
-    var timelineSvg = '<svg direction="ltr" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="الخط الزمني للأخطاء">' +
-      '<text x="' + (W - pR) + '" y="18" text-anchor="end" fill="#f97316" font-size="10.5" font-weight="700">تطور الأخطاء عبر محاولاتك</text>' +
-      (missedByAtt.length ? missedByAtt.map(function (m, i) {
-        var bw = Math.min(44, (pw / Math.max(1, missedByAtt.length)) * 0.55);
-        var cx = pL + ((i + 0.5) / missedByAtt.length) * pw;
-        var bh = (m.misses.length / maxM) * ph;
-        return '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + (pT + ph - bh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(2, bh).toFixed(1) + '" rx="5" fill="#f97316" fill-opacity="0.75"/>' +
-               '<text x="' + cx.toFixed(1) + '" y="' + (pT + ph - bh - 5).toFixed(1) + '" text-anchor="middle" fill="var(--nd-ink)" font-size="9.5" font-weight="700">' + m.misses.length + '</text>' +
-               '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="var(--nd-muted)" font-size="9.5">' + esc(m.label) + '</text>';
-      }).join('') : '<text x="320" y="96" text-anchor="middle" fill="var(--nd-muted)" font-size="11.5">لا توجد أخطاء مسجلة بعد — ستظهر الأنماط تلقائيًا عند حل الأسئلة.</text>') +
-    '</svg>';
-
-    var allMisses = [];
-    missedByAtt.forEach(function (m) { m.misses.forEach(function (x) { allMisses.push(x); }); });
-    var sampleQuestions = allMisses.slice(0, 4).map(function (m) {
-      var dna = dnaById[m.id] || {};
-      var raw = rawBank[m.id] || {};
-      var exp = raw.exp || raw.explanation || 'راجع قاعدة المهارة في بطاقة السؤال.';
-      return '<div class="oynd-card" style="margin-top:8px">' +
-        '<b>سؤال ' + esc(m.id) + ' (' + esc(dna.skill_ar || 'عام') + ')</b>' +
-        '<div style="font-size:0.82rem;margin:4px 0">' + esc((dna.stem_preview || raw.q || '').slice(0, 120)) + '</div>' +
-        '<div style="font-size:0.8rem;color:var(--nd-gold)"><b>الشرح من البنك:</b> ' + esc(String(exp).slice(0, 180)) + '</div>' +
+    var kpiHtml =
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px">' +
+        '<div class="oynd-card" style="padding:10px 12px"><div style="font-size:0.74rem;color:var(--nd-muted)">الأسئلة المحلّلة</div><div style="font-size:1.3rem;font-weight:900;color:var(--nd-gold)">' + (report.total_answers_analyzed || 0) + '</div></div>' +
+        '<div class="oynd-card" style="padding:10px 12px"><div style="font-size:0.74rem;color:var(--nd-muted)">وسيط زمن الكمي</div><div style="font-size:1.25rem;font-weight:900">' + (tb.by_domain.quant && tb.by_domain.quant.median ? (tb.by_domain.quant.median + ' ث') : '—') + '</div><div style="font-size:0.7rem;color:var(--nd-muted)">العينة: ' + ((tb.by_domain.quant && tb.by_domain.quant.n) || 0) + '</div></div>' +
+        '<div class="oynd-card" style="padding:10px 12px"><div style="font-size:0.74rem;color:var(--nd-muted)">وسيط زمن اللفظي</div><div style="font-size:1.25rem;font-weight:900">' + (tb.by_domain.verbal && tb.by_domain.verbal.median ? (tb.by_domain.verbal.median + ' ث') : '—') + '</div><div style="font-size:0.7rem;color:var(--nd-muted)">العينة: ' + ((tb.by_domain.verbal && tb.by_domain.verbal.n) || 0) + '</div></div>' +
+        '<div class="oynd-card" style="padding:10px 12px"><div style="font-size:0.74rem;color:var(--nd-muted)">المهارات المرصودة</div><div style="font-size:1.3rem;font-weight:900">' + diags.length + '</div></div>' +
       '</div>';
-    }).join('');
 
-    var html =
-      '<div class="oynd-svg-box">' + timelineSvg + '</div>' +
-      '<div class="oynd-grid2">' +
-        '<div class="oynd-card"><h4>🔬 أبرز أسباب تكرار الأخطاء</h4>' +
-          (diags.length ? diags.slice(0, 5).map(function (d) {
-            return '<div style="padding:8px 0;border-bottom:1px solid var(--nd-grid)"><b>' + esc(d.skill_ar + ' ← ' + d.likely_cause_ar) + '</b> (' + esc(d.confidence_ar) + ')<div style="font-size:0.8rem;color:var(--nd-muted)">الأدلة: ' + esc(d.evidence.join(' · ')) + '<br>التدريب العلاجي: ' + esc(d.suggested_drill) + '</div></div>';
-          }).join('') : '<div>لا توجد أخطاء متكررة كافية للتصنيف السببي (خطأ واحد لا يكفي للجزم بضعف فهم أو استعجال).</div>') +
-        '</div>' +
-        '<div class="oynd-card"><h4>📖 الأسئلة المرتبطة والشرح الأصلي من البنك</h4>' +
-          (sampleQuestions || '<div>ستظهر هنا الأسئلة التي أخطأت فيها مع شرحها الأصلي من البنك دون أي تعديل.</div>') +
-        '</div>' +
+    var pacingBanner = report.pacing_note_ar
+      ? '<div class="oynd-card" style="margin-bottom:12px;border-color:#22c55e;background:rgba(34,197,94,0.08)"><b>✓ ' + esc(report.pacing_note_ar) + '</b></div>'
+      : '';
+
+    var distHtml = '<div class="oynd-card" style="margin-bottom:12px"><h4>📊 توزيع أسباب الأخطاء المرصودة (متعدد العوامل)</h4>' +
+      (dist.length
+        ? dist.map(function (d) {
+            var pct = Math.round((d.count / totalDist) * 100);
+            return '<div style="margin:8px 0">' +
+              '<div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:4px"><b>' + esc(d.cause_ar) + '</b><span>' + d.count + ' خطأ (' + pct + '%)</span></div>' +
+              '<div style="height:8px;border-radius:99px;background:var(--nd-grid);overflow:hidden"><div style="height:100%;width:' + pct + '%;background:var(--nd-gold);border-radius:99px"></div></div>' +
+            '</div>';
+          }).join('')
+        : '<div style="font-size:0.84rem;color:var(--nd-muted)">لا توجد أخطاء كافية للتشخيص بعد — لا نصدر أي حكم قبل توفر أدلة فعلية من إجاباتك.</div>') +
       '</div>';
-    return { html: html, mount: function () {} };
+
+    var diagCards = '<div class="oynd-card"><h4>🔬 التشخيص الذكي والتوصيات العلاجية حسب المهارة</h4>' +
+      (diags.length
+        ? diags.map(function (d) {
+            var confCol = d.confidence_key === 'high' ? '#22c55e' : (d.confidence_key === 'medium' ? '#D6AE63' : '#94a3b8');
+            return '<div style="padding:12px 0;border-bottom:1px solid var(--nd-grid)">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">' +
+                '<b style="font-size:0.96rem">' + esc(d.skill_ar) + '</b>' +
+                '<span class="oynd-chip" style="border-color:' + confCol + ';color:' + confCol + '">' + esc(d.confidence_ar) + ' (' + d.supporting_observations + ' ملاحظات)</span>' +
+              '</div>' +
+              '<div style="font-size:0.84rem;margin-bottom:4px"><b>الأسباب المرجّحة:</b> ' + esc((d.causes_ar || [d.likely_cause_ar]).join(' + ')) + '</div>' +
+              '<div style="font-size:0.82rem;color:var(--nd-muted);margin-bottom:4px"><b>الملاحظة:</b> ' + esc(d.observation_ar) + '</div>' +
+              '<div style="font-size:0.82rem;margin-bottom:4px"><b>التحليل والأدلة:</b> ' + esc(d.analysis_ar) + '</div>' +
+              '<div style="font-size:0.82rem;color:var(--nd-gold);margin-bottom:4px"><b>المعالجة التعليمية:</b> ' + esc(d.recommendation_ar) + '</div>' +
+              '<div style="font-size:0.75rem;color:var(--nd-muted)">' + (d.is_confirmed ? '✓ تشخيص مؤكد نسبيًا' : '○ احتمال أولي') + ' · ' + esc(d.needed_data_ar) + '</div>' +
+            '</div>';
+          }).join('')
+        : '<div style="font-size:0.84rem;color:var(--nd-muted)">أكمل جلسة تدريبية ليبدأ التشخيص متعدد العوامل (الزمن وحده لا يُستخدم أبدًا كدليل منفرد).</div>') +
+      '</div>';
+
+    return { html: kpiHtml + pacingBanner + distHtml + diagCards, mount: function () {} };
   }
 
   /* ==================== TAB 7: ADAPTIVE STUDY PLANNER (CALENDAR / TIMELINE / WORKLOAD) ==================== */

@@ -2184,6 +2184,81 @@ input:focus, select:focus, textarea:focus {
 /* Custom checkbox accent globally */
 input[type="checkbox"], input[type="radio"] { accent-color: #D6AE63; }
 </style>
+
+<style id="oy-mobile-first-overhaul">
+/* ===== OYOUN MOBILE-FIRST TOTAL EXPERIENCE OVERHAUL (320px .. 768px + iPhone Safe Area) ===== */
+:root { --oy-safe-bottom: env(safe-area-inset-bottom, 0px); --oy-safe-top: env(safe-area-inset-top, 0px); }
+html, body { overflow-x: hidden !important; max-width: 100vw !important; }
+img, svg, canvas, table { max-width: 100%; }
+
+@media (max-width: 768px) {
+  body { padding-bottom: calc(88px + var(--oy-safe-bottom)) !important; font-size: 15px !important; }
+  #oy8-bottom-nav, .oy8-bnav { padding-bottom: var(--oy-safe-bottom) !important; min-height: 60px !important; }
+  #app { padding: 10px 10px calc(108px + var(--oy-safe-bottom)) !important; }
+
+  /* Single/clean vertical cards instead of cramped multi-column desktop grids */
+  .oy8-g5, .oy8-g3, .oy8-g2, .oy8-home-split, .oynd-grid2, .oynd-grid3, .oynd-workspace, .oyr-kpis {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  .oy8-card, .oynd-glass, .oynd-card {
+    padding: 13px 12px !important;
+    border-radius: 16px !important;
+  }
+  .oy8-kpi-val { font-size: 1.45rem !important; }
+
+  /* Mobile Exam Interface (#/session): Large readable stem, 52px touch options, sticky Confirm bar */
+  .qstem, #app .stem, #app .q-text {
+    font-size: 1.08rem !important;
+    line-height: 1.85 !important;
+    word-break: break-word !important;
+  }
+  #opts {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    grid-template-columns: 1fr !important;
+  }
+  #opts button, #opts .opt {
+    width: 100% !important;
+    min-height: 52px !important;
+    padding: 12px 14px !important;
+    font-size: 0.98rem !important;
+    line-height: 1.55 !important;
+    text-align: right !important;
+    border-radius: 14px !important;
+  }
+  .qfoot {
+    position: sticky !important;
+    bottom: calc(66px + var(--oy-safe-bottom)) !important;
+    z-index: 40 !important;
+    background: var(--bg, #101B32) !important;
+    padding: 10px 8px !important;
+    border-top: 1px solid rgba(214,174,99,0.28) !important;
+    border-radius: 12px !important;
+    display: flex !important;
+    gap: 8px !important;
+  }
+  .qfoot button { min-height: 46px !important; flex: 1 !important; font-size: 0.96rem !important; }
+
+  /* Touch-friendly buttons globally */
+  button, .oy8-btn, .oynd-btn, .o3-btn, a.oy8-btn {
+    min-height: 44px !important;
+    touch-action: manipulation;
+  }
+
+  /* Readable mobile SVG charts without horizontal scrolling */
+  .oynd-svg-box { overflow-x: hidden !important; }
+  .oynd-svg-box svg { min-height: 170px !important; width: 100% !important; height: auto !important; }
+}
+
+@media (max-width: 360px) {
+  #app { padding: 8px 6px calc(108px + var(--oy-safe-bottom)) !important; }
+  .oynd-title, h1 { font-size: 1.18rem !important; }
+  .oy8-card, .oynd-glass, .oynd-card { padding: 10px 9px !important; }
+  .oynd-btn, .oynd-tab { padding: 6px 9px !important; font-size: 0.78rem !important; }
+}
+</style>
 </head>
 <body>
 <header class="topbar"><div class="wrap">
@@ -3558,8 +3633,8 @@ new MutationObserver(function(){addAll()}).observe(APP,{childList:true});window.
           if (a.b - ths >= 0.6) add('apply_hard', 0.47 + (r != null && r > 1.2 ? 0.1 : 0), ['السؤال أصعب من مستواك المقدّر في المهارة (صعوبة ' + (Math.round(a.b * 10) / 10) + ' مقابل قدرة ' + (Math.round(ths * 10) / 10) + ')', 'دقتك في المهارة ' + pct(othAcc) + '%']);
         }
         /* استنزاف الوقت */
-        if (r != null && r > 2.2) {
-          var st = 0.5 + (othAcc != null && others.length >= 3 && othAcc < 0.5 ? 0.1 : 0), e6 = ['استغرق ' + secText(a.ms) + ' (' + (Math.round(r * 10) / 10) + '× ' + refKind + ') وانتهى بخطأ'];
+        if (r != null && r > 2.2 && (a.b == null || a.b < 0.5) && TA.slow.n >= 3 && TA.slow.acc < 0.65) {
+          var st = 0.45 + (othAcc != null && others.length >= 3 && othAcc < 0.5 ? 0.1 : 0), e6 = ['استغرق ' + secText(a.ms) + ' (' + (Math.round(r * 10) / 10) + '× ' + refKind + ') ضمن نمط متكرر من الإطالة مع انخفاض الدقة'];
           if (TA.slow.n >= 6 && TA.normal.n >= 8 && TA.slow.acc <= TA.normal.acc - 0.15) { st += 0.2; e6.push('أسئلتك الأطول من المعتاد أقل دقة (' + pct(TA.slow.acc) + '% مقابل ' + pct(TA.normal.acc) + '%): الإطالة لا تنفعك'); }
           add('time_sink', st, e6);
         }
@@ -4128,7 +4203,7 @@ new MutationObserver(function(){addAll()}).observe(APP,{childList:true});window.
     if (S.mastered.length) { h += '<div class="oyr-muted">مهارات تتقنها وتستحق الحفاظ عليها</div>' + S.mastered.map(function (s) { return '<div class="oyr-li">' + tag(s.cls === 'mastered' ? 'infer' : 'maybe') + ' <b>' + esc(sn(s.skill)) + '</b> — ' + CLS[s.cls][0] + '، دقة ' + pc(s.acc) + ' في ' + s.n + ' سؤال. حافظ عليها بمراجعة قصيرة أسبوعية.</div>'; }).join(''); }
     else h += '<div class="oyr-li">' + tag('none') + ' لا توجد مهارة وصلت إلى «جيد/متقن» بعد.</div>';
     if (S.fastCorrect.length) h += '<div class="oyr-li">' + tag('fact') + ' ' + plural(S.fastCorrect.length, 'سؤال', 'أسئلة') + ' أجبت عنها صح وبسرعة أعلى من معتادك (' + S.fastCorrect.slice(0, 3).map(function (x) { return esc(sn(x.skill)); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join('، ') + ').</div>';
-    if (S.slowCorrect.length) h += '<div class="oyr-li">' + tag('fact') + ' ' + plural(S.slowCorrect.length, 'سؤال', 'أسئلة') + ' صحيحة لكنها أخذت أكثر من 1.8× زمنك المعتاد (' + S.slowCorrect.slice(0, 3).map(function (x) { return esc(sn(x.skill)); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join('، ') + '): فكرتها عندك لكنها غير مؤتمتة بعد.</div>';
+        if (S.slowCorrect.length) h += '<div class="oyr-li">' + tag('fact') + ' ' + plural(S.slowCorrect.length, 'سؤال', 'أسئلة') + ' صحيحة استغرقت وقتًا أطول للتحقق أو لتعدد الخطوات — الإجابة صحيحة ولا توجد أدلة على مشكلة في أسلوب الحل.</div>';
     if (S.hasConf) h += '<div class="oyr-li">' + tag('fact') + ' ' + (S.luckyCorrect.length ? S.luckyCorrect.length + ' إجابات صحيحة كانت «تخمينًا» بحسب قولك: لا تحسبها إتقانًا.' : 'لا توجد إجابات صحيحة بنيت على تخمين في هذا الاختبار.') + '</div>';
     else h += '<div class="oyr-li">' + tag('none') + ' لا يمكن معرفة الإجابات الصحيحة المبنية على تخمين لأنك لم تسجّل ثقتك.</div>';
     return h;
@@ -4374,7 +4449,7 @@ function diag(rid){var rec=null;try{rec=ST.history().filter(function(r){return S
  var bad=rec.answers.filter(function(a){return !a.x});var c=el('div','card section');c.id='dgn';c.appendChild(el('h3',null,'تشخيص أخطائك'));
  if(!bad.length){c.appendChild(el('p','muted','ما غلطت في شي، ممتاز 👏'));return c}
  var k={skip:0,rush:0,slow:0,concept:0},sk={};
- bad.forEach(function(a){if(a.choice==null)k.skip++;else if(a.ms<8000)k.rush++;else if(a.ms>75000)k.slow++;else k.concept++;var q=window.CAT&&CAT.byId[a.id];if(q)sk[q.skill]=(sk[q.skill]||0)+1});
+ bad.forEach(function(a){if(a.choice==null)k.skip++;else if(a.ms>0&&a.ms<8000)k.rush++;else k.concept++;var q=window.CAT&&CAT.byId[a.id];if(q)sk[q.skill]=(sk[q.skill]||0)+1});
  var T=[['concept','🧠 ضعف في الفكرة','وقتك طبيعي بس الجواب غلط، فالمفهوم نفسه يحتاج مراجعة. افتح السؤال واضغط "اشرح لي".'],['rush','⚡ تسرّع','جاوبت بأقل من 8 ثواني. اقرأ السؤال مرتين وراجع الخيارات قبل التأكيد.'],['slow','🐢 بطء','أخذت أكثر من دقيقة وانتهى الوقت بغلط. تعلّم تستبعد الخيارات أو تقدّر بدل ما تحسب كل شي.'],['skip','⏭ تخطّي','تركت أسئلة بدون جواب. بترجع لك في مراجعة اليوم.']];
  T.forEach(function(t){if(!k[t[0]])return;var r=el('div');r.style.cssText='padding:8px 0;border-bottom:1px dashed var(--line)';var h=el('div','row');h.appendChild(el('b',null,t[1]));h.appendChild(el('span','spacer'));h.appendChild(el('span','pill bad',k[t[0]]+' سؤال'));r.appendChild(h);r.appendChild(el('div','muted small',t[2]));c.appendChild(r)});
  var top=Object.keys(sk).sort(function(a,b){return sk[b]-sk[a]})[0];if(top)c.appendChild(el('p','small','أكثر مهارة غلطت فيها: '+((window.Bank&&Bank.SKILLS&&Bank.SKILLS[top])||{name:top}).name+' ('+sk[top]+')')).style.marginTop='10px';return c}

@@ -2217,42 +2217,295 @@
     findRootCauseSkills: findRootCauseSkills
   };
 
-  /* ==================== 2. ERROR INTELLIGENCE ENGINE (10 CAUSES) ==================== */
+  /* ==================== 2. MULTI-FACTOR ERROR INTELLIGENCE ENGINE (ZERO TIME-ONLY MISDIAGNOSIS) ==================== */
   var ERROR_CAUSES = {
-    concept_gap: { ar: 'ضعف فهم المفهوم', drill: 'مراجعة القاعدة الأساسية مع 6 أمثلة محلولة متدرجة الصعوبة.' },
-    prerequisite_weakness: { ar: 'ضعف المهارة الأساسية السابقة', drill: 'العودة لتثبيت المهارة الأساسية المرتبطة في خريطة المهارات أولًا.' },
-    misread_stem: { ar: 'سوء فهم المطلوب', drill: 'تطبيق قاعدة قراءة المطلوب مرتين وتحديد الكلمات المفتاحية (ليس/غير/باستثناء).' },
-    wrong_strategy: { ar: 'اختيار استراتيجية غير مناسبة', drill: 'التدرب على اختيار أقصر طريقة حل (التجريب/التبسيط/الاستبعاد) قبل الحساب.' },
-    arithmetic_slip: { ar: 'خطأ حسابي', drill: 'تدريب سريع على التقدير الذهني والتحقق من خانة الآحاد والإشارات.' },
-    time_management: { ar: 'ضعف إدارة الوقت', drill: 'جلسة مؤقتة بحد 50 ثانية للسؤال مع قاعدة التجاوز والعودة.' },
-    rushing: { ar: 'تسرع', drill: 'فرض توقف إلزامي 5 ثوانٍ لمراجعة الاختيار قبل التأكيد.' },
-    distractor_confusion: { ar: 'ضعف في التمييز بين الخيارات', drill: 'التدرب على أسلوب الاستبعاد المنهجي ومقارنة أقرب خيارين.' },
-    guessing: { ar: 'تخمين', drill: 'خفض مستوى الصعوبة مؤقتًا وبناء الثقة بأسئلة متوسطة قبل الانتقال للصعب.' },
-    undetermined: { ar: 'سبب غير محدد', drill: 'جمع محاولات إضافية (3–5 أسئلة في نفس المهارة) لتكوين دليل كافٍ للتشخيص.' }
+    concept_gap: {
+      ar: 'ضعف الفهم',
+      remediation: 'شرح المفهوم من الأساس بأمثلة متدرجة، ثم حل 3 أسئلة تأسيسية بدون مؤقت للتأكد من الفهم.'
+    },
+    rule_application: {
+      ar: 'خطأ في تطبيق القاعدة',
+      remediation: 'توضيح موضع الخطأ في خطوات تطبيق القاعدة مع مثال محلول، ثم تدريب موجّه على تطبيقها.'
+    },
+    arithmetic_slip: {
+      ar: 'خطأ حسابي',
+      remediation: 'تحديد الخطوة الحسابية التي وقع فيها الخطأ والتدرب على التحقق السريع بالتقريب أو العكس.'
+    },
+    misread_stem: {
+      ar: 'سوء قراءة السؤال',
+      remediation: 'التدرب على استخراج المطلوب والمعطيات وتحديد الكلمات المفتاحية (مثل: غير، ما عدا، ضعف) قبل اختيار الإجابة.'
+    },
+    wrong_strategy: {
+      ar: 'ضعف الاستراتيجية',
+      remediation: 'تعلم طريقة حل أكثر ملاءمة (كالتجريب من الخيارات أو الاستبعاد المنطقي) ومقارنة البدائل في أسئلة مشابهة.'
+    },
+    vocab_gap: {
+      ar: 'ضعف الحصيلة اللغوية',
+      remediation: 'شرح المفردة والعلاقة اللفظية داخل السياق مع أمثلة متقاربة ومراجعتها عبر البطاقات المتباعدة.'
+    },
+    rushing: {
+      ar: 'التسرع',
+      remediation: 'التدرب على التمهل لقراءة جميع الخيارات الأربعة والتحقق من المعطيات قبل الضغط على تأكيد الإجابة.'
+    },
+    slow_processing: {
+      ar: 'بطء المعالجة',
+      remediation: 'التدرب المتدرج على أنماط متكررة من نفس النوع بعد تثبيت الفهم لرفع سرعة الاستدعاء دون التضحية بالدقة.'
+    },
+    naturally_longer_question: {
+      ar: 'سؤال يحتاج إلى وقت طبيعي أطول',
+      remediation: 'استمر في التدريب بثبات؛ الوقت الأطول هنا مبرّر بطبيعة السؤال أو صعوبته ولا يُعد ضعفًا في أسلوب الحل.'
+    },
+    insufficient_data: {
+      ar: 'بيانات غير كافية',
+      remediation: 'أكمل 3 إلى 5 أسئلة إضافية في نفس المهارة لتكوين أدلة كافية قبل إصدار حكم تشخيصي.'
+    }
   };
 
+  function medianOf(nums) {
+    if (!nums || !nums.length) return null;
+    var s = nums.slice().sort(function (a, b) { return a - b; });
+    var m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2);
+  }
+
+  function buildTimingBaselines(allAns) {
+    var timed = allAns.filter(function (r) { return r.sec > 0; });
+    var byDomain = { quant: [], verbal: [] };
+    var bySkill = {};
+    var byDiff = { easy: [], medium: [], hard: [] };
+    var allSecs = [];
+
+    timed.forEach(function (r) {
+      allSecs.push(r.sec);
+      if (r.dna && r.dna.section && byDomain[r.dna.section]) byDomain[r.dna.section].push(r.sec);
+      if (r.dna && r.dna.skill) {
+        if (!bySkill[r.dna.skill]) bySkill[r.dna.skill] = [];
+        bySkill[r.dna.skill].push(r.sec);
+      }
+      var band = (r.dna && r.dna.difficulty_band) || 'medium';
+      if (byDiff[band]) byDiff[band].push(r.sec);
+    });
+
+    function stat(arr) {
+      if (!arr || !arr.length) return { n: 0, mean: null, median: null };
+      var sum = arr.reduce(function (a, b) { return a + b; }, 0);
+      return { n: arr.length, mean: Math.round(sum / arr.length), median: medianOf(arr) };
+    }
+
+    var skStats = {};
+    Object.keys(bySkill).forEach(function (k) { skStats[k] = stat(bySkill[k]); });
+    return {
+      overall: stat(allSecs),
+      by_domain: { quant: stat(byDomain.quant), verbal: stat(byDomain.verbal) },
+      by_skill: skStats,
+      by_difficulty: { easy: stat(byDiff.easy), medium: stat(byDiff.medium), hard: stat(byDiff.hard) }
+    };
+  }
+
+  function getFairExpectedTime(dna, baselines) {
+    // Prefer skill-specific student baseline (when n>=3), blended with item expected_time_sec & difficulty/length adjustment
+    var itemExp = (dna && dna.expected_time_sec > 0) ? dna.expected_time_sec : (dna && dna.section === 'verbal' ? 40 : 55);
+    var diffMult = (dna && dna.difficulty_band === 'hard') ? 1.35 : ((dna && dna.difficulty_band === 'easy') ? 0.85 : 1.0);
+    var stemLen = (dna && dna.stem_preview) ? dna.stem_preview.length : 0;
+    var lenMult = stemLen >= 90 ? 1.25 : 1.0;
+    var naturalSec = Math.round(itemExp * diffMult * lenMult);
+
+    var skStat = (dna && baselines && baselines.by_skill && baselines.by_skill[dna.skill]) || null;
+    if (skStat && skStat.n >= 3 && skStat.median) {
+      return Math.max(naturalSec, Math.round((skStat.median * 0.6) + (naturalSec * 0.4)));
+    }
+    var domStat = (dna && baselines && baselines.by_domain && baselines.by_domain[dna.section]) || null;
+    if (domStat && domStat.n >= 3 && domStat.median) {
+      return Math.max(naturalSec, Math.round((domStat.median * 0.5) + (naturalSec * 0.5)));
+    }
+    return naturalSec;
+  }
+
+  /* ---- Per-Question Multi-Factor Diagnosis (Handles Correct-Slow, Hard-Long, Missing-Time, etc.) ---- */
+  function diagnoseQuestion(item, ctx) {
+    ctx = ctx || {};
+    var dna = item.dna || {};
+    var ok = !!item.ok;
+    var sec = Number(item.sec || 0);
+    var hasTime = sec > 0;
+    var baselines = ctx.baselines || { overall: { n: 0 }, by_domain: {}, by_skill: {}, by_difficulty: {} };
+    var fairSec = getFairExpectedTime(dna, baselines);
+    var isHardOrLong = (dna.difficulty_band === 'hard') || ((dna.stem_preview || '').length >= 85) || (dna.skill === 'reading' || dna.skill === 'word');
+    var skStats = ctx.skillStats || { n: 1, misses: ok ? 0 : 1, acc: ok ? 100 : 0, fastMisses: 0, slowMisses: 0 };
+
+    // Case 1: Correct Answer — NEVER diagnose as an error or strategy weakness just because time was longer!
+    if (ok) {
+      if (hasTime && sec > fairSec * 1.15) {
+        return {
+          cause_key: 'naturally_longer_question',
+          causes: ['naturally_longer_question'],
+          likely_cause_ar: ERROR_CAUSES.naturally_longer_question.ar,
+          is_problem: false,
+          confidence_key: 'medium',
+          confidence_ar: 'ثقة متوسطة',
+          is_confirmed: false,
+          supporting_observations: 1,
+          observation_ar: 'أجبت إجابة صحيحة واستغرقت ' + sec + ' ثانية (مقابل زمن مرجعي ' + fairSec + ' ثانية لهذا النوع).',
+          analysis_ar: 'إجابتك صحيحة، وهذا النوع من الأسئلة' + (isHardOrLong ? ' يتطلب عادةً خطوات إضافية أو قراءة متأنية' : ' قد يستغرق وقتًا أطول قليلًا للتحقق') + '. لا توجد أدلة على وجود مشكلة في أسلوب الحل.',
+          recommendation_ar: 'استمر في التدريب على هذا النوع، وسنراقب أداءك عبر مجموعة أسئلة متشابهة قبل إصدار أي حكم.',
+          evidence: ['الإجابة صحيحة', 'الزمن ' + sec + 'ث مقابل مرجع عادل ' + fairSec + 'ث'],
+          needed_data_ar: 'مقارنة الزمن عبر 4 أسئلة إضافية من نفس النوع والصعوبة.'
+        };
+      }
+      return {
+        cause_key: 'naturally_longer_question',
+        causes: [],
+        likely_cause_ar: 'أداء سليم',
+        is_problem: false,
+        confidence_key: skStats.n >= 5 ? 'medium' : 'low',
+        confidence_ar: skStats.n >= 5 ? 'ثقة متوسطة' : 'ثقة منخفضة',
+        is_confirmed: false,
+        supporting_observations: skStats.n,
+        observation_ar: hasTime ? ('إجابة صحيحة خلال ' + sec + ' ثانية.') : 'إجابة صحيحة (بيانات الزمن غير مكتملة).',
+        analysis_ar: 'إجابة صحيحة ومتزنة، مع مراعاة أن إجابة واحدة لا تكفي وحدها للجزم بالإتقان الكامل دون عينة كافية وصعوبات متنوعة.',
+        recommendation_ar: 'واصل التدريب عبر مستويات صعوبة متنوعة لتأكيد استقرار الإتقان.',
+        evidence: ['الإجابة صحيحة' + (hasTime ? (' في ' + sec + 'ث') : '')],
+        needed_data_ar: skStats.n < 5 ? 'إكمال 5 أسئلة على الأقل في هذه المهارة لتأكيد الإتقان.' : 'الحفاظ على الاستقرار في جلسات لاحقة.'
+      };
+    }
+
+    // Case 2: Wrong Answer — Multi-Factor Analysis (NEVER diagnose wrong_strategy or slow_processing from 1 slow question!)
+    var causes = [];
+    var evidence = [];
+
+    if (!hasTime) {
+      evidence.push('بيانات الزمن غير متوفرة لهذا السؤال؛ اعتمد التحليل على نوع المهارة والصعوبة ونمط الأخطاء فقط.');
+    }
+
+    // Check rushing (requires very fast time < 35% of fair baseline AND easy/repeated indicator)
+    if (hasTime && sec < Math.max(10, fairSec * 0.35)) {
+      causes.push('rushing');
+      evidence.push('الزمن قصير جدًا (' + sec + 'ث مقابل مرجع ' + fairSec + 'ث) مما يشير إلى تسرّع محتمل.');
+    }
+
+    // Check naturally longer hard question vs repeated slow processing
+    if (hasTime && isHardOrLong && sec >= fairSec && skStats.slowMisses < 2) {
+      causes.push('naturally_longer_question');
+      evidence.push('السؤال صعب أو متعدد الخطوات (' + sec + 'ث مقابل مرجع ' + fairSec + 'ث)؛ طول الوقت هنا طبيعي ولا يثبت بطء معالجة أو ضعف استراتيجية.');
+    } else if (hasTime && sec > fairSec * 1.45) {
+      if (skStats.slowMisses >= 2 && skStats.acc < 65) {
+        causes.push('slow_processing');
+        evidence.push('تكرر البطء (' + skStats.slowMisses + ' أخطاء بزمن مرتفع) مع انخفاض الدقة (' + skStats.acc + '%) في أسئلة متقاربة.');
+      }
+    }
+
+    // Domain & Skill semantic indicators
+    if (dna.section === 'verbal' && (dna.skill === 'analogy' || dna.skill === 'completion')) {
+      causes.push('vocab_gap');
+      evidence.push('الخطأ في مهارة لفظية تعتمد على فهم المفردة والعلاقة السياقية.');
+    } else if ((dna.stem_preview || '').length >= 85 || dna.skill === 'reading' || dna.skill === 'error') {
+      causes.push('misread_stem');
+      evidence.push('السؤال يحتوي على نص مركّب أو شرط دقيق قد يؤدي إلى سوء قراءة المطلوب.');
+    } else if (dna.skill === 'arith' && dna.difficulty_band !== 'hard') {
+      causes.push('arithmetic_slip');
+      evidence.push('الخطأ في مهارة حسابية مباشرة مما يرجّح خطأً حسابيًا أو في ترتيب العمليات.');
+    } else if (skStats.n >= 3 && skStats.acc < 55) {
+      causes.push('concept_gap');
+      evidence.push('انخفاض الدقة المتكرر (' + skStats.acc + '% عبر ' + skStats.n + ' أسئلة) يرجّح فجوة في فهم المفهوم.');
+    } else if (skStats.n >= 3 && skStats.acc >= 55 && skStats.acc < 80) {
+      causes.push('rule_application');
+      evidence.push('إلمام جزئي بالمهارة (' + skStats.acc + '%) مع تعثر في تطبيق القاعدة بدقة.');
+    }
+
+    // Insufficient data guard for isolated single miss with no strong pattern
+    if (skStats.misses <= 1 && causes.length === 0) {
+      causes = ['insufficient_data'];
+      evidence.push('خطأ واحد فقط دون نمط متكرر لا يكفي لتحديد السبب الجذري بثقة.');
+    } else if (causes.length === 0) {
+      causes = ['insufficient_data'];
+      evidence.push('الأدلة الحالية غير كافية للترجيح القطعي بين الأسباب.');
+    }
+
+    var primary = causes[0];
+    var obsCnt = Math.max(1, skStats.misses || 1);
+    var confKey = 'insufficient', confAr = 'بيانات غير كافية', isConf = false;
+    if (primary === 'insufficient_data') {
+      confKey = 'insufficient'; confAr = 'بيانات غير كافية'; isConf = false;
+    } else if (obsCnt >= 4 && skStats.n >= 6) {
+      confKey = 'high'; confAr = 'ثقة مرتفعة'; isConf = true;
+    } else if (obsCnt >= 2 && skStats.n >= 3) {
+      confKey = 'medium'; confAr = 'ثقة متوسطة'; isConf = false;
+    } else {
+      confKey = 'low'; confAr = 'ثقة منخفضة'; isConf = false;
+    }
+
+    var cInfo = ERROR_CAUSES[primary];
+    return {
+      cause_key: primary,
+      causes: causes,
+      likely_cause_ar: cInfo.ar,
+      causes_ar: causes.map(function (ck) { return (ERROR_CAUSES[ck] && ERROR_CAUSES[ck].ar) || ck; }),
+      is_problem: primary !== 'naturally_longer_question',
+      confidence_key: confKey,
+      confidence_ar: confAr,
+      is_confirmed: isConf,
+      supporting_observations: obsCnt,
+      observation_ar: 'إجابة غير صحيحة في «' + (dna.skill_ar || dna.skill || 'المهارة') + '»' + (hasTime ? (' خلال ' + sec + ' ثانية (المرجع العادل: ' + fairSec + 'ث).') : ' (دون بيانات زمن مكتملة).'),
+      analysis_ar: evidence.join(' '),
+      recommendation_ar: cInfo.remediation,
+      evidence: evidence,
+      needed_data_ar: confKey === 'high' ? 'البيانات كافية — نفّذ تدريبًا علاجيًا وأعد القياس.' : 'تحتاج ' + Math.max(2, 5 - skStats.n) + ' أسئلة إضافية في نفس المهارة لرفع دقة التشخيص.'
+    };
+  }
+
+  /* ---- Full Multi-Factor Diagnostic Engine Across Student History ---- */
   function diagnoseErrors(attempts, coreState) {
     var dnaById = (coreState && coreState.dna && coreState.dna.byId) || {};
     var allAns = [];
     var bySkill = {};
 
-    (attempts || []).forEach(function (att) {
+    var sortedAtts = (attempts || []).slice().sort(function (a, b) {
+      return Number(a.date || a.ended || 0) - Number(b.date || b.ended || 0);
+    });
+
+    sortedAtts.forEach(function (att) {
       var ts = att.date || att.ended || att.started || Date.now();
       (att.answers || []).forEach(function (a) {
         if (!a || !a.id) return;
-        var dna = dnaById[a.id];
-        if (!dna) return;
+        var dna = dnaById[a.id] || {
+          id: a.id,
+          skill: a.skill || 'general',
+          skill_ar: a.skill_ar || a.skill || 'مهارة عامة',
+          section: a.section || att.section || 'quant',
+          difficulty_band: a.difficulty_band || 'medium',
+          expected_time_sec: a.expected_time_sec || 50,
+          stem_preview: a.stem_preview || ''
+        };
         var ok = !!(a.ok || a.correct || a.x);
-        var sec = (a.ms || 0) > 0 ? Math.round(a.ms / 1000) : (a.secTime || 0);
+        var sec = (a.ms || 0) > 0 ? Math.round(a.ms / 1000) : (a.secTime > 0 ? Math.round(a.secTime) : 0);
         var rec = { id: a.id, ok: ok, sec: sec, ts: ts, dna: dna, skipped: a.choice == null && !ok };
         allAns.push(rec);
-        if (!bySkill[dna.skill]) bySkill[dna.skill] = { skill: dna.skill, skill_ar: dna.skill_ar, n: 0, ok: 0, misses: [] };
+        if (!bySkill[dna.skill]) {
+          bySkill[dna.skill] = { skill: dna.skill, skill_ar: dna.skill_ar, section: dna.section, n: 0, ok: 0, items: [], misses: [] };
+        }
         bySkill[dna.skill].n++;
+        bySkill[dna.skill].items.push(rec);
         if (ok) bySkill[dna.skill].ok++; else bySkill[dna.skill].misses.push(rec);
       });
     });
 
-    // Compute per-skill accuracy for prerequisite checks
+    var baselines = buildTimingBaselines(allAns);
+
+    // Check global accuracy-improving-with-deliberate-pacing pattern (Test Case 10)
+    var accuracyImprovingDespiteTime = false;
+    if (allAns.length >= 6) {
+      var mid = Math.floor(allAns.length / 2);
+      var firstHalf = allAns.slice(0, mid);
+      var secondHalf = allAns.slice(mid);
+      var acc1 = firstHalf.filter(function (x) { return x.ok; }).length / firstHalf.length;
+      var acc2 = secondHalf.filter(function (x) { return x.ok; }).length / secondHalf.length;
+      var t1 = medianOf(firstHalf.filter(function (x) { return x.sec > 0; }).map(function (x) { return x.sec; }));
+      var t2 = medianOf(secondHalf.filter(function (x) { return x.sec > 0; }).map(function (x) { return x.sec; }));
+      if (acc2 >= acc1 + 0.12 && t1 != null && t2 != null && t2 > t1) {
+        accuracyImprovingDespiteTime = true;
+      }
+    }
+
     var skillPerf = {};
     Object.keys(bySkill).forEach(function (sk) {
       var s = bySkill[sk];
@@ -2260,85 +2513,135 @@
     });
 
     var diagnoses = [];
+    var causeTotals = {};
     Object.keys(bySkill).forEach(function (sk) {
       var s = bySkill[sk];
-      if (!s.misses.length) return;
       var mCount = s.misses.length;
+      if (!mCount) return;
+
+      var acc = skillPerf[sk].acc;
       var easyMisses = s.misses.filter(function (m) { return m.dna.difficulty_band === 'easy'; }).length;
       var hardMisses = s.misses.filter(function (m) { return m.dna.difficulty_band === 'hard'; }).length;
-      var fastMisses = s.misses.filter(function (m) { return m.sec > 0 && m.sec < Math.max(12, m.dna.expected_time_sec * 0.35); }).length;
-      var slowMisses = s.misses.filter(function (m) { return m.sec > m.dna.expected_time_sec * 1.45; }).length;
+      var timedMisses = s.misses.filter(function (m) { return m.sec > 0; });
+      var fastMisses = timedMisses.filter(function (m) { return m.sec < Math.max(10, getFairExpectedTime(m.dna, baselines) * 0.35); }).length;
+      var slowMisses = timedMisses.filter(function (m) { return m.sec > getFairExpectedTime(m.dna, baselines) * 1.45; }).length;
+      var hardSlowMisses = timedMisses.filter(function (m) { return m.dna.difficulty_band === 'hard' && m.sec > getFairExpectedTime(m.dna, baselines) * 1.3; }).length;
       var longStemMisses = s.misses.filter(function (m) { return (m.dna.stem_preview || '').length >= 85; }).length;
       var prereqs = getPrerequisites(sk);
-      var weakPrereq = prereqs.find(function (e) { return skillPerf[e.from] && skillPerf[e.from].n >= 2 && skillPerf[e.from].acc < 65; });
+      var weakPrereq = prereqs.find(function (e) { return skillPerf[e.from] && skillPerf[e.from].n >= 3 && skillPerf[e.from].acc < 60; });
 
-      var causeKey = 'undetermined';
+      var causes = [];
       var evidence = [];
-      var conf = 'منخفضة';
+      var confKey = 'insufficient', confAr = 'بيانات غير كافية', isConf = false;
 
-      // NEVER claim certainty from a single isolated error
-      if (mCount === 1) {
-        causeKey = 'undetermined';
-        evidence.push('خطأ واحد فقط في مهارة «' + s.skill_ar + '» — لا يكفي للجزم بالسبب الجذري.');
-        conf = 'منخفضة (عينة غير كافية)';
+      // Strict small-sample guard: 1 error alone is NEVER a confident diagnosis!
+      if (mCount < 2 || s.n < 3) {
+        causes = ['insufficient_data'];
+        evidence.push('عدد الملاحظات الحالي (' + mCount + ' خطأ من ' + s.n + ' أسئلة) غير كافٍ لتحديد السبب الجذري بثقة.');
+        confKey = 'insufficient'; confAr = 'بيانات غير كافية'; isConf = false;
       } else {
-        if (fastMisses >= 2 && hardMisses >= Math.ceil(mCount * 0.5)) {
-          causeKey = 'guessing';
-          evidence.push(fastMisses + ' أخطاء بزمن سريع جدًا في أسئلة صعبة مقارنة بالزمن المتوقع.');
-          conf = fastMisses >= 3 ? 'عالية' : 'متوسطة';
-        } else if (fastMisses >= 2 && easyMisses >= 1) {
-          causeKey = 'rushing';
-          evidence.push(fastMisses + ' أخطاء سريعة جدًا (' + easyMisses + ' منها في أسئلة سهلة).');
-          conf = fastMisses >= 3 ? 'عالية' : 'متوسطة';
-        } else if (slowMisses >= 2) {
-          causeKey = 'time_management';
-          evidence.push(slowMisses + ' أخطاء تجاوزت 145% من الزمن المتوقع للسؤال.');
-          conf = slowMisses >= 3 ? 'عالية' : 'متوسطة';
-        } else if (weakPrereq) {
-          causeKey = 'prerequisite_weakness';
-          evidence.push('ضعف متزامن في المهارة الأساسية «' + weakPrereq.from + '» (' + skillPerf[weakPrereq.from].acc + '%).');
-          conf = 'متوسطة إلى عالية';
-        } else if (longStemMisses >= 2 && (sk === 'reading' || sk === 'word' || sk === 'error')) {
-          causeKey = 'misread_stem';
-          evidence.push(longStemMisses + ' أخطاء في نصوص طويلة أو مركّبة ذات شروط متعددة.');
-          conf = 'متوسطة';
-        } else if (sk === 'arith' && easyMisses >= 1 && mCount >= 2) {
-          causeKey = 'arithmetic_slip';
-          evidence.push('تكرار أخطاء حسابية في مهارة الحساب (' + mCount + ' أخطاء).');
-          conf = 'متوسطة';
-        } else if (hardMisses >= 2 && easyMisses === 0) {
-          causeKey = (sk === 'analogy' || sk === 'completion' || sk === 'error') ? 'distractor_confusion' : 'wrong_strategy';
-          evidence.push('إتقان السهل مع تعثر في ' + hardMisses + ' أسئلة صعبة أو ذات مشتتات متقاربة.');
-          conf = 'متوسطة';
-        } else if (skillPerf[sk].acc < 55 && mCount >= 3) {
-          causeKey = 'concept_gap';
-          evidence.push('دقة منخفضة (' + skillPerf[sk].acc + '%) عبر ' + s.n + ' أسئلة في المهارة.');
-          conf = s.n >= 6 ? 'عالية' : 'متوسطة';
+        if (fastMisses >= 2) {
+          causes.push('rushing');
+          evidence.push('تكرر ' + fastMisses + ' أخطاء بزمن سريع جدًا مقارنة بالمرجع العادل لهذا النوع' + (easyMisses ? (' (' + easyMisses + ' منها في أسئلة سهلة)') : '') + '.');
+        }
+        if (s.section === 'verbal' && (sk === 'analogy' || sk === 'completion') && mCount >= 2) {
+          causes.push('vocab_gap');
+          evidence.push('تكرار ' + mCount + ' أخطاء في مهارة «' + s.skill_ar + '» يشير إلى حاجة لتقوية الحصيلة اللغوية والعلاقات.');
+        }
+        if (longStemMisses >= 2 || (sk === 'reading' && mCount >= 2)) {
+          causes.push('misread_stem');
+          evidence.push(Math.max(longStemMisses, mCount) + ' أخطاء في أسئلة ذات نصوص أو معطيات متعددة تستدعي قراءة أدق للمطلوب.');
+        }
+        if (sk === 'arith' && easyMisses >= 1 && mCount >= 2) {
+          causes.push('arithmetic_slip');
+          evidence.push('أخطاء في مسائل حسابية مباشرة (' + mCount + ' أخطاء) يرجّح وقوع أخطاء في العمليات الحسابية.');
+        }
+        if (acc < 55 && mCount >= 3) {
+          causes.push('concept_gap');
+          evidence.push('انخفاض الدقة إلى ' + acc + '% عبر ' + s.n + ' أسئلة' + (weakPrereq ? (' بالتزامن مع ضعف المتطلب السابق «' + weakPrereq.from + '»') : '') + ' يدل على فجوة في الفهم.');
+        } else if (acc >= 55 && acc < 80 && mCount >= 2 && causes.indexOf('rushing') === -1) {
+          causes.push('rule_application');
+          evidence.push('الدقة المتوسطة (' + acc + '% عبر ' + s.n + ' أسئلة) تشير إلى معرفة جزئية مع خطأ متكرر في تطبيق القاعدة.');
+        }
+        // Strategy weakness ONLY when easy questions are mastered AND repeated errors occur on hard multi-step quant items (NEVER time alone!)
+        if (hardMisses >= 2 && easyMisses === 0 && s.section === 'quant' && acc >= 50) {
+          causes.push('wrong_strategy');
+          evidence.push('إتقان الأسئلة السهلة مع تعثر متكرر في ' + hardMisses + ' أسئلة صعبة متعددة الخطوات يرجّح الحاجة لاستراتيجية حل أنسب.');
+        }
+        // Slow processing ONLY when repeated slow misses >= 3 on non-hard items AND accuracy is NOT improving!
+        if (slowMisses >= 3 && (slowMisses - hardSlowMisses) >= 2 && acc < 70 && !accuracyImprovingDespiteTime) {
+          causes.push('slow_processing');
+          evidence.push('نمط متكرر (' + slowMisses + ' أسئلة) من استطالة الزمن مقارنة بأسئلة متقاربة في الصعوبة مع انخفاض الدقة (' + acc + '%).');
+        } else if (hardSlowMisses >= 2 && causes.length === 0) {
+          causes.push('naturally_longer_question');
+          evidence.push('الوقت الأطول تركز في أسئلة صعبة بطبيعتها؛ لا يُعد مشكلة زمنية منفصلة.');
+        }
+        if (timedMisses.length === 0) {
+          evidence.push('ملاحظة: بيانات الزمن غير متوفرة لهذه المحاولات، لذا استُبعد عامل الوقت بالكامل.');
+        }
+        if (!causes.length) {
+          causes = ['insufficient_data'];
+          evidence.push('تكررت ' + mCount + ' أخطاء دون نمط قاطع؛ نحتاج مزيدًا من المحاولات لتدقيق السبب.');
+        }
+
+        var primaryC = causes[0];
+        if (primaryC === 'insufficient_data') {
+          confKey = 'insufficient'; confAr = 'بيانات غير كافية'; isConf = false;
+        } else if (mCount >= 4 && s.n >= 6) {
+          confKey = 'high'; confAr = 'ثقة مرتفعة'; isConf = true;
+        } else if (mCount >= 2 && s.n >= 4) {
+          confKey = 'medium'; confAr = 'ثقة متوسطة'; isConf = false;
         } else {
-          causeKey = 'distractor_confusion';
-          evidence.push('تكرر ' + mCount + ' أخطاء في «' + s.skill_ar + '» بدقة إجمالية ' + skillPerf[sk].acc + '%.');
-          conf = 'متوسطة';
+          confKey = 'low'; confAr = 'ثقة منخفضة'; isConf = false;
         }
       }
 
-      var cInfo = ERROR_CAUSES[causeKey];
+      var primary = causes[0];
+      var cInfo = ERROR_CAUSES[primary];
+      causes.forEach(function (ck) { causeTotals[ck] = (causeTotals[ck] || 0) + mCount; });
+
       diagnoses.push({
         skill: sk,
         skill_ar: s.skill_ar,
-        error_summary: mCount + ' أخطاء من أصل ' + s.n + ' أسئلة (دقة ' + skillPerf[sk].acc + '%)',
-        cause_key: causeKey,
+        section: s.section,
+        sample_size: s.n,
+        error_count: mCount,
+        accuracy_pct: acc,
+        error_summary: mCount + ' أخطاء من أصل ' + s.n + ' أسئلة (دقة ' + acc + '%)',
+        cause_key: primary,
+        causes: causes,
+        causes_ar: causes.map(function (ck) { return (ERROR_CAUSES[ck] && ERROR_CAUSES[ck].ar) || ck; }),
         likely_cause_ar: cInfo.ar,
+        observation_ar: 'رُصد ' + mCount + ' أخطاء من أصل ' + s.n + ' أسئلة في مهارة «' + s.skill_ar + '» بدقة ' + acc + '%.',
+        analysis_ar: evidence.join(' '),
         evidence: evidence,
-        confidence_ar: conf,
-        suggested_drill: cInfo.drill,
-        verification_rule: 'اجتياز 5 أسئلة جديدة متدرجة الصعوبة في «' + s.skill_ar + '» بدقة ≥ 80% وبزمن قريب من المتوقع.'
+        confidence_key: confKey,
+        confidence_ar: confAr,
+        is_confirmed: isConf,
+        supporting_observations: mCount,
+        needed_data_ar: confKey === 'high' ? 'الأدلة كافية لبدء الخطة العلاجية وإعادة القياس.' : 'أكمل ' + Math.max(2, 6 - s.n) + ' أسئلة إضافية في «' + s.skill_ar + '» لرفع ثقة التشخيص.',
+        suggested_drill: cInfo.remediation,
+        recommendation_ar: cInfo.remediation,
+        verification_rule: 'اجتياز 5 أسئلة جديدة متدرجة الصعوبة في «' + s.skill_ar + '» بدقة ≥ 80%.'
       });
     });
 
-    diagnoses.sort(function (a, b) { return (a.cause_key === 'undetermined' ? 1 : 0) - (b.cause_key === 'undetermined' ? 1 : 0); });
+    diagnoses.sort(function (a, b) {
+      var rank = { high: 0, medium: 1, low: 2, insufficient: 3 };
+      return (rank[a.confidence_key] - rank[b.confidence_key]) || (b.error_count - a.error_count);
+    });
+
     return {
       total_answers_analyzed: allAns.length,
       causes_catalog_count: Object.keys(ERROR_CAUSES).length,
+      timing_baselines: baselines,
+      accuracy_improving_despite_time: accuracyImprovingDespiteTime,
+      pacing_note_ar: accuracyImprovingDespiteTime
+        ? 'ملاحظة إيجابية: دقتك تتحسن بوضوح مع أخذ وقت أطول قليلًا للتفكير؛ هذا التروّي مثمر ولا يُصنّف كبطء سلبي.'
+        : null,
+      cause_distribution: Object.keys(causeTotals).map(function (k) {
+        return { cause_key: k, cause_ar: (ERROR_CAUSES[k] && ERROR_CAUSES[k].ar) || k, count: causeTotals[k] };
+      }).sort(function (a, b) { return b.count - a.count; }),
       diagnoses: diagnoses,
       root_causes: findRootCauseSkills(skillPerf)
     };
@@ -2346,8 +2649,12 @@
 
   var ErrorIntel = {
     CAUSES: ERROR_CAUSES,
+    buildTimingBaselines: buildTimingBaselines,
+    getFairExpectedTime: getFairExpectedTime,
+    diagnoseQuestion: diagnoseQuestion,
     diagnose: diagnoseErrors
   };
+
 
   /* ==================== 3. MASTERY VERIFICATION (LINKED TO FSRS) ==================== */
   function verifyMastery(attempts, srsMap, coreState) {
