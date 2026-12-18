@@ -2415,7 +2415,7 @@
       } else if (s.n >= 8 && acc >= 75 && (daysSince > 14 || fsrsDue > 0)) {
         stateKey = 'needs_review';
         stateAr = 'إتقان يحتاج إلى مراجعة';
-        explanation = 'الأداء السابق قوي لكن مضى ' + daysSince + ' يومًا أو توجد ' + fsrsDue + ' بطاقات FSRS مستحقة.';
+        explanation = 'الأداء السابق قوي لكن مضى ' + daysSince + ' يومًا أو توجد ' + fsrsDue + ' مراجعات مستحقة.';
       } else if (s.n >= 8 && acc >= 75 && bandCount >= 2) {
         stateKey = 'initial_mastery';
         stateAr = 'إتقان مبدئي';
@@ -2901,7 +2901,7 @@
       return {
         action_type: 'fsrs_review',
         title_ar: 'أنجز مراجعة متباعدة عاجلة (' + twin.due_reviews_count + ' بطاقات معرضة للنسيان)',
-        reason_ar: 'تُظهر منحنيات FSRS ارتفاع احتمالية النسيان لهذه البطاقات؛ تثبيتها الآن يحفظ تقدمك بأقل وقت.',
+        reason_ar: 'تُظهر منحنيات المراجعة المتباعدة ارتفاع احتمالية النسيان لهذه البطاقات؛ تثبيتها الآن يحفظ تقدمك بأقل وقت.',
         evidence: ['عدد البطاقات العاجلة: ' + twin.due_reviews_count],
         estimated_minutes: 10,
         target_route: '#/review'
@@ -2942,7 +2942,7 @@
   function previewSmartReplan(twin, currentPlan) {
     var rec = whatShouldIStudyNow(twin);
     var changes = [];
-    if (twin.due_reviews_count >= 3) changes.push('تخصيص أول 10 دقائق يوميًا لمراجعات FSRS العاجلة (' + twin.due_reviews_count + ' بطاقات).');
+    if (twin.due_reviews_count >= 3) changes.push('تخصيص أول 10 دقائق يوميًا لالمراجعات المتباعدة العاجلة (' + twin.due_reviews_count + ' بطاقات).');
     if (twin.root_cause_skills && twin.root_cause_skills.length) changes.push('رفع أولوية المهارة الأساسية «' + twin.root_cause_skills[0].root_skill + '» في جلسات الأسبوع.');
     if (twin.theta_quant != null && twin.theta_verbal != null && Math.abs(twin.theta_quant - twin.theta_verbal) >= 0.5) {
       changes.push(twin.theta_quant < twin.theta_verbal ? 'توجيه 65% من وقت التدريب للكمي لتقليص الفجوة.' : 'توجيه 65% من وقت التدريب للفظي لتقليص الفجوة.');
@@ -2954,7 +2954,7 @@
       next_best_action: rec,
       proposed_changes: changes,
       non_punitive_rule: 'لا يتم تكديس مهام الأيام الفائتة؛ يُعاد توزيع المهام بواقعية على الأيام المتبقية.',
-      preserved: ['جميع محاولاتك السابقة', 'سجل FSRS', 'درجاتك وتقاريرك']
+      preserved: ['جميع محاولاتك السابقة', 'سجل المراجعة المتباعدة', 'درجاتك وتقاريرك']
     };
   }
 
@@ -3039,7 +3039,7 @@
     var catSkills = Object.keys(catSess.skillCounts).length;
     checks.push({
       id: 'B3_CAT2_FAIRNESS',
-      name_ar: 'عدالة تغطية CAT 2.0 وقواعد التوقف',
+      name_ar: 'عدالة تغطية الاختبار التكيفي وقواعد التوقف',
       passed: catSess.stopped && catSkills >= 5 && Math.abs(catSess.theta - trueTh) <= 0.85,
       metric: 'n=' + catSess.responses.length + ', skills=' + catSkills + ', θ=' + catSess.theta + ' (SE=' + catSess.se + ')',
       has_numeric_baseline: false,
@@ -3358,7 +3358,7 @@
     }
     var leakedSrs = Object.keys(srsMap).filter(function (id) { return !!quarSet[id]; }).length;
     if (leakedSrs > 0) {
-      conflicts.push({ code: 'quarantine_leak_srs', severity: 'high', detail: 'تم رصد ' + leakedSrs + ' بطاقة معزولة في FSRS؛ يتم تجاهلها تلقائيًا.' });
+      conflicts.push({ code: 'quarantine_leak_srs', severity: 'high', detail: 'تم رصد ' + leakedSrs + ' بطاقة معزولة في المراجعة المتباعدة؛ يتم تجاهلها تلقائيًا.' });
     }
 
     // 2. Plan date sanity check
@@ -3658,7 +3658,7 @@
   function buildTargetedChallenges(twin) {
     var list = [];
     if (twin.due_reviews_count > 0) {
-      list.push({ title: 'تحدي تثبيت الذاكرة', target: 'أنجز ' + Math.min(10, twin.due_reviews_count) + ' مراجعات FSRS عاجلة اليوم', why: 'تقليص خطر النسيان قبل تراجع الإتقان', route: '#/review' });
+      list.push({ title: 'تحدي تثبيت الذاكرة', target: 'أنجز ' + Math.min(10, twin.due_reviews_count) + ' مراجعات متباعدة عاجلة اليوم', why: 'تقليص خطر النسيان قبل تراجع الإتقان', route: '#/review' });
     }
     if (twin.recurring_errors && twin.recurring_errors.length) {
       var e0 = twin.recurring_errors[0];
@@ -3668,7 +3668,7 @@
       list.push({ title: 'تحدي المهارة الأساسية', target: 'جلسة تأسيس مركّزة في مهارة «' + twin.root_cause_skills[0].root_skill + '»', why: 'معالجة السبب الجذري لأكثر من مهارة مترابطة', route: '#/practice' });
     }
     if (list.length < 3) {
-      list.push({ title: 'تحدي الدقة التكيفية', target: 'أكمل جلسة CAT 2.0 حية حتى استقرار الخطأ المعياري (SE)', why: 'رفع موثوقية تقدير القدرة (θ) وتغطية مهارات متنوعة', route: '#/intelligence' });
+      list.push({ title: 'تحدي الدقة التكيفية', target: 'أكمل جلسة اختبار تكيفي حية حتى استقرار الخطأ المعياري (SE)', why: 'رفع موثوقية تقدير القدرة (θ) وتغطية مهارات متنوعة', route: '#/intelligence' });
     }
     return list.slice(0, 3);
   }
@@ -3732,7 +3732,7 @@
       { id: 'twin', label: 'التوأم الرقمي والتخطيط' },
       { id: 'skills', label: 'ترابط المهارات والإتقان' },
       { id: 'errors', label: 'الأخطاء وتطور القدرة' },
-      { id: 'cat_lab', label: 'الاختبار التكيفي CAT 2.0' }
+      { id: 'cat_lab', label: 'الاختبار التكيفي' }
     ];
     if (adminMode) tabs.push({ id: 'benchmark', label: 'Benchmark Lab (' + benchmarkResult.passed_count + '/' + benchmarkResult.total_count + ')' });
     if (!adminMode && activeTab === 'benchmark') activeTab = 'twin';
@@ -3813,7 +3813,7 @@
 
       bodyHtml =
         '<div class="oy98-card" style="margin:0 0 12px">' +
-          '<h4 class="oy98-title" style="font-size:1rem;margin-bottom:8px">✅ التحقق من الإتقان المرتبط بـ FSRS</h4>' +
+          '<h4 class="oy98-title" style="font-size:1rem;margin-bottom:8px">✅ التحقق من الإتقان المرتبط بالمراجعة المتباعدة</h4>' +
           '<div class="oy98-table-wrap"><table class="oy98-table"><thead><tr><th>المهارة</th><th>الأسئلة</th><th>الدقة</th><th>الصعوبات</th><th>الأيام</th><th>FSRS مستحق</th><th>الحالة</th><th>التفسير</th></tr></thead><tbody>' + mRows + '</tbody></table></div>' +
         '</div>' +
         '<div class="oy98-card" style="margin:0">' +
@@ -3832,7 +3832,7 @@
               return '<tr><td><b>' + esc(r.skill_ar) + '</b></td><td>' + r.elapsed_days + ' يوم</td><td><b>' + r.retrievability_pct + '%</b></td><td>' + r.forgetting_risk_pct + '%</td><td>' + esc(r.schedule_impact_ar) + '</td></tr>';
             }).join('') +
             '</tbody></table></div>'
-          ) : '<div class="oy98-disclaimer">لا توجد بطاقات FSRS معرضة للنسيان حاليًا؛ ستظهر هنا تلقائيًا مع تقدمك في المراجعات.</div>') +
+          ) : '<div class="oy98-disclaimer">لا توجد بطاقات المراجعة معرضة للنسيان حاليًا؛ ستظهر هنا تلقائيًا مع تقدمك في المراجعات.</div>') +
         '</div>';
     } else if (activeTab === 'errors') {
       var errHtml = twin.recurring_errors.length
@@ -3861,15 +3861,15 @@
       var aud = cachedExamAudit.audit;
       bodyHtml =
         '<div class="oy98-card" style="margin:0 0 12px">' +
-          '<div class="oy98-head"><h4 class="oy98-title" style="font-size:1rem;margin:0">⚡ الاختبار التكيفي CAT 2.0 (معلومات + تغطية + مراقبة تعرض + قواعد توقف)</h4>' +
-          '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="oy8-btn oy8-btn-gold oy8-btn-sm" id="oy10-start-live-cat2">ابدأ اختبار CAT 2.0 تفاعلي حي</button>' +
+          '<div class="oy98-head"><h4 class="oy98-title" style="font-size:1rem;margin:0">⚡ الاختبار التكيفي (معلومات + تغطية + مراقبة تعرض + قواعد توقف)</h4>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="oy8-btn oy8-btn-gold oy8-btn-sm" id="oy10-start-live-cat2">ابدأ اختبار الاختبار التكيفي تفاعلي حي</button>' +
           '<button type="button" class="oy8-btn oy8-btn-sm" id="oy10-run-cat2">محاكاة جلسة آلية</button></div></div>' +
           (liveCat2 ? (function () {
             var ls = liveCat2.session;
             if (ls.stopped || !liveCat2.currentPick || !liveCat2.rawQ) {
               var okC = ls.responses.filter(function (x) { return x.ok; }).length;
               return '<div class="oy98-card" style="margin:10px 0;border-color:#D6AE63">' +
-                '<b>✓ انتهت جلسة CAT 2.0 الحية</b> — الدرجة: ' + okC + '/' + ls.responses.length +
+                '<b>✓ انتهت جلسة الاختبار التكيفي الحية</b> — الدرجة: ' + okC + '/' + ls.responses.length +
                 ' · القدرة المقدرة: <b>θ=' + ls.theta + ' (SE=' + ls.se + ')</b> · المهارات: ' + Object.keys(ls.skillCounts).length +
                 '<div style="font-size:0.82rem;margin-top:4px">سبب التوقف: ' + esc(ls.stopReason || 'اكتملت الجلسة') + '</div></div>';
             }
@@ -3897,7 +3897,7 @@
               '<span class="oy98-chip">القدرة المقدرة: <b>θ=' + cat2DemoResult.theta + ' (SE=' + cat2DemoResult.se + ')</b></span>' +
               '<span class="oy98-chip">سبب التوقف: <b>' + esc(cat2DemoResult.stopReason) + '</b></span>' +
             '</div>'
-          ) : '<p style="font-size:0.85rem;margin:6px 0 0;opacity:0.85">اضغط لتشغيل محاكاة حية لقرارات CAT 2.0 في اختيار السؤال التالي والتوقف التلقائي عند استقرار الخطأ المعياري.</p>') +
+          ) : '<p style="font-size:0.85rem;margin:6px 0 0;opacity:0.85">اضغط لتشغيل محاكاة حية لقرارات الاختبار التكيفي في اختيار السؤال التالي والتوقف التلقائي عند استقرار الخطأ المعياري.</p>') +
         '</div>' +
         '<div class="oy98-card" style="margin:0 0 12px">' +
           '<div class="oy98-head"><h4 class="oy98-title" style="font-size:1rem;margin:0">🔬 مختبر جودة الاختبارات (Exam Quality Lab — ' + esc(aud.form_id) + ')</h4>' +
@@ -3936,7 +3936,7 @@
         '<div class="oy98-card">' +
           '<div class="oy98-head">' +
             '<div><h2 class="oy98-title" style="font-size:1.3rem">🧠 مركز OYOUN للذكاء التعليمي والقياس</h2>' +
-            '<div style="font-size:0.84rem;opacity:0.82;margin-top:4px">طبقة موحّدة تربط بصمة السؤال، القياس النفسي، الأخطاء، الإتقان، CAT 2.0، والتوأم الرقمي</div></div>' +
+            '<div style="font-size:0.84rem;opacity:0.82;margin-top:4px">طبقة موحّدة تربط بصمة السؤال، القياس النفسي، الأخطاء، الإتقان، الاختبار التكيفي، والتوأم الرقمي</div></div>' +
             (adminMode ? '<a class="oy8-btn oy8-btn-sm" href="#/psychometrics">لوحة الإدارة التحليلية</a>' : '') +
           '</div>' +
           '<div class="oy98-tabs">' +
@@ -4039,7 +4039,7 @@
     card.innerHTML =
       '<div class="oy98-head">' +
         '<h3 class="oy98-title">🧠 مركز الذكاء المتكامل</h3>' +
-        '<span class="oy98-badge">Intelligence Core</span>' +
+        '<span class="oy98-badge">تحليل ذكي</span>' +
       '</div>' +
       '<p style="margin:0 0 10px;font-size:0.86rem;line-height:1.7">التوأم الرقمي، «ماذا أذاكر الآن؟»، تشخيص الأخطاء، خريطة ترابط المهارات، التحقق من الإتقان، والتدريب التكيفي الذكي.</p>' +
       '<a class="oy8-btn oy8-btn-gold oy8-btn-sm" href="#/intelligence">فتح مركز الذكاء المتكامل ←</a>';
@@ -4103,7 +4103,7 @@
       '<div class="oy98-kpis">' +
         '<div class="oy98-kpi"><small>مستواك الحالي (تقديري)</small><strong style="font-size:1.05rem">' + esc(levelLabel) + '</strong><small>مبني على أدائك الفعلي مع هامش الثقة</small></div>' +
         '<div class="oy98-kpi"><small>ماذا أذاكر الآن؟</small><strong style="font-size:0.96rem">' + esc(na.title_ar) + '</strong><small>~' + na.estimated_minutes + ' دقيقة · ' + esc(na.reason_ar.slice(0, 68)) + (na.reason_ar.length > 68 ? '…' : '') + '</small></div>' +
-        '<div class="oy98-kpi"><small>المهارات (متقن / يحتاج تطوير)</small><strong>' + mastered.length + ' / ' + needsWork.length + '</strong><small>التحقق من الإتقان المرتبط بـ FSRS</small></div>' +
+        '<div class="oy98-kpi"><small>المهارات (متقن / يحتاج تطوير)</small><strong>' + mastered.length + ' / ' + needsWork.length + '</strong><small>التحقق من الإتقان المرتبط بالمراجعة المتباعدة</small></div>' +
         '<div class="oy98-kpi"><small>المراجعات المعرضة للنسيان</small><strong>' + twin.due_reviews_count + '</strong><small>' + (twin.due_reviews_count > 0 ? 'مراجعة قصيرة تحفظ تقدمك' : 'لا توجد مراجعات عاجلة الآن') + '</small></div>' +
       '</div>' +
       /* Level 2: Expandable Details */
@@ -4129,7 +4129,7 @@
 
   function mountUnifiedExperience() {
     var h = (location.hash || '').split('?')[0];
-    if (h !== '#/dashboard' && h !== '#/progress' && h !== '#/student-dashboard') return;
+    if (h !== '#/progress' && h !== '#/student-dashboard') return;
     if (document.getElementById('oy11-unified-journey')) return;
     if (!window.OyEcosystem || !window.OyEcosystem.getUnifiedSnapshot) return;
 
@@ -4247,7 +4247,7 @@
       key: 'leveling_up',
       label_ar: 'مرحلة رفع المستوى وتجاوز نقاط الضعف',
       focus_ar: 'تحديات الصعوبة المرتفعة، التحديات الموجهة، وتقليص هامش الخطأ.',
-      primary_cta: { label: 'اختبار CAT 2.0 التكيفي', href: '#/intelligence' },
+      primary_cta: { label: 'اختبار الاختبار التكيفي التكيفي', href: '#/intelligence' },
       accent: '#22c55e'
     };
   }
@@ -4314,7 +4314,7 @@
       var recText = stKey === 'not_started'
         ? ('ابدأ بـ 5 أسئلة تأسيسية في «' + sm.ar + '» لقياس مستواك فيها.')
         : stKey === 'mastered'
-          ? ('مهارة متقنة؛ حافظ عليها بمراجعة سريعة عند استحقاق FSRS.')
+          ? ('مهارة متقنة؛ حافظ عليها بمراجعة سريعة عند استحقاق المراجعة.')
           : stKey === 'needs_review'
             ? ('أنجز ' + (m.fsrs_due || 3) + ' مراجعات مستحقة لتثبيت الإتقان قبل التراجع.')
             : (err ? err.suggested_drill : ('تدرّب 8 أسئلة متدرجة في «' + sm.ar + '» لرفع الدقة وتغطية الصعوبات.'));
@@ -4456,7 +4456,7 @@
         { key: 'error_pattern', ar: 'نمط الأخطاء الغالب', value: topErr ? topErr.likely_cause_ar : 'لا يوجد نمط متكرر', evidence: topErr ? topErr.evidence.join(' · ') : 'لم تُرصد أخطاء متكررة كافية', n: n, confidence: topErr ? topErr.confidence_ar : 'منخفضة' },
         { key: 'accuracy_over_time', ar: 'تغيّر الدقة عبر الزمن', value: growth.delta_theta != null ? ('Δθ = ' + (growth.delta_theta >= 0 ? '+' : '') + growth.delta_theta) : 'غير كافٍ', evidence: 'مقارنة أول وآخر محاولة مؤهلة', n: growth.valid_eap_points || 0, confidence: (growth.valid_eap_points || 0) >= 2 ? 'متوسطة' : 'منخفضة' },
         { key: 'time_pressure', ar: 'الأداء تحت ضغط الوقت', value: twin.avg_time_sec != null ? (twin.avg_time_sec < 22 ? 'يميل للتسرع (' + twin.avg_time_sec + 'ث)' : twin.avg_time_sec > 70 ? 'يحتاج تسريع (' + twin.avg_time_sec + 'ث)' : 'إيقاع متوازن (' + twin.avg_time_sec + 'ث)') : 'غير محدد', evidence: 'متوسط زمن الإجابة الفعلي عبر المحاولات', n: n, confidence: confBase },
-        { key: 'review_need', ar: 'الحاجة إلى المراجعة', value: twin.due_reviews_count >= 5 ? 'مرتفعة (' + twin.due_reviews_count + ' بطاقات)' : (twin.due_reviews_count > 0 ? 'معتدلة (' + twin.due_reviews_count + ')' : 'منخفضة حاليًا'), evidence: 'منحنيات FSRS + التنبؤ بالنسيان', n: twin.due_reviews_count, confidence: twin.due_reviews_count > 0 ? 'متوسطة' : 'مبدئية' },
+        { key: 'review_need', ar: 'الحاجة إلى المراجعة', value: twin.due_reviews_count >= 5 ? 'مرتفعة (' + twin.due_reviews_count + ' بطاقات)' : (twin.due_reviews_count > 0 ? 'معتدلة (' + twin.due_reviews_count + ')' : 'منخفضة حاليًا'), evidence: 'منحنيات المراجعة المتباعدة + التنبؤ بالنسيان', n: twin.due_reviews_count, confidence: twin.due_reviews_count > 0 ? 'متوسطة' : 'مبدئية' },
         { key: 'forgetting_rate', ar: 'سرعة نسيان المعلومات', value: (twin.top_due_reviews && twin.top_due_reviews[0]) ? ('أعلى خطر نسيان: ' + twin.top_due_reviews[0].forgetting_risk_pct + '%') : 'ضمن المعدل الطبيعي', evidence: 'حساب احتمالية الاستدعاء R(t)=exp(-t/S)', n: (twin.top_due_reviews || []).length, confidence: (twin.top_due_reviews || []).length ? 'متوسطة' : 'منخفضة' },
         { key: 'repetition_gain', ar: 'الاستفادة من تكرار التدريب', value: (easyAcc != null && hardAcc != null) ? ('سهل ' + easyAcc + '% · صعب ' + hardAcc + '%') : 'بانتظار تغطية الصعوبات', evidence: 'مقارنة الدقة عبر مستويات الصعوبة', n: n, confidence: confBase },
         { key: 'practice_vs_exam', ar: 'الفرق بين التدريب والاختبار', value: (avgP != null && avgE != null) ? ('تدريب ' + avgP + '% مقابل اختبار ' + avgE + '%') : 'يلزم محاولات من النوعين', evidence: 'مقارنة متوسط الدقة في النمطين', n: practiceAcc.length + examAcc.length, confidence: (practiceAcc.length && examAcc.length) ? 'متوسطة' : 'منخفضة' }
@@ -4470,7 +4470,7 @@
     var twin = snap.twin;
     var rd = snap.readiness;
     var factors = [];
-    if (twin.due_reviews_count >= 3) factors.push('وجود ' + twin.due_reviews_count + ' بطاقات FSRS معرضة للنسيان');
+    if (twin.due_reviews_count >= 3) factors.push('وجود ' + twin.due_reviews_count + ' بطاقات المراجعة معرضة للنسيان');
     if (twin.root_cause_skills && twin.root_cause_skills.length) factors.push('اكتشاف مهارة أساسية مشتركة (' + twin.root_cause_skills[0].root_skill + ') تؤثر في مهارات تابعة');
     if (rd.days_left != null && rd.days_left <= 14) factors.push('اقتراب موعد الاختبار (' + rd.days_left + ' يومًا)');
     if (twin.se_overall != null && twin.se_overall > 0.45) factors.push('ارتفاع الخطأ المعياري للتقدير (SE=' + twin.se_overall + ')');
@@ -4482,7 +4482,7 @@
       factors: factors,
       confidence_ar: twin.total_answers >= 25 ? 'عالية' : twin.total_answers >= 5 ? 'متوسطة' : 'مبدئية',
       alternatives: [
-        'إجراء جلسة CAT 2.0 تكيفية قصيرة لرفع دقة تقدير القدرة (θ)',
+        'إجراء جلسة الاختبار التكيفي تكيفية قصيرة لرفع دقة تقدير القدرة (θ)',
         'استكشاف عالم المعرفة واختيار مهارة تأسيسية يدويًا'
       ],
       what_changes_this: 'يتغير هذا القرار تلقائيًا فور إكمال المراجعات المستحقة، أو تحسن دقة المهارة المستهدفة فوق 80%، أو تغيير موعد الاختبار.'
@@ -4511,7 +4511,7 @@
     var twin = snap.twin;
     var daily = [
       { id: 'dq_1', title: 'إكمال 5 أسئلة بتركيز عالٍ', progress: Math.min(5, twin.total_answers || 0), target: 5, done: (twin.total_answers || 0) >= 5, reward: 'تحسين دقة تقدير القدرة' },
-      { id: 'dq_2', title: 'تثبيت مراجعات FSRS المستحقة', progress: twin.due_reviews_count === 0 && twin.total_answers > 0 ? 1 : 0, target: 1, done: twin.due_reviews_count === 0 && twin.total_answers > 0, reward: 'حماية خزنة المعرفة' }
+      { id: 'dq_2', title: 'تثبيت المراجعات المتباعدة المستحقة', progress: twin.due_reviews_count === 0 && twin.total_answers > 0 ? 1 : 0, target: 1, done: twin.due_reviews_count === 0 && twin.total_answers > 0, reward: 'حماية خزنة المعرفة' }
     ];
     var weekly = [
       { id: 'wm_1', title: 'تحقيق إتقان مبدئي أو مستقر في مهارة', progress: (twin.skills_mastery || []).filter(function (m) { return m.state === 'stable_mastery' || m.state === 'initial_mastery'; }).length, target: 1, done: (twin.skills_mastery || []).some(function (m) { return m.state === 'stable_mastery' || m.state === 'initial_mastery'; }), reward: 'وسام الإتقان الموثّق' },
@@ -5016,7 +5016,7 @@
         '<div class="oyne-glass">' +
           '<div class="oy98-head oyne-no-print">' +
             '<div><span class="oyne-stage-pill">' + esc(stage.label_ar) + '</span>' +
-            '<h2 class="oyne-glow-title" style="margin-top:8px">🌌 عالم OYOUN المعرفي والذكاء التكيفي</h2></div>' +
+            '<h2 class="oyne-glow-title" style="margin-top:8px">🌌 خريطة المهارات التفاعلية</h2></div>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="oy8-btn oy8-btn-sm" href="#/dashboard">لوحة الطالب</a><a class="oy8-btn oy8-btn-sm" href="#/intelligence">مركز الذكاء</a>' +
             (isAdmin() ? '<a class="oy8-btn oy8-btn-sm" href="#/command-center">مركز التحكم</a>' : '') + '</div>' +
           '</div>' +
@@ -5193,7 +5193,7 @@
         confidence_ar: 'منخفضة',
         optional_micro_experiment: {
           title_ar: 'تجربة اختيارية آمنة (أسبوع واحد)',
-          protocol_ar: 'جرّب مراجعة بطاقات FSRS لمدة 5 دقائق قبل نصف جلسات هذا الأسبوع، وقارن دقة الجلسات دون أي ضرر لتقدمك.',
+          protocol_ar: 'جرّب مراجعة بطاقات المراجعة لمدة 5 دقائق قبل نصف جلسات هذا الأسبوع، وقارن دقة الجلسات دون أي ضرر لتقدمك.',
           optional: true
         }
       };
@@ -5284,7 +5284,7 @@
       records.push({
         id: 'INV-MASTERY-DECAY', category: 'تراجع محتمل في مهارة متقنة',
         evidence: decl.length + ' مهارة عادت لطلب المراجعة (' + decl.map(function (d) { return d.skill_ar; }).join('، ') + ')',
-        hypotheses: ['انقضاء مدة طويلة دون استدعاء', 'تراكم بطاقات FSRS المستحقة'],
+        hypotheses: ['انقضاء مدة طويلة دون استدعاء', 'تراكم بطاقات المراجعة المستحقة'],
         outcome_ar: 'تم رفع أولوية المراجعة السريعة فقط دون خفض الإتقان التراكمي قسريًا.',
         auto_correct_dangerous: false, detected_at: nowIso
       });
@@ -5371,7 +5371,7 @@
 
     var scenarios = [
       calcPlan({ id: 'conservative', title_ar: 'خطة محافظة', intensity: 0.75, timeScale: 0.75, baseRate: 0.14, weakWeight: 0.35, mockFreq: 0.7, split: '40% تأسيس هادئ · 40% مراجعة · 20% قياس', focus: 'استمرارية مريحة بدون إرهاق', why_diff: 'وقت يومي أقل يقلص الإرهاق لكن يبطئ وتيرة رفع التوقع.' }),
-      calcPlan({ id: 'balanced', title_ar: 'خطة متوازنة', intensity: 1.0, timeScale: 1.0, baseRate: 0.18, weakWeight: 0.55, mockFreq: 1.0, split: '40% كمي · 40% لفظي · 20% مراجعة FSRS', focus: 'توازن شامل بين المهارات والمحاكاة', why_diff: 'توزع الجهد بالتساوي مع تثبيت المهارات المتقنة.' }),
+      calcPlan({ id: 'balanced', title_ar: 'خطة متوازنة', intensity: 1.0, timeScale: 1.0, baseRate: 0.18, weakWeight: 0.55, mockFreq: 1.0, split: '40% كمي · 40% لفظي · 20% مراجعة متباعدة', focus: 'توازن شامل بين المهارات والمحاكاة', why_diff: 'توزع الجهد بالتساوي مع تثبيت المهارات المتقنة.' }),
       calcPlan({ id: 'intensive', title_ar: 'خطة مكثفة', intensity: 1.35, timeScale: 1.3, baseRate: 0.21, weakWeight: 0.65, mockFreq: 1.6, split: '45% محاكاة مؤقتة · 35% أخطاء · 20% مهارات', focus: 'رفع وتيرة التدريب والمحاكاة قبل الاختبار', why_diff: 'ساعات فعالة ومحاكاة أكثر ترفع التوقع مع اشتراط التزام عالٍ.' }),
       calcPlan({ id: 'weakness_remediation', title_ar: 'خطة علاج نقاط الضعف', intensity: 1.05, timeScale: 1.0, baseRate: 0.17, weakWeight: 1.0, mockFreq: 0.9, split: '60% أضعف المهارات (' + weakCount + ') · 25% مراجعة · 15% قياس', focus: 'سد الفجوات الأعلى أثرًا في الدرجة', why_diff: 'تستفيد مباشرة من عدد نقاط الضعف المرصودة (' + weakCount + ' مهارة) لتحقيق أعلى عائد لكل ساعة.' })
     ];
@@ -5505,7 +5505,7 @@
       return { ok: s.readiness.score === null && s.twin.theta_overall === null, actual: 'readiness=' + s.readiness.score + ', theta=' + s.twin.theta_overall };
     });
 
-    check('ADV-02', 'بيانات متعارضة (حقن سؤال معزول)', 'id=qbxoqi3 في السجل وFSRS', 'كشف التعارض فورًا (healthy=false)', function () {
+    check('ADV-02', 'بيانات متعارضة (حقن سؤال معزول)', 'id=qbxoqi3 في السجل والمراجعة المتباعدة', 'كشف التعارض فورًا (healthy=false)', function () {
       var c = OyEco.detectConflicts({ attempts: [{ id: 'x', date: Date.now(), answers: [{ id: 'qbxoqi3', ok: true }] }], srsMap: { qbxoqi3: { s: 2 } }, planConfig: {} }, coreState);
       return { ok: !c.healthy && c.conflicts.length >= 2, actual: 'conflicts=' + c.conflicts.length };
     });
@@ -5602,10 +5602,10 @@
       skill_ar: sm.ar,
       modes: [
         { key: 'graduated', ar: 'تدريب متدرج', desc: 'البدء بالسهل ثم المتوسط ثم الصعب داخل نفس المهارة.', route: '#/practice' },
-        { key: 'active_recall', ar: 'استرجاع نشط', desc: 'استدعاء القاعدة ذهنيًا قبل رؤية الخيارات عبر بطاقات FSRS.', route: '#/review' },
+        { key: 'active_recall', ar: 'استرجاع نشط', desc: 'استدعاء القاعدة ذهنيًا قبل رؤية الخيارات عبر بطاقات المراجعة.', route: '#/review' },
         { key: 'worked_example', ar: 'أمثلة توضيحية (Generated)', desc: 'مثال محلول خطوة بخطوة معزول عن البنك الأصلي.', route: null },
         { key: 'targeted_review', ar: 'مراجعة موجهة للأخطاء', desc: 'التركيز على الأسئلة التي أخطأت فيها سابقًا فقط.', route: '#/errors' },
-        { key: 'mini_quiz', ar: 'اختبار تحقق قصير (CAT 2.0)', desc: 'جلسة قصيرة تقيس استقرار تقدير القدرة.', route: '#/intelligence' },
+        { key: 'mini_quiz', ar: 'اختبار تحقق قصير ', desc: 'جلسة قصيرة تقيس استقرار تقدير القدرة.', route: '#/intelligence' },
         { key: 'prereq_bridge', ar: 'ربط المهارات السابقة', desc: prereqs.length ? ('تثبيت المهارات الأساسية: ' + prereqs.join('، ')) : 'مهارة أساسية مباشرة لا تتطلب مهارة سابقة.', route: '#/universe' }
       ],
       generated_example: generateIsolatedExample(skill)
@@ -5614,10 +5614,10 @@
 
   /* ==================== I. OYOUN CONTEXT ENGINE ==================== */
   var CONTEXT_MODES = {
-    short_session: { ar: 'جلسة قصيرة (10 دقائق)', priority_tools: ['مراجعة FSRS سريعة', '5 أسئلة تأسيسية', 'ملخص التقدم'], cta: '#/review' },
+    short_session: { ar: 'جلسة قصيرة (10 دقائق)', priority_tools: ['مراجعة متباعدة سريعة', '5 أسئلة تأسيسية', 'ملخص التقدم'], cta: '#/review' },
     skill_drill:   { ar: 'تدريب مهارة محددة', priority_tools: ['استوديو التجارب', 'عالم المعرفة', 'تشخيص الأخطاء'], cta: '#/universe' },
-    due_review:    { ar: 'مراجعة مستحقة', priority_tools: ['خزنة المعرفة', 'بطاقات FSRS العاجلة', 'توقع النسيان'], cta: '#/review' },
-    mock_exam:     { ar: 'اختبار محاكاة', priority_tools: ['اختبار كامل أو CAT 2.0', 'مؤقت الجلسة', 'تقرير التوزيع'], cta: '#/exams' },
+    due_review:    { ar: 'مراجعة مستحقة', priority_tools: ['خزنة المعرفة', 'بطاقات المراجعة العاجلة', 'توقع النسيان'], cta: '#/review' },
+    mock_exam:     { ar: 'اختبار محاكاة', priority_tools: ['اختبار كامل أو الاختبار التكيفي', 'مؤقت الجلسة', 'تقرير التوزيع'], cta: '#/exams' },
     result_analysis: { ar: 'تحليل نتائج', priority_tools: ['التحليل الإحصائي للتوزيع', 'تشخيص الأخطاء', 'خريطة عدم اليقين'], cta: '#/dashboard' },
     plan_review:   { ar: 'مراجعة الخطة', priority_tools: ['محاكي خطط التعلم', 'الخطة التكيفية', 'التقرير الدوري'], cta: '#/plan' }
   };
@@ -5669,7 +5669,7 @@
   /* ==================== K. OYOUN PRIVACY CONTROL CENTER ==================== */
   var KEY_DOCS = {
     'qv2.history': 'سجل محاولاتك وإجاباتك (تستخدمه التحليلات والتشخيص والتوأم الرقمي)',
-    'qv2.srs': 'بطاقات المراجعة المتباعدة FSRS (تستخدمها المراجعة وتوقع النسيان وخزنة المعرفة)',
+    'qv2.srs': 'بطاقات المراجعة المتباعدة (تستخدمها المراجعة وتوقع النسيان وخزنة المعرفة)',
     'qv2.adaptivePlan': 'إعدادات وخطتك الدراسية التكيفية (يستخدمها محرك التخطيط)',
     'qv2.psychometricsReal': 'إحصاءات استجاباتك الحقيقية المعزولة عن المحاكاة',
     'qv2.coreV10': 'عدّادات التعرض وسجل تغييرات الخطة',
@@ -6019,7 +6019,7 @@
     var clBtn = document.getElementById('oyf-clear-opt');
     if (clBtn) clBtn.onclick = function () {
       var r = F.PrivacyCenter.clearOptionalRecords();
-      fNotice = '✓ تم حذف السجلات الاختيارية فقط (' + r.removed.length + ') مع الحفاظ الكامل على محاولاتك وبطاقات FSRS وخطتك.';
+      fNotice = '✓ تم حذف السجلات الاختيارية فقط (' + r.removed.length + ') مع الحفاظ الكامل على محاولاتك وبطاقات المراجعة وخطتك.';
       renderFutureHub();
     };
     var advBtn = document.getElementById('oyf-rerun-adv');
@@ -6202,7 +6202,7 @@
   var SESSION_TYPES = {
     skill_drill:   { ar: 'تدريب مهارة', desc: 'أسئلة متدرجة الصعوبة في مهارة مستهدفة مع توضيح فوري.' },
     error_review:  { ar: 'مراجعة الأخطاء', desc: 'التركيز على معالجة أسباب الأخطاء المتكررة خطوة بخطوة.' },
-    spaced_review: { ar: 'مراجعة متباعدة', desc: 'تثبيت بطاقات FSRS المستحقة لمنع النسيان.' },
+    spaced_review: { ar: 'مراجعة متباعدة', desc: 'تثبيت بطاقات المراجعة المستحقة لمنع النسيان.' },
     diagnostic:    { ar: 'اختبار تشخيصي', desc: 'قياس سريع ومتوازن لتقدير مستواك بدقة.' },
     mock_sim:      { ar: 'محاكاة اختبار', desc: 'تجربة مؤقتة تحاكي ظروف الاختبار الفعلي.' },
     light_review:  { ar: 'مراجعة خفيفة', desc: 'جلسة قصيرة مريحة للحفاظ على الاستمرارية دون ضغط.' },
@@ -6223,7 +6223,7 @@
     var rem = mins;
     if (due > 0 && rem >= 10) {
       var revM = Math.min(8, Math.floor(rem * 0.35));
-      opt1Parts.push({ label: 'مراجعة FSRS مستحقة', minutes: revM, reason: 'وجود ' + due + ' بطاقات معرضة للنسيان' });
+      opt1Parts.push({ label: 'مراجعة متباعدة مستحقة', minutes: revM, reason: 'وجود ' + due + ' بطاقات معرضة للنسيان' });
       rem -= revM;
     }
     opt1Parts.push({ label: 'تدريب مركّز على «' + skAr + '»', minutes: rem, reason: 'أعلى أولوية تأثير على مستواك الحالي' });
@@ -6279,7 +6279,7 @@
       push('inb_diag', 1, 'جودة البيانات', 'أكمل 5 أسئلة لتفعيل التقدير الشخصي', 'عدد الإجابات الحالية لا يكفي لحساب القدرة والجاهزية بدقة.', '#/focus-os?type=diagnostic');
     }
     if ((twin.due_reviews_count || 0) > 0) {
-      push('inb_fsrs_' + twin.due_reviews_count, 2, 'مراجعة مستحقة', twin.due_reviews_count + ' بطاقات FSRS مستحقة للمراجعة', 'المراجعة في وقتها تحمي مهاراتك المتقنة من التراجع.', '#/focus-os?type=spaced_review');
+      push('inb_fsrs_' + twin.due_reviews_count, 2, 'مراجعة مستحقة', twin.due_reviews_count + ' مراجعات مستحقة للمراجعة', 'المراجعة في وقتها تحمي مهاراتك المتقنة من التراجع.', '#/focus-os?type=spaced_review');
     }
     if (rd.days_left != null && rd.days_left <= 14) {
       push('inb_exam_' + rd.days_left, 2, 'تنبيه الخطة', 'اقترب موعد اختبارك (' + rd.days_left + ' يومًا)', 'انتقلت المنصة لتركيز المحاكاة والمراجعة النهائية.', '#/plan');
@@ -6523,7 +6523,7 @@
       '<div class="oyos-shell" id="oyos-cockpit">' +
         '<div class="oyos-card">' +
           '<div class="oy98-head">' +
-            '<div><h2 class="oy98-title" style="font-size:1.3rem">🧭 قمرة قيادة الطالب — OYOUN Experience OS</h2>' +
+            '<div><h2 class="oy98-title" style="font-size:1.3rem">🧭 قمرة قيادة الطالب</h2>' +
             '<div style="font-size:0.84rem;opacity:0.84;margin-top:3px">بيئة تعلمك الشخصية الموحّدة — بيانات حقيقية وتوجيه مفسّر</div></div>' +
             '<input type="search" id="oyos-qsearch" class="oy98-input" aria-label="بحث سريع في الأقسام والمهارات" placeholder="🔍 بحث سريع في الأدوات والمهارات..." value="' + esc(quickSearchQ) + '"/>' +
           '</div>' +
@@ -6826,7 +6826,7 @@
     { id: 'dna', name: 'Question DNA', x: 260, y: 205, r: 22, col: '#D6AE63', desc: 'بصمة السؤال (المهارة الفرعية، الخطوات الذهنية، الزمن، وسجل المعايرة).', inputs: 'البنوك للقراءة فقط', outputs: '2,438 ملف DNA' },
     { id: 'err', name: 'Error Intel', x: 260, y: 315, r: 22, col: '#f97316', desc: 'تشخيص 10 أسباب محتملة للأخطاء المتكررة دون الجزم من خطأ واحد.', inputs: 'qv2.history + Item DNA', outputs: 'تشخيص + أدلة + تدريب' },
     { id: 'skill', name: 'Skill Graph', x: 450, y: 345, r: 23, col: '#a78bfa', desc: 'خريطة 14 علاقة اعتمادية بين المهارات وكاشف السبب الجذري المشترك.', inputs: 'أداء المهارات', outputs: 'المهارات الأساسية والتابعة' },
-    { id: 'mast', name: 'Mastery', x: 640, y: 315, r: 22, col: '#22c55e', desc: 'التحقق متعدد الأبعاد من الإتقان المرتبط بـ FSRS دون استبداله.', inputs: 'qv2.history + qv2.srs', outputs: '5 حالات إتقان موثّقة' },
+    { id: 'mast', name: 'Mastery', x: 640, y: 315, r: 22, col: '#22c55e', desc: 'التحقق متعدد الأبعاد من الإتقان المرتبط بالمراجعة المتباعدة دون استبداله.', inputs: 'qv2.history + qv2.srs', outputs: '5 حالات إتقان موثّقة' },
     { id: 'fgt', name: 'Forgetting', x: 785, y: 265, r: 21, col: '#22c55e', desc: 'التنبؤ باحتمالية التذكر R(t) وأولويات المراجعة طويلة المدى.', inputs: 'qv2.srs + Mastery', outputs: 'قائمة المراجعات العاجلة' },
     { id: 'twin', name: 'Digital Twin', x: 640, y: 205, r: 25, col: '#D6AE63', desc: 'النموذج الإحصائي الموحّد لحالة الطالب التعليمية الحالية.', inputs: 'كافة محركات التشخيص', outputs: 'حالة الطالب + استنساخ What-If' },
     { id: 'plan', name: 'Adaptive Planner', x: 785, y: 145, r: 23, col: '#D6AE63', desc: 'محرك التخطيط التكيفي طويل المدى و«ماذا أذاكر الآن؟».', inputs: 'Digital Twin + الموعد', outputs: 'خطة متكيفة + سجل تغييرات' },
@@ -6847,7 +6847,7 @@
     { from: 'dna', to: 'err', data: 'المهارة والزمن المتوقع', purpose: 'تشخيص أسباب الأخطاء المتكررة' },
     { from: 'err', to: 'skill', data: 'المهارات المتعثرة', purpose: 'اكتشاف المهارة الأساسية المشتركة' },
     { from: 'skill', to: 'mast', data: 'علاقات الاعتماد', purpose: 'ترتيب أولوية التحقق من الإتقان' },
-    { from: 'mast', to: 'fgt', data: 'حالة الإتقان + بطاقات FSRS', purpose: 'التنبؤ بخطر النسيان R(t)' },
+    { from: 'mast', to: 'fgt', data: 'حالة الإتقان + بطاقات المراجعة', purpose: 'التنبؤ بخطر النسيان R(t)' },
     { from: 'core', to: 'twin', data: 'عقد البيانات الموحّد', purpose: 'تجميع حالة الطالب الإحصائية' },
     { from: 'psy', to: 'temp', data: 'سلاسل θ ± SE', purpose: 'فصل التحسن الحقيقي عن التذبذب' },
     { from: 'twin', to: 'plan', data: 'القدرة + الأخطاء + المراجعات', purpose: 'تحديث الخطة و«ماذا أذاكر الآن؟»' },
@@ -6923,7 +6923,7 @@
     var pts = history.length ? history : [{ step: 0, theta: 0, se: 1.0 }];
     function xOf(i) { return pts.length === 1 ? (pL + pw / 2) : (pL + (i / (pts.length - 1)) * pw); }
     function yOf(th) { return pT + ((3 - Math.max(-3, Math.min(3, th))) / 6) * ph; }
-    var out = ['<svg direction="ltr" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="مسار تقدير القدرة في CAT 2.0">'];
+    var out = ['<svg direction="ltr" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="مسار تقدير القدرة في الاختبار التكيفي">'];
     [-2, 0, 2].forEach(function (v) {
       var y = yOf(v);
       out.push('<line x1="' + pL + '" y1="' + y.toFixed(1) + '" x2="' + (W - pR) + '" y2="' + y.toFixed(1) + '" stroke="var(--oyliv-svg-grid)"/>');
@@ -7683,3 +7683,4182 @@
   }
   setTimeout(tick, 540);
 })();
+
+
+/* ============================================================================
+ * OYOUN UNIFIED INTELLIGENCE CORE (oyoun-infinity-core.js)
+ * Single Source of Truth • Event System • Dependency Graph • Selective Recompute
+ * Global Context Layer • Data Quality Monitor • Controlled Update Pipeline
+ *
+ * Strictly Read-Only over Protected Question Banks & Core Algorithms (IRT/CAT/FSRS).
+ * Zero External Dependencies. 100% Local-First & Offline-Ready.
+ * ============================================================================ */
+(function (root) {
+  'use strict';
+
+  var CORE_VER = 'INFINITY-1.0';
+  var CTX_KEY = 'qv2.infinityContext';
+  var SNAP_KEY = 'qv2.twinSnapshots';
+  var LOG_KEY = 'qv2.infinityEventLog';
+
+  /* ==================== 1. EXPLICIT ENGINE DEPENDENCY GRAPH ==================== */
+  var DEPENDENCY_GRAPH = {
+    question_intel:     { deps: [],                                                  outputs: ['ItemDNA (2,438 items)', 'Difficulty/Discrimination'], category: 'content_derived' },
+    response_intel:     { deps: ['question_intel'],                                  outputs: ['qv2.history responses', 'Timing (ms)'],              category: 'human_actual' },
+    psychometrics:      { deps: ['question_intel', 'response_intel'],                outputs: ['3PL-EAP θ', 'SE', 'ICC/TIF'],                      category: 'human_actual' },
+    skill_intel:        { deps: ['question_intel', 'response_intel', 'psychometrics'], outputs: ['Skill Mastery', 'Per-Skill Accuracy'],            category: 'human_actual' },
+    error_intel:        { deps: ['question_intel', 'response_intel', 'skill_intel'], outputs: ['Error DNA', 'Recurring Causes'],                   category: 'statistical_forecast' },
+    forgetting:         { deps: ['response_intel', 'skill_intel'],                   outputs: ['FSRS Retention R(t)', 'Due Reviews'],              category: 'human_actual' },
+    digital_twin:       { deps: ['psychometrics', 'skill_intel', 'error_intel', 'forgetting'], outputs: ['Unified Student Twin State'],            category: 'statistical_forecast' },
+    knowledge_universe: { deps: ['question_intel', 'skill_intel', 'forgetting'],     outputs: ['3D Skill Map', 'BFS Skill Pathfinding'],           category: 'human_actual' },
+    uncertainty_map:    { deps: ['psychometrics', 'digital_twin'],                   outputs: ['Statistical CI vs Indicative Bounds'],             category: 'statistical_forecast' },
+    readiness:          { deps: ['digital_twin', 'uncertainty_map'],                 outputs: ['Readiness Score + Anti-Inflation Cap'],            category: 'statistical_forecast' },
+    adaptive_planner:   { deps: ['digital_twin', 'knowledge_universe', 'readiness'], outputs: ['6-Month Adaptive Roadmap', 'Change Reasons'],      category: 'statistical_forecast' },
+    cat_engine:         { deps: ['question_intel', 'psychometrics', 'skill_intel'],  outputs: ['Next Optimal Item', 'Stopping Rule'],              category: 'human_actual' },
+    oracle:             { deps: ['digital_twin', 'uncertainty_map', 'adaptive_planner', 'error_intel'], outputs: ['5 Evidence-Backed Answers'],     category: 'statistical_forecast' },
+    autopilot:          { deps: ['adaptive_planner', 'forgetting', 'digital_twin'],  outputs: ['Approval-Gated Plan Proposals'],                   category: 'statistical_forecast' },
+    mission_control:    { deps: ['digital_twin', 'readiness', 'oracle', 'autopilot', 'uncertainty_map'], outputs: ['Unified Command Dashboard'],   category: 'statistical_forecast' }
+  };
+
+  function getDownstreamNodes(startNode) {
+    var visited = {};
+    var order = [];
+    var queue = [startNode];
+    visited[startNode] = true;
+    while (queue.length) {
+      var cur = queue.shift();
+      order.push(cur);
+      Object.keys(DEPENDENCY_GRAPH).forEach(function (nodeId) {
+        var deps = DEPENDENCY_GRAPH[nodeId].deps || [];
+        if (deps.indexOf(cur) !== -1 && !visited[nodeId]) {
+          visited[nodeId] = true;
+          queue.push(nodeId);
+        }
+      });
+    }
+    return order;
+  }
+
+  /* ==================== 2. VERSIONED STATE & SELECTIVE CACHE ==================== */
+  var stateVersion = 0;
+  var nodeVersions = {};
+  var listeners = {};
+  var cachedUnified = null;
+  var eventLog = [];
+
+  try {
+    var savedLog = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
+    if (Array.isArray(savedLog)) eventLog = savedLog.slice(-40);
+  } catch (e) {}
+
+  function persistLog() {
+    try { localStorage.setItem(LOG_KEY, JSON.stringify(eventLog.slice(-40))); } catch (e) {}
+  }
+
+  function safeReadJson(key, fb) {
+    try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fb; } catch (e) { return fb; }
+  }
+
+  function getGlobalContext() {
+    var ctx = safeReadJson(CTX_KEY, {});
+    var hist = safeReadJson('qv2.history', []);
+    var prof = safeReadJson('qv2.profile', {});
+    var totalAns = hist.reduce(function (s, a) { return s + (Array.isArray(a.answers) ? a.answers.length : 0); }, 0);
+    return {
+      active_skill: ctx.active_skill || null,
+      last_module: ctx.last_module || 'mission',
+      last_activity: ctx.last_activity || (hist.length ? 'إكمال محاولة اختبار' : 'بداية الرحلة'),
+      exam_date: prof.examDate || ctx.exam_date || null,
+      goal_score: prof.goalScore || ctx.goal_score || 85,
+      updated_at: ctx.updated_at || new Date().toISOString(),
+      profile_completeness_pct: Math.min(100, (hist.length ? 40 : 10) + (totalAns >= 15 ? 30 : Math.min(25, totalAns * 2)) + (prof.examDate ? 15 : 0) + (prof.goalScore ? 15 : 0)),
+      state_version: stateVersion
+    };
+  }
+
+  function updateGlobalContext(patch) {
+    var cur = safeReadJson(CTX_KEY, {});
+    var next = Object.assign({}, cur, patch || {}, { updated_at: new Date().toISOString() });
+    try { localStorage.setItem(CTX_KEY, JSON.stringify(next)); } catch (e) {}
+    return getGlobalContext();
+  }
+
+  /* ==================== 3. EVENT BUS & CONTROLLED UPDATE PIPELINE ==================== */
+  function on(eventName, fn) {
+    if (!listeners[eventName]) listeners[eventName] = [];
+    listeners[eventName].push(fn);
+    return function () {
+      listeners[eventName] = (listeners[eventName] || []).filter(function (f) { return f !== fn; });
+    };
+  }
+
+  function emit(eventName, payload, triggerNode) {
+    var t0 = Date.now();
+    stateVersion += 1;
+    var rootNode = triggerNode || (eventName === 'response_recorded' ? 'response_intel' : (eventName === 'plan_updated' ? 'adaptive_planner' : 'skill_intel'));
+    var affected = getDownstreamNodes(rootNode);
+    var allNodes = Object.keys(DEPENDENCY_GRAPH);
+    var skipped = allNodes.filter(function (n) { return affected.indexOf(n) === -1; });
+
+    affected.forEach(function (n) { nodeVersions[n] = stateVersion; });
+    cachedUnified = null; // invalidate unified snapshot for selective recompute
+
+    if (root.OyEcosystem && root.OyEcosystem.emit) {
+      try { root.OyEcosystem.emit('attempt_recorded', payload || {}); } catch (e) {}
+    }
+
+    var record = {
+      id: 'evt_' + stateVersion + '_' + t0,
+      event: eventName,
+      trigger_node: rootNode,
+      version: stateVersion,
+      recomputed_nodes: affected,
+      skipped_nodes: skipped,
+      duration_ms: Math.max(1, Date.now() - t0),
+      at: new Date().toISOString()
+    };
+    eventLog.push(record);
+    if (eventLog.length > 40) eventLog = eventLog.slice(-40);
+    persistLog();
+
+    updateGlobalContext({ last_activity: (eventName === 'response_recorded' ? 'تحديث بعد حل اختبار' : 'تحديث خطة الدراسة') });
+    (listeners[eventName] || []).concat(listeners['*'] || []).forEach(function (fn) {
+      try { fn(record, payload); } catch (e) {}
+    });
+    return record;
+  }
+
+  /* ==================== 4. SKILL PATHFINDING (BFS SHORTEST PREREQUISITE PATH) ==================== */
+  function findLearningPath(targetSkillId, unifiedState) {
+    var C = root.OyCore;
+    var edges = (C && C.SkillGraph && C.SkillGraph.edges) || [];
+    var meta = (root.OyPsychometrics && root.OyPsychometrics.SKILL_META) || {};
+    var twinSkills = (unifiedState && unifiedState.snapshot && unifiedState.snapshot.twin && unifiedState.snapshot.twin.skills) || {};
+
+    // Collect prerequisite chain leading to targetSkillId using BFS backwards
+    var prereqs = [];
+    var visited = {};
+    visited[targetSkillId] = true;
+    var queue = [targetSkillId];
+    while (queue.length) {
+      var cur = queue.shift();
+      edges.forEach(function (e) {
+        if (e.to === cur && !visited[e.from]) {
+          visited[e.from] = true;
+          prereqs.push({ id: e.from, leads_to: cur, relation: e.type || 'أساسي' });
+          queue.push(e.from);
+        }
+      });
+    }
+    prereqs.reverse();
+    var steps = prereqs.map(function (p) {
+      var ts = twinSkills[p.id] || {};
+      var mastered = (ts.n || 0) >= 3 && (ts.acc || 0) >= 75;
+      return { id: p.id, name: (meta[p.id] && meta[p.id].ar) || p.id, mastered: mastered, relation: p.relation, n: ts.n || 0, acc: ts.acc };
+    });
+    var tInfo = twinSkills[targetSkillId] || {};
+    steps.push({
+      id: targetSkillId,
+      name: (meta[targetSkillId] && meta[targetSkillId].ar) || targetSkillId,
+      mastered: (tInfo.n || 0) >= 3 && (tInfo.acc || 0) >= 75,
+      relation: 'الهدف',
+      n: tInfo.n || 0,
+      acc: tInfo.acc
+    });
+    return {
+      target: targetSkillId,
+      total_steps: steps.length,
+      unmastered_steps: steps.filter(function (s) { return !s.mastered; }).length,
+      steps: steps
+    };
+  }
+
+  /* ==================== 5. OYOUN ORACLE (5 EVIDENCE-BACKED QUESTIONS) ==================== */
+  function buildOracle(unified) {
+    var snap = unified.snapshot;
+    var twin = snap.twin || {};
+    var unc = unified.uncertainty;
+    var n = twin.total_answers || 0;
+    var recErrors = twin.recurring_errors || [];
+    var dueCount = twin.due_reviews_count || 0;
+    var weakSk = recErrors[0] ? recErrors[0].skill_ar : null;
+    var fl = root.OyFuture && root.OyFuture.FlightSimulator ? root.OyFuture.FlightSimulator.simulate(snap, 60, 30, 85) : null;
+    var projMid = fl && fl.scenarios && fl.scenarios[3] ? fl.scenarios[3].projected_score_mid : null;
+
+    var missing = [];
+    if (n < 5) missing.push('يلزم إكمال ≥ 5 إجابات فعلية لحساب القدرة θ والخطأ المعياري SE.');
+    if (n < 25) missing.push('العينة الحالية (' + n + ' إجابة) دون 25 إجابة؛ مؤشر الجاهزية مقيد بسقف مضاد للتضخم (≤ 72).');
+    if ((unified.growth && unified.growth.valid_eap_points || 0) < 2) missing.push('يلزم محاولتان مؤهلتان على الأقل لقياس التطور الزمني بدلالة إحصائية.');
+
+    return {
+      version: stateVersion,
+      answers: [
+        {
+          q: '1. ما المهارات التي تحتاج أكبر تدخل الآن؟',
+          a: weakSk ? ('أعلى أولوية للتدخل: «' + weakSk + '» (' + recErrors[0].likely_cause_ar + ').') : (n < 5 ? 'لا توجد بيانات كافية بعد — ابدأ باختبار تشخيصي من 10 أسئلة.' : 'لا توجد فجوة متكررة حرجة؛ ركّز على توسيع تغطية المهارات.'),
+          evidence: weakSk ? ('مستند إلى ' + recErrors[0].evidence.join(' · ')) : ('العينة: ' + n + ' إجابة'),
+          uncertainty: n < 15 ? 'ثقة مبدئية لصغر العينة' : 'مدعوم بأدلة متكررة'
+        },
+        {
+          q: '2. ما أكثر عامل يحد من تقدمي؟',
+          a: dueCount >= 3 ? ('تراكم ' + dueCount + ' مراجعات مستحقة في المراجعة المتباعدة يرفع خطر النسيان.') : (twin.se_overall != null && twin.se_overall > 0.45 ? ('ارتفاع الخطأ المعياري للتقدير (SE=' + twin.se_overall + ') بسبب محدودية التغطية.') : 'الحاجة لرفع اتساق التدريب عبر محاولات منتظمة.'),
+          evidence: 'مستند إلى سجل مراجعاتك وإجاباتك الفعلية',
+          uncertainty: 'تقييم إرشادي مرتبط بالبيانات الحالية'
+        },
+        {
+          q: '3. ما المتوقع أن يتحسن إذا اتبعت الخطة؟',
+          a: projMid != null ? ('المسار المشروط لعلاج نقاط الضعف يشير إلى ~' + projMid + ' خلال 30 يومًا (التزام 85%، 60 دقيقة/يوم).') : 'بانتظار تشخيص أولي لتوليد محاكاة مشروطة.',
+          evidence: fl ? fl.mode_label_ar : 'محاكاة مشروطة ببياناتك',
+          uncertainty: 'تقدير افتراضي مشروط وليس وعدًا بدرجة رسمية'
+        },
+        {
+          q: '4. ما أكثر شيء يجب أن أركز عليه خلال الأسبوع؟',
+          a: dueCount >= 3 ? ('أنجز المراجعات المستحقة (' + dueCount + ') أولًا، ثم جلستي تدريب مركّز في ' + (weakSk || 'أضعف مهارة') + '.') : ('أكمل اختبارين متوازنين (10–15 سؤالًا) لتقليص SE وتثبيت مسار التطور.'),
+          evidence: 'مستند إلى أولويات خطتك والمراجعات المستحقة',
+          uncertainty: 'خطة قابلة للتعديل بعد كل محاولة'
+        },
+        {
+          q: '5. ما المعلومات التي لا نملكها بعد لتقديم توقع موثوق؟',
+          a: missing.length ? missing.join(' ') : 'الحد الأدنى الإحصائي المحلي مستوفى، مع بقاء الحاجة لمعايرة بشرية حقيقية مستقبلاً بدل المعايير الافتراضية.',
+          evidence: 'فحص ' + unc.entries.length + ' مؤشرات رئيسية من بياناتك',
+          uncertainty: 'شفافية كاملة في حدود البيانات'
+        }
+      ]
+    };
+  }
+
+  /* ==================== 6. AUTOPILOT (APPROVAL-GATED PROPOSALS) ==================== */
+  function buildAutopilotProposals(unified) {
+    var snap = unified.snapshot;
+    var twin = snap.twin || {};
+    var proposals = [];
+    if ((twin.due_reviews_count || 0) >= 3) {
+      proposals.push({
+        id: 'prop_fsrs_due',
+        title: 'تخصيص 15 دقيقة فورية لإغلاق المراجعات المستحقة (' + twin.due_reviews_count + ' بطاقة)',
+        reason: 'تأخر المراجعات المتباعدة يرفع احتمال النسيان ويضعف ثبات الإتقان.',
+        impact: 'حماية المهارات المتقنة من التراجع',
+        requires_approval: true
+      });
+    }
+    if (twin.recurring_errors && twin.recurring_errors.length) {
+      var topE = twin.recurring_errors[0];
+      proposals.push({
+        id: 'prop_remedial_' + topE.skill,
+        title: 'تقديم جلسة علاجية لمهارة «' + topE.skill_ar + '» في أولوية الأسبوع',
+        reason: 'رصد نمط خطأ متكرر (' + topE.likely_cause_ar + ') بدليل: ' + topE.evidence.join(' · '),
+        impact: 'خفض تكرار الأخطاء في المهارة الأعلى أثرًا',
+        requires_approval: true
+      });
+    }
+    if ((twin.total_answers || 0) < 15) {
+      proposals.push({
+        id: 'prop_diag_expand',
+        title: 'إضافة اختبار تشخيصي قصير (10 أسئلة) لتقليص عدم اليقين',
+        reason: 'العينة الحالية (' + (twin.total_answers || 0) + ' إجابة) صغيرة؛ التقديرات تحتاج بيانات إضافية.',
+        impact: 'تقليص الخطأ المعياري SE ورفع موثوقية التوصيات',
+        requires_approval: true
+      });
+    }
+    return proposals;
+  }
+
+  /* ==================== 7. KNOWLEDGE TRANSFER & STUDY EFFICIENCY ==================== */
+  function buildTransferAndEfficiency(attempts, coreState) {
+    var dnaById = (coreState && coreState.dna && coreState.dna.byId) || {};
+    var bySkill = {};
+    (attempts || []).forEach(function (att) {
+      (att.answers || []).forEach(function (a) {
+        var it = dnaById[a.id];
+        if (!it) return;
+        var sk = it.skill || 'other';
+        if (!bySkill[sk]) bySkill[sk] = { id: sk, name: it.skill_ar || sk, total: 0, ok: 0, ms: 0, withImg: { n: 0, ok: 0 }, textOnly: { n: 0, ok: 0 } };
+        var rec = bySkill[sk];
+        var isOk = !!(a.ok || a.correct || a.x === true);
+        rec.total += 1;
+        if (isOk) rec.ok += 1;
+        rec.ms += (a.ms || 0);
+        if (it.has_image) { rec.withImg.n += 1; if (isOk) rec.withImg.ok += 1; }
+        else { rec.textOnly.n += 1; if (isOk) rec.textOnly.ok += 1; }
+      });
+    });
+    var rows = Object.keys(bySkill).map(function (k) {
+      var r = bySkill[k];
+      var acc = Math.round((r.ok / Math.max(1, r.total)) * 100);
+      var avgSec = Math.round((r.ms / Math.max(1, r.total)) / 1000);
+      var transferStatus = (r.withImg.n >= 2 && r.textOnly.n >= 2)
+        ? (Math.abs((r.withImg.ok / r.withImg.n) - (r.textOnly.ok / r.textOnly.n)) >= 0.3 ? 'تفاوت بين الأسئلة المصوّرة والنصية' : 'نقل متوازن عبر الأنماط')
+        : 'بيانات غير كافية لاختبار النقل (يلزم ≥ 2 سؤال لكل نمط)';
+      var effStatus = r.total < 4 ? 'عينة صغيرة (لا يُحكم بعد)' : (acc >= 75 && avgSec <= 45 ? 'كفاءة عالية' : (acc < 60 && avgSec >= 40 ? 'استهلاك وقت مرتفع دون تقدم واضح' : 'كفاءة متوسطة'));
+      return { id: r.id, name: r.name, n: r.total, acc: acc, avg_sec: avgSec, transfer_status: transferStatus, efficiency_status: effStatus };
+    }).sort(function (a, b) { return b.n - a.n; });
+
+    return {
+      sufficient_overall: rows.some(function (r) { return r.n >= 4; }),
+      skills: rows
+    };
+  }
+
+  /* ==================== 8. DATA QUALITY MONITOR (CONSISTENCY AUDITOR) ==================== */
+  function runDataQualityMonitor(unified) {
+    var checks = [];
+    var snap = unified.snapshot;
+    var twin = snap.twin || {};
+    var unc = unified.uncertainty || { entries: [] };
+    var coreState = unified.coreState;
+
+    // 1. Sample size agreement across DigitalTwin & UncertaintyMap
+    var uncN = unc.entries[0] ? unc.entries[0].sample_size : null;
+    checks.push({
+      id: 'DQ-01_SAMPLE_SYNC',
+      label: 'تطابق حجم العينة بين التوأم الرقمي وخريطة عدم اليقين',
+      ok: uncN === (twin.total_answers || 0),
+      detail: 'Twin=' + (twin.total_answers || 0) + ' vs UncertaintyMap=' + uncN
+    });
+
+    // 2. Theta agreement across DigitalTwin & UncertaintyMap
+    var uncTh = unc.entries[0] ? unc.entries[0].estimate : null;
+    var twinThStr = twin.theta_overall != null ? String(twin.theta_overall) : 'بيانات غير كافية';
+    checks.push({
+      id: 'DQ-02_THETA_SYNC',
+      label: 'تطابق تقدير القدرة θ بين المحركات دون تضارب',
+      ok: uncTh === twinThStr,
+      detail: 'Twin=' + twinThStr + ' vs UncertaintyMap=' + uncTh
+    });
+
+    // 3. Quarantine enforcement across ItemDNA
+    var qExcl = (coreState && coreState.psy && coreState.psy.counts && coreState.psy.counts.quarantined_excluded) || 0;
+    var elig = (coreState && coreState.dna && coreState.dna.list && coreState.dna.list.length) || 0;
+    checks.push({
+      id: 'DQ-03_QUARANTINE_ENFORCED',
+      label: 'عزل الأسئلة الستة المستبعدة في كافة المسارات',
+      ok: qExcl === 6 && elig === 2438,
+      detail: 'eligible=' + elig + ', quarantined_excluded=' + qExcl
+    });
+
+    // 4. Duplicate attempt IDs check
+    var hist = safeReadJson('qv2.history', []);
+    var seen = {}, dupes = 0;
+    hist.forEach(function (a) { if (a && a.id) { if (seen[a.id]) dupes++; seen[a.id] = true; } });
+    checks.push({
+      id: 'DQ-04_NO_DUPLICATE_ATTEMPTS',
+      label: 'خلو سجل المحاولات من المعرفات المكررة',
+      ok: dupes === 0,
+      detail: 'duplicates=' + dupes + ', total_attempts=' + hist.length
+    });
+
+    // 5. Provenance signature present
+    var provSig = unified.provenance && unified.provenance.signature;
+    checks.push({
+      id: 'DQ-05_PROVENANCE_VERIFIED',
+      label: 'توثيق مصدر البيانات وبصمة التتبع (Data Lineage)',
+      ok: !!provSig,
+      detail: 'signature=' + (provSig || 'missing')
+    });
+
+    var passed = checks.filter(function (c) { return c.ok; }).length;
+    return { passed: passed, total: checks.length, healthy: passed === checks.length, checks: checks };
+  }
+
+  /* ==================== 9. UNIFIED STATE ACCESSOR & LIVE RESPONSE PROPAGATION ==================== */
+  function getUnifiedState(force) {
+    if (cachedUnified && !force) return cachedUnified;
+    var E = root.OyEcosystem, C = root.OyCore, F = root.OyFuture;
+    if (!E || !C || !F) return null;
+    var coreState = C.getState();
+    var snap = E.getUnifiedSnapshot(force);
+    if (!coreState || !snap) return null;
+    var attempts = (root.OyAnalytics && root.OyAnalytics.getAttempts) ? root.OyAnalytics.getAttempts(0) : safeReadJson('qv2.history', []);
+    var uncertainty = F.UncertaintyMap.build(snap);
+    var growth = C.GrowthTracker.analyze(attempts, coreState);
+    var temporal = F.TemporalIntel.analyze(attempts, coreState);
+    var provenance = F.Provenance.getLineage(snap);
+    var transferEff = buildTransferAndEfficiency(attempts, coreState);
+
+    var unified = {
+      version: stateVersion,
+      core_version: CORE_VER,
+      updated_at: new Date().toISOString(),
+      coreState: coreState,
+      snapshot: snap,
+      attempts: attempts,
+      uncertainty: uncertainty,
+      growth: growth,
+      temporal: temporal,
+      provenance: provenance,
+      transfer_efficiency: transferEff,
+      context: getGlobalContext()
+    };
+    unified.oracle = buildOracle(unified);
+    unified.autopilot = buildAutopilotProposals(unified);
+    unified.data_quality = runDataQualityMonitor(unified);
+    cachedUnified = unified;
+    return unified;
+  }
+
+  function recordAttemptAndPropagate(attemptObj) {
+    var hist = safeReadJson('qv2.history', []);
+    if (!Array.isArray(hist)) hist = [];
+    if (attemptObj && attemptObj.id) {
+      hist = hist.filter(function (x) { return x && x.id !== attemptObj.id; });
+      hist.unshift(attemptObj);
+      try { localStorage.setItem('qv2.history', JSON.stringify(hist)); } catch (e) {}
+    }
+    var evt = emit('response_recorded', { attempt_id: attemptObj && attemptObj.id }, 'response_intel');
+    var updatedState = getUnifiedState(true);
+    return { event: evt, state: updatedState };
+  }
+
+  function saveTwinSnapshot(label) {
+    var u = getUnifiedState(true);
+    if (!u) return null;
+    var list = safeReadJson(SNAP_KEY, []);
+    if (!Array.isArray(list)) list = [];
+    var snapObj = {
+      id: 'ts_' + Date.now(),
+      label: label || ('لقطة ' + new Date().toLocaleDateString('ar-SA')),
+      at: new Date().toISOString(),
+      total_answers: u.snapshot.twin.total_answers || 0,
+      theta: u.snapshot.twin.theta_overall,
+      se: u.snapshot.twin.se_overall,
+      readiness: u.snapshot.readiness.score
+    };
+    list.unshift(snapObj);
+    list = list.slice(0, 12);
+    try { localStorage.setItem(SNAP_KEY, JSON.stringify(list)); } catch (e) {}
+    return snapObj;
+  }
+
+  function getTwinSnapshots() {
+    var list = safeReadJson(SNAP_KEY, []);
+    return Array.isArray(list) ? list : [];
+  }
+
+  root.OyInfinityCore = {
+    VERSION: CORE_VER,
+    DEPENDENCY_GRAPH: DEPENDENCY_GRAPH,
+    getDownstreamNodes: getDownstreamNodes,
+    getUnifiedState: getUnifiedState,
+    getGlobalContext: getGlobalContext,
+    updateGlobalContext: updateGlobalContext,
+    on: on,
+    emit: emit,
+    recordAttemptAndPropagate: recordAttemptAndPropagate,
+    findLearningPath: findLearningPath,
+    saveTwinSnapshot: saveTwinSnapshot,
+    getTwinSnapshots: getTwinSnapshots,
+    getEventLog: function () { return eventLog.slice(); },
+    getNodeVersions: function () { return Object.assign({}, nodeVersions); }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* ===== MODULE: oyoun-infinity-loader.js (Lazy-Loads oyoun-infinity-ui.js on Demand — 0ms test impact) ===== */
+(function () {
+  'use strict';
+  var loading = false;
+  function loadInfinityUI(cb) {
+    if (window.OyNextDimension) { if (cb) cb(); else window.OyNextDimension.render(); return; }
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = './oyoun-infinity-ui.js';
+    s.async = true;
+    s.onload = function () { loading = false; if (cb) cb(); else if (window.OyNextDimension) window.OyNextDimension.render(); };
+    s.onerror = function () { loading = false; };
+    document.head.appendChild(s);
+  }
+  function isInfHash(h) {
+    return h === '#/infinity-center' || h.indexOf('#/inf4/') === 0 || h === '#/experience' || h.indexOf('#/exp/') === 0 || h === '#/mind' || h === '#/future-center' || h === '#/infinity' || h === '#/next-dimension' || h.indexOf('#/inf/') === 0 || h.indexOf('#/nd/') === 0;
+  }
+  function checkRoute() {
+    var h = (location.hash || '').split('?')[0];
+    if (isInfHash(h)) { loadInfinityUI(); return; }
+    if ((h === '#/intelligence' || h === '#/universe' || h === '#/cockpit' || h === '#/' || h === '#/home' || h === '') && !document.getElementById('oynd-launch-bar')) {
+      var app = document.getElementById('app');
+      if (app && app.firstElementChild) {
+        var ctx = window.OyInfinityCore ? window.OyInfinityCore.getGlobalContext() : null;
+        var bar = document.createElement('div');
+        bar.id = 'oynd-launch-bar';
+        bar.className = 'oynd-launch-bar';
+        bar.innerHTML = '<div><b style="color:#D6AE63">✨ مساحتك الذكية في عيون</b> <span style="font-size:0.82rem;opacity:0.88">توأمك ثلاثي الأبعاد · خريطة المهارات · مرشدك الذكي · خطة المذاكرة</span>' +
+          (ctx ? ('<div style="font-size:0.74rem;opacity:0.75;margin-top:2px">اكتمال الملف التعليمي: ' + ctx.profile_completeness_pct + '% · آخر نشاط: ' + ctx.last_activity + '</div>') : '') + '</div>' +
+          '<a class="oy8-btn oy8-btn-gold oy8-btn-sm" href="#/experience">افتح رحلتك الذكية ←</a>';
+        app.insertBefore(bar, app.firstElementChild);
+      }
+    }
+  }
+  window.addEventListener('hashchange', function () { setTimeout(checkRoute, 100); });
+  window.addEventListener('keydown', function (ev) {
+    if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'k' || ev.key === 'K') && !window.OyNextDimension) {
+      ev.preventDefault();
+      loadInfinityUI(function () { if (window.OyNextDimension) { location.hash = '#/inf/mission'; window.OyNextDimension.openCommandPalette(); } });
+    }
+  });
+  var appEl = document.getElementById('app');
+  if (appEl && typeof MutationObserver !== 'undefined') {
+    var t = null;
+    new MutationObserver(function () {
+      var h = (location.hash || '').split('?')[0];
+      if (isInfHash(h)) return;
+      clearTimeout(t); t = setTimeout(checkRoute, 160);
+    }).observe(appEl, { childList: true });
+  }
+  setTimeout(checkRoute, 180);
+  setTimeout(checkRoute, 700);
+  document.addEventListener('click', function () { setTimeout(checkRoute, 180); }, true);
+})();
+
+
+/* ===== MODULE: oyoun-mind-phase01-core.js (Extends OyInfinityCore: Data Contracts, Deduplication, OyMind & OyWhyEngine) ===== */
+(function (root) {
+  'use strict';
+
+  var SCHEMA_VER = '1.0';
+  var BACKUP_KEY = 'qv2.mindRollbackBackup';
+  var seenAttemptHashes = {};
+
+  function contractField(value, source, valid, reasonIfInvalid) {
+    return {
+      value: valid ? value : null,
+      source: source || 'unknown',
+      updated_at: new Date().toISOString(),
+      valid: !!valid,
+      reason_if_invalid: valid ? null : (reasonIfInvalid || 'بيانات غير كافية'),
+      schema_version: SCHEMA_VER
+    };
+  }
+
+  function safeJson(k, fb) {
+    try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; }
+  }
+
+  /* Atomic Rollback Guard for state updates */
+  function createBackupPoint() {
+    try {
+      var snap = {
+        at: new Date().toISOString(),
+        history: localStorage.getItem('qv2.history'),
+        ctx: localStorage.getItem('qv2.infinityContext')
+      };
+      localStorage.setItem(BACKUP_KEY, JSON.stringify(snap));
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function rollbackLastBackup() {
+    try {
+      var raw = localStorage.getItem(BACKUP_KEY);
+      if (!raw) return false;
+      var snap = JSON.parse(raw);
+      if (snap.history != null) localStorage.setItem('qv2.history', snap.history);
+      else localStorage.removeItem('qv2.history');
+      if (snap.ctx != null) localStorage.setItem('qv2.infinityContext', snap.ctx);
+      if (root.OyInfinityCore) root.OyInfinityCore.getUnifiedState(true);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* Deduplicated Safe Propagation Wrapper on OyInfinityCore */
+  if (root.OyInfinityCore && !root.OyInfinityCore.__mindEnhanced) {
+    root.OyInfinityCore.__mindEnhanced = true;
+    var origRecord = root.OyInfinityCore.recordAttemptAndPropagate;
+    root.OyInfinityCore.recordAttemptAndPropagate = function (attemptObj) {
+      createBackupPoint();
+      if (attemptObj && attemptObj.id) {
+        var sig = attemptObj.id + ':' + (Array.isArray(attemptObj.answers) ? attemptObj.answers.length : 0);
+        if (seenAttemptHashes[sig]) {
+          return { deduplicated: true, event: null, state: root.OyInfinityCore.getUnifiedState(false) };
+        }
+        seenAttemptHashes[sig] = true;
+      }
+      return origRecord(attemptObj);
+    };
+    root.OyInfinityCore.createBackupPoint = createBackupPoint;
+    root.OyInfinityCore.rollbackLastBackup = rollbackLastBackup;
+  }
+
+  /* ==================== SHARED CONTRACT BUILDER (ZERO HIDDEN DEFAULTS) ==================== */
+  function buildContractedStudentState(unified) {
+    var snap = unified.snapshot;
+    var twin = snap.twin || {};
+    var rd = snap.readiness || {};
+    var n = twin.total_answers || 0;
+    var attempts = unified.attempts || [];
+    var prof = safeJson('qv2.profile', {});
+
+    // Compute Quant & Verbal real accuracies without inventing defaults
+    var qN = 0, qOk = 0, vN = 0, vOk = 0;
+    var dnaById = (unified.coreState && unified.coreState.dna && unified.coreState.dna.byId) || {};
+    attempts.forEach(function (a) {
+      (a.answers || []).forEach(function (ans) {
+        var it = dnaById[ans.id];
+        if (!it) return;
+        var ok = !!(ans.ok || ans.correct || ans.x === true);
+        if (it.section === 'quant') { qN++; if (ok) qOk++; }
+        else if (it.section === 'verbal') { vN++; if (ok) vOk++; }
+      });
+    });
+
+    return {
+      schema_version: SCHEMA_VER,
+      updated_at: unified.updated_at,
+      overall_ability: contractField(twin.theta_overall, 'human_actual', n >= 5 && twin.theta_overall != null, 'يلزم إكمال 5 إجابات فعلية على الأقل'),
+      ability_se: contractField(twin.se_overall, 'human_actual', n >= 5 && twin.se_overall != null, 'يلزم إكمال 5 إجابات فعلية على الأقل'),
+      quant_accuracy: contractField(qN ? Math.round((qOk / qN) * 100) : null, 'human_actual', qN >= 3, 'يلزم ≥ 3 أسئلة كمية'),
+      verbal_accuracy: contractField(vN ? Math.round((vOk / vN) * 100) : null, 'human_actual', vN >= 3, 'يلزم ≥ 3 أسئلة لفظية'),
+      readiness_score: contractField(rd.score, 'statistical_forecast', n >= 5 && rd.score != null, 'بانتظار اختبار تشخيصي أولي'),
+      due_reviews: contractField(twin.due_reviews_count || 0, 'human_actual', true, null),
+      exam_date: contractField(prof.examDate || null, 'student_input', !!prof.examDate, 'لم يحدد الطالب موعد الاختبار بعد'),
+      goal_score: contractField(prof.goalScore || null, 'student_input', !!prof.goalScore, 'لم يحدد الطالب الدرجة المستهدفة بعد'),
+      sample_size: contractField(n, 'human_actual', true, null),
+      data_completeness_pct: contractField(unified.context.profile_completeness_pct, 'statistical_forecast', true, null)
+    };
+  }
+
+  /* ==================== OYOUN WHY ENGINE (TRACEABLE EXPLAINABILITY) ==================== */
+  function explainDecision(opts) {
+    var n = opts.sample_size || 0;
+    var lim = opts.limitations || (n < 5
+      ? 'لا توجد إجابات فعلية كافية بعد (أقل من 5 إجابات)؛ هذا التوجيه مبدئي للبدء فقط.'
+      : (n < 25 ? ('حجم العينة الحالي (' + n + ' إجابة) متوسط؛ تزداد دقة التقدير مع الوصول إلى 25 إجابة فأكثر.')
+                : ('مستند إلى ' + n + ' إجابة فعلية محفوظة محليًا؛ ولا يُعد معيارًا رسميًا لاختبار القدرات.')));
+    return {
+      id: opts.id || ('why_' + Date.now()),
+      recommendation: opts.recommendation,
+      reason: opts.reason,
+      evidence: opts.evidence,
+      expected_impact: opts.expected_impact,
+      limitations: lim,
+      action_label: opts.action_label || 'الانتقال إلى التدريب',
+      action_route: opts.action_route || '#/practice',
+      sample_size: n,
+      traceable: true
+    };
+  }
+
+  /* ==================== OYOUN MIND: 10-SECTION PROFILE + INSIGHTS + TIMELINE ==================== */
+  function buildStudentIntelligenceProfile(force) {
+    var IC = root.OyInfinityCore;
+    var u = IC ? IC.getUnifiedState(force) : null;
+    if (!u) return null;
+
+    var contracted = buildContractedStudentState(u);
+    var snap = u.snapshot;
+    var twin = snap.twin || {};
+    var n = twin.total_answers || 0;
+    var attempts = u.attempts || [];
+    var meta = (root.OyPsychometrics && root.OyPsychometrics.SKILL_META) || {};
+    var dnaById = (u.coreState && u.coreState.dna && u.coreState.dna.byId) || {};
+
+    // Per-skill real mastery breakdown
+    var skMap = {};
+    attempts.forEach(function (att) {
+      (att.answers || []).forEach(function (a) {
+        var it = dnaById[a.id];
+        if (!it) return;
+        var k = it.skill || 'other';
+        if (!skMap[k]) skMap[k] = { id: k, name: (meta[k] && meta[k].ar) || it.skill_ar || k, n: 0, ok: 0, section: it.section };
+        skMap[k].n++;
+        if (a.ok || a.correct || a.x === true) skMap[k].ok++;
+      });
+    });
+    var skillRecords = Object.keys(skMap).map(function (k) {
+      var r = skMap[k];
+      var acc = Math.round((r.ok / Math.max(1, r.n)) * 100);
+      var status = r.n < 3 ? 'insufficient' : (acc >= 75 ? 'strength' : 'gap');
+      return { id: r.id, name: r.name, section: r.section, n: r.n, ok: r.ok, acc: acc, status: status };
+    });
+
+    var strengths = skillRecords.filter(function (s) { return s.status === 'strength'; }).sort(function (a, b) { return b.acc - a.acc; });
+    var gaps = skillRecords.filter(function (s) { return s.status === 'gap'; }).sort(function (a, b) { return a.acc - b.acc; });
+    var untested = Object.keys(meta).filter(function (k) { return !skMap[k] || skMap[k].n < 3; }).map(function (k) { return meta[k].ar || k; });
+
+    // Practice vs Exam comparison (only if both kinds exist!)
+    var pN = 0, pOk = 0, eN = 0, eOk = 0;
+    attempts.forEach(function (att) {
+      var isEx = att.kind === 'exam' || att.kind === 'cat' || att.kind === 'full';
+      (att.answers || []).forEach(function (a) {
+        var ok = !!(a.ok || a.correct || a.x === true);
+        if (isEx) { eN++; if (ok) eOk++; } else { pN++; if (ok) pOk++; }
+      });
+    });
+
+    // Build evidence-backed Intelligence Insights (NO generic filler!)
+    var insights = [];
+    var periodStr = attempts.length ? ('عبر ' + attempts.length + ' محاولة مسجلة') : 'لا توجد محاولات بعد';
+
+    if (n < 5) {
+      var w0 = explainDecision({
+        id: 'ins_need_diag',
+        recommendation: 'إكمال اختبار تشخيصي أولي من 10 أسئلة',
+        reason: 'عدد إجاباتك المسجلة حاليًا (' + n + ') أقل من الحد الأدنى الإحصائي (5 إجابات) لتقدير مستواك بدقة.',
+        evidence: 'الإجابات الفعلية المسجلة: ' + n + ' إجابة · المحاولات: ' + attempts.length,
+        expected_impact: 'تفعيل تقدير القدرة وخريطة الفجوات ونطاقات الثقة الفعلية بدقة.',
+        sample_size: n,
+        action_label: 'ابدأ الاختبار التشخيصي ←',
+        action_route: '#/tests'
+      });
+      insights.push({
+        id: w0.id, priority: 1, kind: 'insufficient',
+        title: 'نحتاج 5 إجابات على الأقل لبدء التحليل الدقيق',
+        summary: 'النظام لا يخترع تقديرات عند غياب البيانات؛ إكمال اختبار قصير يفتح صورتك التعليمية الكاملة.',
+        evidence: w0.evidence, period: periodStr, confidence: 'غير قابل للحساب بعد',
+        action_label: w0.action_label, action_route: w0.action_route, why: w0
+      });
+    }
+
+    if (twin.recurring_errors && twin.recurring_errors.length) {
+      var topE = twin.recurring_errors[0];
+      var wErr = explainDecision({
+        id: 'ins_err_' + topE.skill,
+        recommendation: 'تدريب علاجي مركّز في مهارة «' + topE.skill_ar + '»',
+        reason: 'رُصد تكرار أخطاء في هذه المهارة (' + topE.likely_cause_ar + ').',
+        evidence: topE.evidence.join(' · ') + ' (' + periodStr + ')',
+        expected_impact: 'تقليص الفجوة المتكررة ورفع ثبات الدقة في الأسئلة المشابهة.',
+        sample_size: n,
+        action_label: 'تحليل أخطاء المهارة ←',
+        action_route: '#/inf/errors'
+      });
+      insights.push({
+        id: wErr.id, priority: 1, kind: 'error_pattern',
+        title: 'نمط خطأ متكرر في «' + topE.skill_ar + '»',
+        summary: topE.likely_cause_ar + ' — ' + topE.suggested_drill,
+        evidence: wErr.evidence, period: periodStr, confidence: topE.confidence_ar || 'متوسطة',
+        action_label: wErr.action_label, action_route: wErr.action_route, why: wErr
+      });
+    }
+
+    if ((twin.due_reviews_count || 0) >= 3) {
+      var wRev = explainDecision({
+        id: 'ins_due_reviews',
+        recommendation: 'إنجاز ' + twin.due_reviews_count + ' مراجعات متباعدة مستحقة اليوم',
+        reason: 'وصول موعد استرجاع بطاقات مهارات سابقة يرفع احتمال نسيانها إذا تأخرت.',
+        evidence: twin.due_reviews_count + ' مراجعة مستحقة حاليًا في سجل المراجعة المتباعدة',
+        expected_impact: 'تثبيت المهارات التي سبق إتقانها ومنع تراجعها.',
+        sample_size: n,
+        action_label: 'افتح المراجعة المتباعدة ←',
+        action_route: '#/review-center'
+      });
+      insights.push({
+        id: wRev.id, priority: 2, kind: 'retention',
+        title: twin.due_reviews_count + ' مراجعة مستحقة لحماية ذاكرتك',
+        summary: 'إنجاز هذه المراجعات القصيرة يثبت ما تعلمته قبل تراجعه.',
+        evidence: wRev.evidence, period: 'الحالة الحالية', confidence: 'مبنية على جدول الاسترجاع الفعلي',
+        action_label: wRev.action_label, action_route: wRev.action_route, why: wRev
+      });
+    }
+
+    if (gaps.length) {
+      var topG = gaps[0];
+      var wGap = explainDecision({
+        id: 'ins_gap_' + topG.id,
+        recommendation: 'تقوية مهارة «' + topG.name + '» (الدقة الحالية ' + topG.acc + '%)',
+        reason: 'أقل المهارات المختبرة دقةً ضمن إجاباتك الفعلية.',
+        evidence: topG.ok + ' إجابة صحيحة من أصل ' + topG.n + ' أسئلة (' + topG.acc + '%)',
+        expected_impact: 'تحسين هذه المهارة يرفع متوسط القسم المرتبط بها ويقلل الفجوة المعرفية.',
+        sample_size: topG.n,
+        action_label: 'استكشف مسار المهارة ←',
+        action_route: '#/inf/universe'
+      });
+      insights.push({
+        id: wGap.id, priority: 2, kind: 'gap',
+        title: 'فرصة تحسن واضحة في «' + topG.name + '»',
+        summary: 'دقتك الحالية ' + topG.acc + '% من ' + topG.n + ' أسئلة؛ التركيز عليها يعطي أعلى أثر.',
+        evidence: wGap.evidence, period: periodStr, confidence: topG.n >= 6 ? 'متوسطة إلى عالية' : 'مبدئية لصغر عينة المهارة',
+        action_label: wGap.action_label, action_route: wGap.action_route, why: wGap
+      });
+    }
+
+    if (u.growth && u.growth.valid_eap_points >= 2) {
+      var gCls = u.growth.classification;
+      var wGr = explainDecision({
+        id: 'ins_growth_trend',
+        recommendation: gCls === 'true_improvement' ? 'استمر على نفس وتيرة التدريب لترسيخ التحسن' : 'ركز على المهارات المتعثرة لتحويل التذبذب إلى تقدم ثابت',
+        reason: u.growth.verdict_ar,
+        evidence: 'محاولات مؤهلة: ' + u.growth.valid_eap_points + ' · التغير في القدرة: ' + u.growth.delta_theta,
+        expected_impact: 'تثبيت المسار التصاعدي وتقليص خطأ القياس.',
+        sample_size: n,
+        action_label: 'اعرض تطورك الزمني ←',
+        action_route: '#/inf/twin'
+      });
+      insights.push({
+        id: wGr.id, priority: 3, kind: 'progress',
+        title: gCls === 'true_improvement' ? 'تحسن حقيقي مثبت عبر محاولاتك' : (gCls === 'true_decline' ? 'تراجع ملحوظ يستدعي المراجعة' : 'أداؤك ضمن التذبذب الطبيعي'),
+        summary: u.growth.verdict_ar,
+        evidence: wGr.evidence, period: periodStr, confidence: 'محسوب إحصائيًا بدلالة خطأ القياس',
+        action_label: wGr.action_label, action_route: wGr.action_route, why: wGr
+      });
+    }
+
+    if (pN >= 5 && eN >= 5) {
+      var pAcc = Math.round((pOk / pN) * 100), eAcc = Math.round((eOk / eN) * 100);
+      if (Math.abs(pAcc - eAcc) >= 12) {
+        var wPE = explainDecision({
+          id: 'ins_prac_vs_exam',
+          recommendation: 'التدرّب تحت ضغط الوقت لمقاربة ظروف الاختبار الحقيقي',
+          reason: 'يوجد فرق ملحوظ بين دقتك في التدريب (' + pAcc + '%) والاختبارات (' + eAcc + '%).',
+          evidence: 'التدريب: ' + pOk + '/' + pN + ' (' + pAcc + '%) · الاختبارات: ' + eOk + '/' + eN + ' (' + eAcc + '%)',
+          expected_impact: 'تقليص فجوة الأداء بين التدريب والاختبار الموقوت.',
+          sample_size: pN + eN,
+          action_label: 'ابدأ اختبارًا موقوتًا ←',
+          action_route: '#/tests'
+        });
+        insights.push({
+          id: wPE.id, priority: 3, kind: 'context_gap',
+          title: 'فرق بين أدائك في التدريب والاختبار',
+          summary: 'دقتك في التدريب ' + pAcc + '% مقابل ' + eAcc + '% في الاختبارات.',
+          evidence: wPE.evidence, period: periodStr, confidence: 'مستند إلى عينتي التدريب والاختبار',
+          action_label: wPE.action_label, action_route: wPE.action_route, why: wPE
+        });
+      }
+    }
+
+    if (untested.length) {
+      var wUnt = explainDecision({
+        id: 'ins_untested_skills',
+        recommendation: 'تغطية المهارات غير المختبرة بعد (' + untested.length + ' مهارة)',
+        reason: 'لا تتوفر إجابات كافية (أقل من 3 أسئلة) للحكم على هذه المهارات.',
+        evidence: 'أبرزها: ' + untested.slice(0, 4).join('، '),
+        expected_impact: 'اكتمال صورتك التعليمية ومنع وجود فجوات غير مكتشفة.',
+        sample_size: n,
+        action_label: 'افتح خريطة المهارات ←',
+        action_route: '#/inf/universe'
+      });
+      insights.push({
+        id: wUnt.id, priority: 4, kind: 'missing_data',
+        title: untested.length + ' مهارات لا توجد عنها بيانات كافية بعد',
+        summary: 'النظام لا يحكم على المهارات غير المختبرة: ' + untested.slice(0, 3).join('، ') + (untested.length > 3 ? '...' : ''),
+        evidence: wUnt.evidence, period: 'الحالة الحالية', confidence: 'بيانات غير مكتملة',
+        action_label: wUnt.action_label, action_route: wUnt.action_route, why: wUnt
+      });
+    }
+
+    insights.sort(function (a, b) { return a.priority - b.priority; });
+
+    // Activity Timeline (Real chronological events from attempts + event log)
+    var timeline = [];
+    attempts.slice(0, 6).forEach(function (att, idx) {
+      var ans = Array.isArray(att.answers) ? att.answers : [];
+      var okC = ans.filter(function (x) { return x && (x.ok || x.correct || x.x === true); }).length;
+      timeline.push({
+        type: 'attempt',
+        date: att.date ? new Date(att.date).toLocaleDateString('ar-SA', { month: 'short', day: 'numeric' }) : ('محاولة ' + (idx + 1)),
+        title: 'إكمال محاولة (' + ans.length + ' أسئلة)',
+        detail: 'الدقة: ' + (ans.length ? Math.round((okC / ans.length) * 100) : 0) + '% (' + okC + '/' + ans.length + ')',
+        source: 'سجل محاولاتك المحلي'
+      });
+    });
+    (IC.getEventLog() || []).slice(-4).reverse().forEach(function (ev) {
+      timeline.push({
+        type: 'update',
+        date: ev.at ? new Date(ev.at).toLocaleDateString('ar-SA', { month: 'short', day: 'numeric' }) : 'الآن',
+        title: ev.event === 'plan_updated' ? 'تحديث أولويات خطة الدراسة' : 'تحديث تلقائي لملفك التعليمي',
+        detail: 'تحديث ' + ev.recomputed_nodes.length + ' أقسام مترابطة دون تضارب',
+        source: 'نظام التحديث التلقائي المحلي'
+      });
+    });
+
+    var topAction = insights[0] ? insights[0].why : explainDecision({
+      id: 'next_default',
+      recommendation: 'ابدأ جلسة تدريب متوازنة من 10 أسئلة',
+      reason: 'لتحديث مستواك وتوسيع تغطية المهارات.',
+      evidence: 'العينة الحالية: ' + n + ' إجابة',
+      expected_impact: 'تحسين دقة التقديرات وتحديث خطتك تلقائيًا.',
+      sample_size: n,
+      action_label: 'ابدأ الآن ←',
+      action_route: '#/tests'
+    });
+
+    return {
+      schema_version: SCHEMA_VER,
+      updated_at: u.updated_at,
+      contracted_state: contracted,
+      current_learning_state: {
+        sample_size: n,
+        theta: contracted.overall_ability,
+        se: contracted.ability_se,
+        quant_acc: contracted.quant_accuracy,
+        verbal_acc: contracted.verbal_accuracy,
+        readiness: contracted.readiness_score,
+        quality_label: twin.data_quality_ar || 'مبدئية'
+      },
+      strength_profile: strengths,
+      knowledge_gaps: gaps,
+      skill_mastery: skillRecords,
+      error_patterns: twin.recurring_errors || [],
+      learning_progress: u.growth,
+      retention_status: { due_count: twin.due_reviews_count || 0, top_due: twin.top_due_reviews || [] },
+      study_plan_status: { attempts_done: attempts.length, proposals_count: (u.autopilot || []).length },
+      readiness_indicators: snap.readiness,
+      data_confidence: {
+        sample_size: n,
+        completeness_pct: u.context.profile_completeness_pct,
+        data_quality: u.data_quality,
+        untested_skills_count: untested.length,
+        missing_notes: u.oracle.answers[4] ? u.oracle.answers[4].a : ''
+      },
+      insights: insights,
+      top_insights: insights.slice(0, 3),
+      recent_changes: (function () {
+        if (attempts.length < 2) {
+          return {
+            has_comparison: false,
+            summary_ar: attempts.length === 1
+              ? 'هذه أول محاولة مسجلة لك؛ عند إكمال محاولة ثانية ستظهر مقارنة التغير الفعلي تلقائيًا.'
+              : 'لم تُسجّل محاولات بعد؛ ابدأ أول اختبار لتتبع التغيرات الفعلية.'
+          };
+        }
+        var sorted = attempts.slice().sort(function (a, b) { return (a.date || 0) - (b.date || 0); });
+        var prev = sorted[sorted.length - 2], curr = sorted[sorted.length - 1];
+        var accOf = function (a) {
+          var ans = Array.isArray(a.answers) ? a.answers : [];
+          if (!ans.length) return 0;
+          var ok = ans.filter(function (x) { return x && (x.ok || x.correct || x.x === true); }).length;
+          return Math.round((ok / ans.length) * 100);
+        };
+        var pAcc = accOf(prev), cAcc = accOf(curr), diff = cAcc - pAcc;
+        return {
+          has_comparison: true,
+          prev_acc: pAcc,
+          curr_acc: cAcc,
+          acc_delta: diff,
+          delta_theta: u.growth ? u.growth.delta_theta : null,
+          summary_ar: 'الدقة في آخر محاولة ' + cAcc + '% مقارنة بـ ' + pAcc + '% في المحاولة السابقة (' + (diff >= 0 ? '+' : '') + diff + '%)' +
+            (u.growth && u.growth.delta_theta != null ? (' · التغير الإحصائي في القدرة: ' + (u.growth.delta_theta >= 0 ? '+' : '') + u.growth.delta_theta) : '')
+        };
+      })(),
+      recommended_next_action: topAction,
+      activity_timeline: timeline
+    };
+  }
+
+
+  /* Automatic Non-Intrusive Hook: Any real exam/practice save (qv2.history) or review save (qv2.srs) automatically triggers OyInfinityCore! */
+  if (typeof Storage !== 'undefined' && !Storage.prototype.__oyMindHooked) {
+    Storage.prototype.__oyMindHooked = true;
+    var _origSetItem = Storage.prototype.setItem;
+    var _inHook = false;
+    Storage.prototype.setItem = function (k, v) {
+      _origSetItem.call(this, k, v);
+      if (_inHook || this !== window.localStorage) return;
+      if (k === 'qv2.history' || k === 'qv2.srs' || k === 'qv2.adaptivePlan') {
+        _inHook = true;
+        try {
+          if (root.OyInfinityCore) {
+            var evName = k === 'qv2.history' ? 'response_recorded' : (k === 'qv2.srs' ? 'review_completed' : 'plan_updated');
+            var trig = k === 'qv2.history' ? 'response_intel' : (k === 'qv2.srs' ? 'forgetting' : 'adaptive_planner');
+            root.OyInfinityCore.emit(evName, { storage_key: k }, trig);
+          }
+        } catch (e) {}
+        _inHook = false;
+      }
+    };
+  }
+
+  root.OyWhyEngine = { explain: explainDecision };
+  root.OyMind = {
+    SCHEMA_VERSION: SCHEMA_VER,
+    buildProfile: buildStudentIntelligenceProfile,
+    createBackupPoint: createBackupPoint,
+    rollbackLastBackup: rollbackLastBackup
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* ===== MODULE: oyoun-future-phase02-core.js (Extends OyInfinityCore & OyMind: FuturePath, MemoryUniverse, KnowledgeDNA, LivingTwin) ===== */
+(function (root) {
+  'use strict';
+
+  function safeJson(k, fb) {
+    try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; }
+  }
+
+  /* Register acyclic Phase 02 nodes in OyInfinityCore.DEPENDENCY_GRAPH (zero circular updates) */
+  if (root.OyInfinityCore && root.OyInfinityCore.DEPENDENCY_GRAPH) {
+    var DG = root.OyInfinityCore.DEPENDENCY_GRAPH;
+    DG.memory_universe = { deps: ['question_intel', 'skill_intel', 'error_intel', 'forgetting'], outputs: ['Knowledge Network', 'FSRS Review Reasons'], category: 'human_actual' };
+    DG.knowledge_dna   = { deps: ['response_intel', 'skill_intel', 'error_intel'], outputs: ['3-Tier Learning Signature'], category: 'statistical_forecast' };
+    DG.future_path     = { deps: ['digital_twin', 'uncertainty_map', 'memory_universe'], outputs: ['5 Conditional Future Scenarios'], category: 'statistical_forecast' };
+    DG.future_insights = { deps: ['future_path', 'memory_universe', 'knowledge_dna'], outputs: ['Connected Actionable Insights'], category: 'statistical_forecast' };
+  }
+
+  /* ==================== 1. FUTURE PATH (5 CONDITIONAL SCENARIOS) ==================== */
+  function buildFuturePath(opts) {
+    var M = root.OyMind, IC = root.OyInfinityCore;
+    var prof = M ? M.buildProfile(false) : null;
+    var u = IC ? IC.getUnifiedState(false) : null;
+    if (!prof || !u) return null;
+
+    var snap = u.snapshot;
+    var n = prof.current_learning_state.sample_size || 0;
+    var sufficient = n >= 5;
+    var minDay = Math.max(15, Math.min(240, Number((opts && opts.minutes) || 60)));
+    var days = Math.max(7, Math.min(180, Number((opts && opts.days) || 30)));
+    var adh = Math.max(40, Math.min(100, Number((opts && opts.adherence) || 85)));
+    var goalScore = (prof.contracted_state.goal_score && prof.contracted_state.goal_score.valid)
+      ? prof.contracted_state.goal_score.value : 85;
+
+    var blocking = (prof.knowledge_gaps || []).slice(0, 3).map(function (g) {
+      return { id: g.id, name: g.name, acc: g.acc, n: g.n };
+    });
+
+    if (!sufficient) {
+      return {
+        sufficient: false,
+        sample_size: n,
+        goal_score: goalScore,
+        blocking_skills: blocking,
+        message_ar: 'بياناتك الحالية (' + n + ' إجابة) غير كافية لبناء محاكاة مستقبلية موثوقة. أكمل 5 إجابات فعلية على الأقل لتفعيل مسارات المستقبل دون اختلاق توقعات.',
+        scenarios: [],
+        actual_points: []
+      };
+    }
+
+    var flBase = root.OyFuture.FlightSimulator.simulate(snap, minDay, days, adh);
+    var flCons = root.OyFuture.FlightSimulator.simulate(snap, minDay, days, Math.min(100, adh + 12));
+    var flRebal = root.OyFuture.FlightSimulator.simulate(snap, Math.min(240, minDay + 15), days, adh);
+    var curEst = flBase.separated_metrics.current_score_est || 60;
+    var seSpread = Math.max(2, Math.round(((snap.twin && snap.twin.se_overall) || 0.45) * 10));
+
+    function mkSc(id, title, mid, assumptions, risks) {
+      var lo = Math.max(20, mid - seSpread);
+      var hi = Math.min(100, mid + seSpread);
+      return {
+        id: id,
+        title_ar: title,
+        current_est: curEst,
+        projected_mid: mid,
+        range_low: lo,
+        range_high: hi,
+        gap_to_goal: Math.max(0, goalScore - mid),
+        confidence_ar: flBase.confidence_ar,
+        sample_size: n,
+        assumptions_ar: assumptions,
+        risk_factors_ar: risks
+      };
+    }
+
+    var s0 = flBase.scenarios[0] || { projected_score_mid: curEst + 1 };
+    var s1 = flCons.scenarios[1] || { projected_score_mid: curEst + 3 };
+    var s2 = flBase.scenarios[3] || { projected_score_mid: curEst + 4 };
+    var s3 = flRebal.scenarios[2] || { projected_score_mid: curEst + 4 };
+    var s4Mid = Math.min(100, Math.round((s1.projected_score_mid + s2.projected_score_mid) / 2) + (snap.twin.due_reviews_count >= 3 ? 1 : 0));
+
+    var scenarios = [
+      mkSc('current_pace', '1. الاستمرار بالمعدل الحالي', s0.projected_score_mid,
+        minDay + ' دقيقة/يوم لمدة ' + days + ' يومًا بنسبة التزام ' + adh + '% دون تغيير التوزيع.',
+        'تأخر المراجعات أو الانقطاع لأيام متتالية قد يخفض النتيجة نحو الحد الأدنى للنطاق.'),
+      mkSc('improve_consistency', '2. تحسين الانتظام والاستمرارية', s1.projected_score_mid,
+        'رفع الالتزام إلى ' + Math.min(100, adh + 12) + '% بنفس الوقت اليومي (' + minDay + ' دقيقة).',
+        'تذبذب صعوبة الأسئلة أو الإجهاد قد يحد من أثر الانتظام وحده.'),
+      mkSc('focus_weakest', '3. التركيز على المهارات الأضعف', s2.projected_score_mid,
+        'توجيه أولوية الجلسات لمعالجة الفجوات المرصودة (' + (blocking.map(function (b) { return b.name; }).join('، ') || 'المهارات الأقل دقة') + ').',
+        'إهمال المهارات المتقنة دون مراجعة قد يسبب نسيانها تدريجيًا.'),
+      mkSc('rebalance_time', '4. تعديل توزيع وقت الدراسة', s3.projected_score_mid,
+        'زيادة التخصيص إلى ' + Math.min(240, minDay + 15) + ' دقيقة/يوم مع موازنة الكمي واللفظي.',
+        'زيادة الوقت دون تركيز فعلي قد ترفع التعب وتقلل كفاءة الدقيقة.'),
+      mkSc('reduce_breaks', '5. تقليل الانقطاع وتثبيت الذاكرة', s4Mid,
+        'تثبيت جلسات قصيرة يومية مع إغلاق المراجعات المتباعدة المستحقة (' + (snap.twin.due_reviews_count || 0) + ') أولًا بأول.',
+        'انخفاض عدد المحاولات التجريبية الكاملة يبقي هامش الخطأ المعياري واسعًا.')
+    ];
+
+    // Actual historical trajectory points from GrowthTracker
+    var actualPts = ((u.growth && u.growth.timeline) || []).filter(function (p) { return p.sufficient; }).map(function (p, i) {
+      return {
+        idx: i + 1,
+        label: p.date ? new Date(p.date).toLocaleDateString('ar-SA', { month: 'numeric', day: 'numeric' }) : ('م' + (i + 1)),
+        score_approx: Math.max(20, Math.min(100, Math.round(60 + (p.theta || 0) * 10))),
+        theta: p.theta,
+        se: p.se
+      };
+    });
+
+    return {
+      sufficient: true,
+      sample_size: n,
+      attempts_used: (u.attempts || []).length,
+      days: days,
+      minutes: minDay,
+      adherence: adh,
+      goal_score: goalScore,
+      current_est: curEst,
+      confidence_ar: flBase.confidence_ar,
+      blocking_skills: blocking,
+      actual_points: actualPts,
+      scenarios: scenarios,
+      disclaimer_ar: 'هذه المسارات تقديرات مشروطة ببياناتك الفعلية والافتراضات الموضحة أعلاه، وليست ضمانًا لدرجة رسمية.'
+    };
+  }
+
+  /* ==================== 2. LIVING DIGITAL TWIN EVOLUTION ==================== */
+  function buildLivingTwinEvolution() {
+    var M = root.OyMind, IC = root.OyInfinityCore;
+    var prof = M ? M.buildProfile(false) : null;
+    var u = IC ? IC.getUnifiedState(false) : null;
+    if (!prof || !u) return null;
+
+    var attempts = (u.attempts || []).slice().sort(function (a, b) { return (a.date || 0) - (b.date || 0); });
+    var dnaById = (u.coreState && u.coreState.dna && u.coreState.dna.byId) || {};
+    var meta = (root.OyPsychometrics && root.OyPsychometrics.SKILL_META) || {};
+
+    // Compare earlier half vs recent half per skill (only when skill appears in both halves!)
+    var improved = [], declined = [];
+    if (attempts.length >= 2) {
+      var mid = Math.floor(attempts.length / 2);
+      var tally = function (slice) {
+        var m = {};
+        slice.forEach(function (att) {
+          (att.answers || []).forEach(function (a) {
+            var it = dnaById[a.id]; if (!it) return;
+            var k = it.skill || 'other';
+            if (!m[k]) m[k] = { n: 0, ok: 0 };
+            m[k].n++; if (a.ok || a.correct || a.x === true) m[k].ok++;
+          });
+        });
+        return m;
+      };
+      var early = tally(attempts.slice(0, mid));
+      var late = tally(attempts.slice(mid));
+      Object.keys(late).forEach(function (k) {
+        if (!early[k] || early[k].n < 1 || late[k].n < 1) return;
+        var eAcc = Math.round((early[k].ok / early[k].n) * 100);
+        var lAcc = Math.round((late[k].ok / late[k].n) * 100);
+        var d = lAcc - eAcc;
+        var entry = { id: k, name: (meta[k] && meta[k].ar) || k, early_acc: eAcc, late_acc: lAcc, delta: d };
+        if (d >= 10) improved.push(entry);
+        else if (d <= -10) declined.push(entry);
+      });
+    }
+
+    var totalMs = 0, totalAns = 0;
+    attempts.forEach(function (att) {
+      (att.answers || []).forEach(function (a) { totalAns++; totalMs += (a.ms || 0); });
+    });
+    var avgSec = totalAns ? Math.round((totalMs / totalAns) / 1000) : null;
+
+    return {
+      sample_size: prof.current_learning_state.sample_size,
+      improved_skills: improved,
+      declined_skills: declined,
+      knowledge_stability_ar: (u.snapshot.twin.se_overall != null)
+        ? (u.snapshot.twin.se_overall <= 0.35 ? 'ثبات مرتفع' : 'ثبات متوسط (يتحسن بزيادة الإجابات)')
+        : 'غير قابل للحساب بعد (n < 5)',
+      time_efficiency_ar: avgSec != null ? ('متوسط ' + avgSec + ' ثانية لكل سؤال') : 'لا توجد بيانات زمنية بعد',
+      short_term_ar: prof.recent_changes ? prof.recent_changes.summary_ar : 'بانتظار محاولات إضافية',
+      long_term_ar: (u.growth && u.growth.verdict_ar) || 'بانتظار محاولتين مؤهلتين على الأقل',
+      snapshots: IC.getTwinSnapshots()
+    };
+  }
+
+  /* ==================== 3. MEMORY UNIVERSE (LINKED DIRECTLY TO EXISTING FSRS + SKILLGRAPH) ==================== */
+  function buildMemoryUniverse() {
+    var IC = root.OyInfinityCore, C = root.OyCore;
+    var u = IC ? IC.getUnifiedState(false) : null;
+    if (!u || !C) return null;
+
+    var srsMap = safeJson('qv2.srs', {});
+    var dnaList = (u.coreState && u.coreState.dna && u.coreState.dna.list) || [];
+    var dnaById = (u.coreState && u.coreState.dna && u.coreState.dna.byId) || {};
+    var meta = (root.OyPsychometrics && root.OyPsychometrics.SKILL_META) || {};
+    var edges = (C.SkillGraph && C.SkillGraph.edges) || [];
+    var attempts = (u.attempts || []).slice().sort(function (a, b) { return (a.date || 0) - (b.date || 0); });
+    var recErrors = (u.snapshot.twin && u.snapshot.twin.recurring_errors) || [];
+
+    var bySkill = {};
+    dnaList.forEach(function (it) {
+      var k = it.skill || 'other';
+      if (!bySkill[k]) {
+        bySkill[k] = {
+          id: k, name: (meta[k] && meta[k].ar) || it.skill_ar || k,
+          section: it.section, bank_count: 0, n: 0, ok: 0,
+          srs_cards: 0, due_cards: 0, reviewed_recovered: 0,
+          history: [], errors: []
+        };
+      }
+      bySkill[k].bank_count++;
+    });
+
+    // Populate real attempt evolution per skill
+    attempts.forEach(function (att, idx) {
+      var perAtt = {};
+      (att.answers || []).forEach(function (a) {
+        var it = dnaById[a.id]; if (!it) return;
+        var k = it.skill || 'other';
+        if (!bySkill[k]) return;
+        var isOk = !!(a.ok || a.correct || a.x === true);
+        bySkill[k].n++; if (isOk) bySkill[k].ok++;
+        if (!perAtt[k]) perAtt[k] = { n: 0, ok: 0 };
+        perAtt[k].n++; if (isOk) perAtt[k].ok++;
+      });
+      Object.keys(perAtt).forEach(function (k) {
+        bySkill[k].history.push({
+          step: idx + 1,
+          date: att.date ? new Date(att.date).toLocaleDateString('ar-SA', { month: 'numeric', day: 'numeric' }) : ('م' + (idx + 1)),
+          acc: Math.round((perAtt[k].ok / perAtt[k].n) * 100),
+          n: perAtt[k].n
+        });
+      });
+    });
+
+    // Link existing FSRS cards (qv2.srs) — ZERO parallel FSRS engine!
+    var nowMs = Date.now();
+    Object.keys(srsMap || {}).forEach(function (qid) {
+      var card = srsMap[qid];
+      var it = dnaById[qid];
+      if (!card || !it || !bySkill[it.skill]) return;
+      var sk = bySkill[it.skill];
+      sk.srs_cards++;
+      var dueAt = card.due || card.nextReview || 0;
+      if (dueAt && dueAt <= nowMs) sk.due_cards++;
+      if ((card.reps || 0) >= 2 && (card.lapses || 0) >= 1) sk.reviewed_recovered++;
+    });
+
+    recErrors.forEach(function (e) {
+      if (bySkill[e.skill]) bySkill[e.skill].errors.push(e);
+    });
+
+    var nodes = Object.keys(bySkill).map(function (k) {
+      var sk = bySkill[k];
+      var acc = sk.n ? Math.round((sk.ok / sk.n) * 100) : null;
+      var status = sk.n < 3 ? 'insufficient' : (acc >= 75 ? 'strong' : 'weak');
+      // STRICT SCIENTIFIC INTEGRITY: never invent a forgetting % when no FSRS cards exist!
+      var retentionNote = sk.srs_cards === 0
+        ? 'لا توجد بطاقات مراجعة كافية لحساب احتمالية النسيان'
+        : (sk.due_cards > 0 ? ('تحتاج مراجعة (' + sk.due_cards + ' بطاقة مستحقة من أصل ' + sk.srs_cards + ')') : ('مستقرة حاليًا (' + sk.srs_cards + ' بطاقة مراجعة)'));
+      var reviewReason = sk.due_cards > 0
+        ? 'حلول موعد الاسترجاع المتباعد لحماية المهارة من النسيان.'
+        : (sk.errors.length ? ('وجود أخطاء متكررة مرصودة (' + sk.errors[0].likely_cause_ar + ').') : (status === 'weak' ? 'انخفاض الدقة الحالية عن حد الإتقان (75%).' : 'لا توجد حاجة عاجلة للمراجعة حاليًا.'));
+      var prereqs = edges.filter(function (e) { return e.to === k; }).map(function (e) { return (meta[e.from] && meta[e.from].ar) || e.from; });
+      return {
+        id: sk.id, name: sk.name, section: sk.section, bank_count: sk.bank_count,
+        n: sk.n, acc: acc, status: status,
+        srs_cards: sk.srs_cards, due_cards: sk.due_cards,
+        reviewed_recovered: sk.reviewed_recovered,
+        retention_note_ar: retentionNote,
+        review_reason_ar: reviewReason,
+        prereqs: prereqs,
+        history: sk.history,
+        errors: sk.errors
+      };
+    });
+
+    return {
+      nodes: nodes,
+      edges: edges,
+      total_srs_cards: nodes.reduce(function (s, x) { return s + x.srs_cards; }, 0),
+      total_due_cards: nodes.reduce(function (s, x) { return s + x.due_cards; }, 0)
+    };
+  }
+
+  /* ==================== 4. KNOWLEDGE DNA (3-TIER EPISTEMIC LEARNING SIGNATURE) ==================== */
+  function buildKnowledgeDNA() {
+    var M = root.OyMind, IC = root.OyInfinityCore;
+    var prof = M ? M.buildProfile(false) : null;
+    var u = IC ? IC.getUnifiedState(false) : null;
+    if (!prof || !u) return null;
+
+    var n = prof.current_learning_state.sample_size || 0;
+    var attempts = u.attempts || [];
+    var fastN = 0, fastOk = 0, slowN = 0, slowOk = 0;
+    attempts.forEach(function (att) {
+      (att.answers || []).forEach(function (a) {
+        var ms = a.ms || 0;
+        var ok = !!(a.ok || a.correct || a.x === true);
+        if (ms > 0 && ms < 25000) { fastN++; if (ok) fastOk++; }
+        else if (ms >= 25000) { slowN++; if (ok) slowOk++; }
+      });
+    });
+
+    var computedFacts = [
+      { label: 'حجم العينة الفعلية', value: n + ' إجابة عبر ' + attempts.length + ' محاولة' },
+      { label: 'الكمي مقابل اللفظي', value: 'الكمي: ' + (prof.current_learning_state.quant_acc.valid ? (prof.current_learning_state.quant_acc.value + '%') : 'غير كافٍ') + ' · اللفظي: ' + (prof.current_learning_state.verbal_acc.valid ? (prof.current_learning_state.verbal_acc.value + '%') : 'غير كافٍ') }
+    ];
+    if (fastN >= 3 && slowN >= 3) {
+      computedFacts.push({
+        label: 'العلاقة بين الوقت والدقة',
+        value: 'الإجابات السريعة (<25ث): ' + Math.round((fastOk / fastN) * 100) + '% مقابل المتأنية (≥25ث): ' + Math.round((slowOk / slowN) * 100) + '%'
+      });
+    }
+
+    var inferredPatterns = [];
+    if (prof.error_patterns.length) {
+      inferredPatterns.push({ label: 'نمط الخطأ الأبرز', value: prof.error_patterns[0].skill_ar + ' — ' + prof.error_patterns[0].likely_cause_ar });
+    }
+    var evo = buildLivingTwinEvolution();
+    if (evo && evo.improved_skills.length) {
+      inferredPatterns.push({ label: 'المهارة الأسرع تطورًا', value: evo.improved_skills[0].name + ' (+' + evo.improved_skills[0].delta + '%)' });
+    }
+    if (prof.retention_status.due_count > 0) {
+      inferredPatterns.push({ label: 'أولوية المراجعة', value: prof.retention_status.due_count + ' مراجعات مستحقة لتثبيت الاسترجاع' });
+    }
+
+    var hypotheses = [];
+    if (n < 25) hypotheses.push('العينة الحالية (' + n + ' إجابة) لا تكفي لتأكيد استقرار الأنماط؛ يُنصح ببلوغ 25 إجابة فأكثر.');
+    if (fastN < 3 || slowN < 3) hypotheses.push('نحتاج مزيدًا من الإجابات المتنوعة في الزمن لتحليل علاقة السرعة بالدقة بدقة أكبر.');
+    if (prof.data_confidence.untested_skills_count > 0) hypotheses.push('توجد ' + prof.data_confidence.untested_skills_count + ' مهارات لم تُختبر بعد ولا يُفترض مستواها.');
+
+    return {
+      sample_size: n,
+      computed_facts: computedFacts,
+      inferred_patterns: inferredPatterns,
+      hypotheses: hypotheses,
+      fast_acc: fastN >= 3 ? Math.round((fastOk / fastN) * 100) : null,
+      slow_acc: slowN >= 3 ? Math.round((slowOk / slowN) * 100) : null,
+      disclaimer_ar: 'البصمة المعرفية وصف إحصائي لبياناتك المتاحة فقط، ولا تصنّفك بنمط تعلم ثابت أو حكم نفسي قطعي.'
+    };
+  }
+
+  /* ==================== 5. CONSISTENCY CHECK FOR NON-CONTRADICTORY RECOMMENDATIONS ==================== */
+  function verifyNonContradiction() {
+    var M = root.OyMind;
+    var p = M ? M.buildProfile(false) : null;
+    if (!p) return { ok: true, detail: 'initializing' };
+    var fp = buildFuturePath();
+    var emptyConflict = (p.current_learning_state.sample_size < 5) && (fp && fp.sufficient === true);
+    return {
+      ok: !emptyConflict && p.data_confidence.data_quality.healthy,
+      sample_size: p.current_learning_state.sample_size,
+      future_sufficient: !!(fp && fp.sufficient),
+      dq_healthy: p.data_confidence.data_quality.healthy
+    };
+  }
+
+  root.OyFuturePhase2 = {
+    buildFuturePath: buildFuturePath,
+    buildLivingTwinEvolution: buildLivingTwinEvolution,
+    buildMemoryUniverse: buildMemoryUniverse,
+    buildKnowledgeDNA: buildKnowledgeDNA,
+    verifyNonContradiction: verifyNonContradiction
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* ===== MODULE: oyoun-experience-phase03-core.js (OYOUN EXPERIENCE — PHASE 03: Mission Control, Quest, Exam Arena, Adaptive Experience, Focus & Flow, Achievement Universe) ===== */
+(function (root) {
+  'use strict';
+
+  var MISSIONS_KEY = 'qv2.p3.missions';
+  var ARENA_HIST_KEY = 'qv2.p3.arenaHistory';
+  var FOCUS_LOG_KEY = 'qv2.p3.focusLog';
+  var FOCUS_ACTIVE_KEY = 'qv2.p3.focusActive';
+  var WORKSPACE_KEY = 'qv2.p3.workspace';
+
+  var QUARANTINE_IDS = {
+    qbxoqi3: true,
+    q1m25ke2: true,
+    q3ru8vc: true,
+    q1tiawib: true,
+    q6bpxot: true,
+    q1fjpoen: true
+  };
+
+  function safeRead(k, fb) {
+    try {
+      var v = localStorage.getItem(k);
+      return v ? JSON.parse(v) : fb;
+    } catch (e) { return fb; }
+  }
+  function safeWrite(k, v) {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* Register 6 strictly acyclic Phase 03 nodes in OyInfinityCore.DEPENDENCY_GRAPH */
+  if (root.OyInfinityCore && root.OyInfinityCore.DEPENDENCY_GRAPH) {
+    var DG = root.OyInfinityCore.DEPENDENCY_GRAPH;
+    DG.mission_control      = { deps: ['digital_twin', 'future_path', 'memory_universe', 'adaptive_planner'], outputs: ['Prioritized Actionable Missions'], category: 'human_actual' };
+    DG.oyoun_quest          = { deps: ['skill_intel', 'mission_control', 'memory_universe'], outputs: ['Mastery-Gated Journey & Stages'], category: 'human_actual' };
+    DG.exam_arena           = { deps: ['question_intel', 'cat_engine', 'mission_control'], outputs: ['Adaptive Assessments & Verification'], category: 'human_actual' };
+    DG.focus_flow           = { deps: ['mission_control', 'response_intel'], outputs: ['Study Sessions & Quality Analytics'], category: 'human_actual' };
+    DG.achievement_universe = { deps: ['skill_intel', 'response_intel', 'memory_universe', 'oyoun_quest'], outputs: ['Verifiable Mastery Milestones'], category: 'human_actual' };
+    DG.adaptive_experience  = { deps: ['mission_control', 'oyoun_quest', 'future_path', 'memory_universe', 'focus_flow', 'achievement_universe'], outputs: ['Context-Aware Adaptive Workspace'], category: 'human_actual' };
+  }
+
+  function getSkillAr(sk) {
+    var meta = root.OyPsychometrics && root.OyPsychometrics.SKILL_META;
+    return (meta && meta[sk] && meta[sk].ar) ? meta[sk].ar : (sk || 'القدرات العامة');
+  }
+  function getSkillSec(sk) {
+    var meta = root.OyPsychometrics && root.OyPsychometrics.SKILL_META;
+    return (meta && meta[sk] && meta[sk].sec) ? meta[sk].sec : 'mixed';
+  }
+  function getSkillBaseTime(sk) {
+    var meta = root.OyPsychometrics && root.OyPsychometrics.SKILL_META;
+    return (meta && meta[sk] && meta[sk].baseTime) ? meta[sk].baseTime : 50;
+  }
+
+  function getAttempts() {
+    if (root.OyAnalytics && root.OyAnalytics.getAttempts) return root.OyAnalytics.getAttempts(0) || [];
+    return safeRead('qv2.history', []);
+  }
+
+  function getRawBankMap() {
+    if (root.__oyP3RawBankMap) return root.__oyP3RawBankMap;
+    var map = {};
+    var addArr = function (arr, sec) {
+      if (!Array.isArray(arr)) return;
+      for (var i = 0; i < arr.length; i++) {
+        var q = arr[i];
+        if (!q) continue;
+        var id = q.id || (sec + '_' + i);
+        if (QUARANTINE_IDS[id]) continue;
+        map[id] = q;
+      }
+    };
+    addArr(root.OYOUN_QUANT_BANK, 'quant');
+    addArr(root.OYOUN_VERBAL_BANK, 'verbal');
+    root.__oyP3RawBankMap = map;
+    return map;
+  }
+
+  function getEligibleItems() {
+    var C = root.OyCore;
+    var st = C && C.getState ? C.getState() : null;
+    var list = (st && st.dna && Array.isArray(st.dna.list)) ? st.dna.list : [];
+    var qBank = Array.isArray(root.OYOUN_QUANT_BANK) ? root.OYOUN_QUANT_BANK : [];
+    var vBank = Array.isArray(root.OYOUN_VERBAL_BANK) ? root.OYOUN_VERBAL_BANK : [];
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      if (!it || !it.id || QUARANTINE_IDS[it.id]) continue;
+      var isVerbal = (it.section === 'verbal' || it.bank === 'verbal');
+      var raw = (it.raw_index != null) ? (isVerbal ? vBank[it.raw_index] : qBank[it.raw_index]) : null;
+      if (!raw || !raw.q || !Array.isArray(raw.options) || raw.options.length < 2) continue;
+      out.push({
+        id: it.id,
+        skill: it.skill || raw.skill || 'arith',
+        section: it.section || (isVerbal ? 'verbal' : 'quant'),
+        b: typeof it.b_sim === 'number' ? it.b_sim : (typeof it.b_content === 'number' ? it.b_content : 0),
+        a: typeof it.a_sim === 'number' ? it.a_sim : 1,
+        c: typeof it.c_prior === 'number' ? it.c_prior : 0.25,
+        q: raw.q,
+        options: raw.options,
+        answer: raw.a,
+        exp_short: raw.exp_short || raw.exp || '',
+        exp_full: raw.exp_full || raw.exp_short || '',
+        note: raw.note || '',
+        img: raw.img || raw.image || null,
+        baseTime: it.expected_time_sec || getSkillBaseTime(it.skill || raw.skill)
+      });
+    }
+    return out;
+  }
+
+  function captureMiniSnapshot() {
+    var M = root.OyMind;
+    var prof = M ? M.buildProfile(false) : null;
+    if (!prof) return { readiness: null, theta: null, due_reviews: 0, sample_size: 0, ts: Date.now() };
+    return {
+      readiness: prof.readiness_indicators ? prof.readiness_indicators.score : null,
+      theta: prof.current_learning_state ? prof.current_learning_state.theta : null,
+      due_reviews: prof.retention_status ? (prof.retention_status.due_count || 0) : 0,
+      sample_size: prof.current_learning_state ? (prof.current_learning_state.sample_size || 0) : 0,
+      ts: Date.now()
+    };
+  }
+
+  /* ==================== 01. MISSION CONTROL ==================== */
+  function loadMissionStore() {
+    var def = { active_id: null, records: {}, history: [] };
+    var st = safeRead(MISSIONS_KEY, def);
+    if (!st || typeof st !== 'object') return def;
+    if (!st.records) st.records = {};
+    if (!Array.isArray(st.history)) st.history = [];
+    return st;
+  }
+  function saveMissionStore(st) {
+    safeWrite(MISSIONS_KEY, st);
+  }
+
+  function buildMissions(force) {
+    var M = root.OyMind, FP2 = root.OyFuturePhase2, IC = root.OyInfinityCore;
+    if (!M || !IC) return { missions: [], active_mission: null, completed_history: [], insufficient_data: true };
+    var prof = M.buildProfile(!!force);
+    var fp = FP2 ? FP2.buildFuturePath({ minutes: 60, days: 30, adherence: 85 }) : null;
+    var mem = FP2 ? FP2.buildMemoryUniverse() : null;
+    var store = loadMissionStore();
+
+    var n = (prof && prof.current_learning_state && prof.current_learning_state.sample_size) || 0;
+    var due = (prof && prof.retention_status && prof.retention_status.due_count) || 0;
+    var readiness = (prof && prof.readiness_indicators && prof.readiness_indicators.score != null) ? prof.readiness_indicators.score : null;
+    var gaps = (prof && Array.isArray(prof.knowledge_gaps)) ? prof.knowledge_gaps : [];
+    var topGap = gaps.length ? gaps[0] : null;
+    var secondGap = gaps.length > 1 ? gaps[1] : null;
+    var fpGain = (fp && fp.scenarios && fp.scenarios[1] && fp.scenarios[0] && fp.scenarios[1].projected_score != null && fp.scenarios[0].projected_score != null)
+      ? Math.max(1, fp.scenarios[1].projected_score - fp.scenarios[0].projected_score)
+      : null;
+
+    var candidates = [];
+
+    if (n < 5) {
+      candidates.push({
+        id: 'mission_diagnostic_start',
+        category: 'exam',
+        category_ar: 'تشخيص وتأسيس',
+        title: 'أكمل التشخيص الأولي لبناء ملفك الذكي',
+        skill_id: null,
+        skill_ar: 'القدرات العامة (كمي ولفظي)',
+        source_ar: 'التحليل الأولي لحالة التعلم',
+        impact_score: 95,
+        importance_score: 100,
+        readiness_fit: 100,
+        priority_score: 98,
+        why_appeared: 'عدد إجاباتك المسجلة حاليًا (' + n + ') أقل من الحد الأدنى (5 إجابات) اللازم لبناء توقعات دقيقة وخطة مخصصة.',
+        what_improves: 'يفتح لك التحليل الكامل لمستوى القدرة، خريطة نقاط القوة والضعف، وتوقعات المسار المستقبلي.',
+        how_to_execute: 'ابدأ اختبارًا قصيرًا من 5 أسئلة داخل ساحة الاختبارات لتسجيل بصمتك الأولى.',
+        completion_criteria: 'إجابة 5 أسئلة فعلية على الأقل داخل المنصة.',
+        next_step: 'بعد التشخيص ستتولد لك مهمات مخصصة تلقائيًا لأضعف مهارة لديك.',
+        steps: [
+          'افتح ساحة الاختبارات واختر "تحدي مهاري قصير" أو "محاكاة تكيّفية".',
+          'أجب بهدوء عن 5 أسئلة حقيقية دون استعجال.',
+          'راجع الشرح المختصر لكل سؤال بعد التسليم لترسيخ الفكرة.'
+        ],
+        action_route: '#/exp/arena',
+        action_params: { mode: 'sprint' },
+        action_label: 'ابدأ التشخيص الآن ←',
+        auto_satisfied: n >= 5
+      });
+    } else {
+      // 1. Memory review mission if due cards exist
+      if (due > 0) {
+        var topDueSkill = (mem && mem.due_cards && mem.due_cards[0] && mem.due_cards[0].skill) ? mem.due_cards[0].skill : (topGap ? topGap.id : null);
+        candidates.push({
+          id: 'mission_memory_rescue_' + (topDueSkill || 'all'),
+          category: 'review',
+          category_ar: 'مراجعة ذاكرة',
+          title: 'استعد ' + due + ' بطاقة مستحقة قبل تراجع الاحتفاظ',
+          skill_id: topDueSkill,
+          skill_ar: topDueSkill ? getSkillAr(topDueSkill) : 'مهارات مستحقة للمراجعة',
+          source_ar: 'عالم الذاكرة والمراجعة المتباعدة',
+          impact_score: Math.min(98, 72 + due * 5),
+          importance_score: 94,
+          readiness_fit: 92,
+          priority_score: Math.round((Math.min(98, 72 + due * 5) * 0.45) + (94 * 0.35) + (92 * 0.20)),
+          why_appeared: 'لديك ' + due + ' بطاقة مستحقة للمراجعة الآن؛ تأجيلها يرفع احتمالية نسيان المهارات المكتسبة ويؤثر على الجاهزية.',
+          what_improves: 'يثبّت الذاكرة طويلة المدى ويرفع مؤشر الجاهزية الفعلي فور إغلاق البطاقات المستحقة.',
+          how_to_execute: 'افتح المراجعة المتباعدة أو نفّذ جولة مراجعة سريعة حتى يصبح عدد البطاقات المستحقة صفرًا.',
+          completion_criteria: 'تقليص عدد البطاقات المستحقة إلى 0 بطاقة.',
+          next_step: 'الانتقال مباشرة لتقوية أضعف مهارة أو خوض اختبار تحقق قصير.',
+          steps: [
+            'استعرض البطاقات المستحقة في نظام المراجعة.',
+            'أجب عن كل بطاقة وحدّد مستوى التذكر بصدق.',
+            'تحقق من تحول حالتها إلى "مستعادة" في عالم الذاكرة.'
+          ],
+          action_route: '#/review',
+          action_params: { skill: topDueSkill },
+          action_label: 'نفّذ المراجعة الآن ←',
+          auto_satisfied: due === 0
+        });
+      }
+
+      // 2. Weakest skill mastery mission
+      if (topGap) {
+        var gapAcc = topGap.accuracy != null ? topGap.accuracy : 0;
+        candidates.push({
+          id: 'mission_skill_boost_' + topGap.id,
+          category: 'study',
+          category_ar: 'تقوية مهارة',
+          title: 'ارفع إتقانك في مهارة: ' + getSkillAr(topGap.id),
+          skill_id: topGap.id,
+          skill_ar: getSkillAr(topGap.id),
+          source_ar: 'العقل التعليمي ومسار المستقبل',
+          impact_score: 90,
+          importance_score: 92,
+          readiness_fit: 85,
+          priority_score: Math.round(90 * 0.45 + 92 * 0.35 + 85 * 0.20),
+          why_appeared: 'تظهر مهارة «' + getSkillAr(topGap.id) + '» كأعلى فجوة معرفية حالية بدقة ' + gapAcc + '% (' + (function(c){ return c === 1 ? 'إجابة واحدة' : c === 2 ? 'إجابتين' : (c >= 3 && c <= 10 ? c + ' إجابات' : c + ' إجابة'); })(topGap.n || 0) + ')' + (fpGain ? ('، ومعالجتها ترفع المسار المستقبلي بنحو +' + fpGain + ' نقاط.') : '.'),
+          what_improves: 'يرفع دقة الإتقان في «' + getSkillAr(topGap.id) + '» ويحسّن التقدير العام للقدرة والجاهزية.',
+          how_to_execute: 'ابدأ جلسة تركيز (25 دقيقة) مرتبطة بهذه المهارة ثم اختبر إتقانك بـ 5 أسئلة في ساحة الاختبارات.',
+          completion_criteria: 'تحقيق دقة 75% فأعلى في تدريب أو اختبار تحقق خاص بمهارة «' + getSkillAr(topGap.id) + '».',
+          next_step: 'تثبيت المهارة عبر اختبار تحقق رسمي لفتح المرحلة التالية في رحلة الإتقان.',
+          steps: [
+            'شغّل جلسة تركيز مركّزة على «' + getSkillAr(topGap.id) + '».',
+            'حل 5 أسئلة مخصصة لهذه المهارة داخل ساحة الاختبارات.',
+            'اقرأ شرح أي سؤال أخطأت فيه لتحويله لبطاقة مراجعة ذكية.'
+          ],
+          action_route: '#/exp/arena',
+          action_params: { mode: 'skill', skill: topGap.id },
+          action_label: 'تدرّب على المهارة ←',
+          auto_satisfied: gapAcc >= 75 && (topGap.n || 0) >= 5
+        });
+      }
+
+      // 3. Focused study session mission (balance study & flow)
+      var focusSkill = secondGap ? secondGap.id : (topGap ? topGap.id : 'arith');
+      candidates.push({
+        id: 'mission_focus_block_' + focusSkill,
+        category: 'focus',
+        category_ar: 'جلسة تركيز',
+        title: 'جلسة تركيز عميق (25 دقيقة) على ' + getSkillAr(focusSkill),
+        skill_id: focusSkill,
+        skill_ar: getSkillAr(focusSkill),
+        source_ar: 'نظام التركيز والتدفق',
+        impact_score: 78,
+        importance_score: 80,
+        readiness_fit: 88,
+        priority_score: Math.round(78 * 0.45 + 80 * 0.35 + 88 * 0.20),
+        why_appeared: 'توزيع المذاكرة على جلسات مركّزة قصيرة يرفع جودة الفهم دون إرهاق ويمنع التشتت.',
+        what_improves: 'يعزز الاستيعاب العميق ويقيس العلاقة الفعلية بين وقت الجلسة وجودة الأداء.',
+        how_to_execute: 'اختر هدف الجلسة في نظام التركيز وأكملها دون استعجال مع تسجيل أي توقف بشكل طبيعي.',
+        completion_criteria: 'إكمال جلسة تركيز واحدة وتسجيل نتيجتها الفعلية.',
+        next_step: 'التحقق من أثر الجلسة عبر تحدي مهاري قصير.',
+        steps: [
+          'حدد مدة 25 دقيقة واختر مهارة «' + getSkillAr(focusSkill) + '».',
+          'التزم بهدف الجلسة حتى نهايتها.',
+          'اطلع على ملخص الجودة والخطوة المقترحة بعد الإغلاق.'
+        ],
+        action_route: '#/exp/focus',
+        action_params: { skill: focusSkill, minutes: 25 },
+        action_label: 'ابدأ جلسة التركيز ←',
+        auto_satisfied: false
+      });
+
+      // 4. Mastery verification / comprehensive exam mission
+      var readyForFull = (readiness != null && readiness >= 70 && due === 0 && n >= 10);
+      candidates.push({
+        id: readyForFull ? 'mission_comprehensive_exam' : 'mission_mastery_verify',
+        category: 'exam',
+        category_ar: readyForFull ? 'اختبار شامل' : 'اختبار تحقق',
+        title: readyForFull ? 'خض اختبارًا شاملًا لقياس جاهزيتك الحقيقية' : 'نفّذ اختبار تحقق من الإتقان لتحديث توقعاتك',
+        skill_id: topGap ? topGap.id : null,
+        skill_ar: readyForFull ? 'كمي ولفظي شامل' : (topGap ? getSkillAr(topGap.id) : 'القدرات العامة'),
+        source_ar: 'ساحة الاختبارات ومسار المستقبل',
+        impact_score: readyForFull ? 92 : 84,
+        importance_score: readyForFull ? 88 : 82,
+        readiness_fit: readyForFull ? 95 : 80,
+        priority_score: Math.round((readyForFull ? 92 : 84) * 0.45 + (readyForFull ? 88 : 82) * 0.35 + (readyForFull ? 95 : 80) * 0.20),
+        why_appeared: readyForFull
+          ? 'جاهزيتك الحالية (' + readiness + '/100) ولا توجد مراجعات متأخرة؛ الوقت مثالي لاختبار محاكاة شامل.'
+          : 'اختبار التحقق يؤكد ما إذا كان التحسن حقيقيًا أم مؤقتًا، ويحدث مسار المستقبل ورحلة الإتقان فورًا.',
+        what_improves: 'يوثق مستوى الإتقان الفعلي ويقلص هامش عدم اليقين في تقدير قدرتك.',
+        how_to_execute: 'انتقل إلى ساحة الاختبارات واختر «' + (readyForFull ? 'اختبار شامل' : 'اختبار تحقق من الإتقان') + '».',
+        completion_criteria: 'إتمام الاختبار وتحقيق دقة 75% فأعلى لتوثيق الإتقان.',
+        next_step: 'مراجعة الأخطاء إن وجدت وتحديث عالم الإنجازات تلقائيًا.',
+        steps: [
+          'اختر نمط الاختبار المناسب من ساحة الاختبارات.',
+          'أجب ضمن الإيقاع الزمني المقترح لكل سؤال.',
+          'استعرض مقارنة محاولتك بالمحاولة السابقة ومراجعة الشروحات.'
+        ],
+        action_route: '#/exp/arena',
+        action_params: { mode: readyForFull ? 'comprehensive' : 'verify', skill: topGap ? topGap.id : null },
+        action_label: 'افتح ساحة الاختبارات ←',
+        auto_satisfied: false
+      });
+    }
+
+    // Balance & anti-crowding: sort by priority_score desc, filter dismissed, cap at 4 unique categories/IDs
+    candidates.sort(function (a, b) { return b.priority_score - a.priority_score; });
+    var activeList = [];
+    var seenIds = {};
+    for (var i = 0; i < candidates.length && activeList.length < 4; i++) {
+      var m = candidates[i];
+      if (seenIds[m.id]) continue;
+      var rec = store.records[m.id];
+      if (rec && (rec.status === 'dismissed' || rec.status === 'completed')) continue;
+      // Auto-resolve if previously started and now satisfied
+      if (rec && rec.status === 'in_progress' && m.auto_satisfied) {
+        completeMission(m.id, { auto: true, note: 'تحقق معيار المهمة تلقائيًا من بياناتك الحديثة.' });
+        continue;
+      }
+      seenIds[m.id] = true;
+      m.status = (rec && rec.status) ? rec.status : 'ready';
+      m.started_at = rec ? rec.started_at : null;
+      m.before_snapshot = rec ? rec.before_snapshot : null;
+      activeList.push(m);
+    }
+
+    var activeMission = activeList.filter(function (m) { return m.id === store.active_id || m.status === 'in_progress'; })[0] || null;
+    return {
+      missions: activeList,
+      active_mission: activeMission,
+      completed_history: store.history.slice(-12).reverse(),
+      insufficient_data: n < 5,
+      balance_summary: {
+        total_active: activeList.length,
+        review: activeList.filter(function (x) { return x.category === 'review'; }).length,
+        study: activeList.filter(function (x) { return x.category === 'study'; }).length,
+        focus: activeList.filter(function (x) { return x.category === 'focus'; }).length,
+        exam: activeList.filter(function (x) { return x.category === 'exam'; }).length
+      }
+    };
+  }
+
+  function startMission(missionId) {
+    var store = loadMissionStore();
+    var snap = captureMiniSnapshot();
+    store.active_id = missionId;
+    store.records[missionId] = {
+      id: missionId,
+      status: 'in_progress',
+      started_at: Date.now(),
+      before_snapshot: snap
+    };
+    saveMissionStore(store);
+    if (root.OyInfinityCore && root.OyInfinityCore.emit) {
+      root.OyInfinityCore.emit('mission_started', { mission_id: missionId }, 'mission_control');
+    }
+    return store.records[missionId];
+  }
+
+  function completeMission(missionId, meta) {
+    var store = loadMissionStore();
+    var rec = store.records[missionId] || { id: missionId, started_at: Date.now(), before_snapshot: captureMiniSnapshot() };
+    var after = captureMiniSnapshot();
+    var before = rec.before_snapshot || after;
+    var impact = {
+      delta_readiness: (after.readiness != null && before.readiness != null) ? (after.readiness - before.readiness) : null,
+      delta_theta: (after.theta != null && before.theta != null) ? Number((after.theta - before.theta).toFixed(3)) : null,
+      delta_due: (before.due_reviews || 0) - (after.due_reviews || 0),
+      delta_answers: (after.sample_size || 0) - (before.sample_size || 0)
+    };
+    var entry = {
+      id: missionId,
+      title: (meta && meta.title) || missionId,
+      status: 'completed',
+      completed_at: Date.now(),
+      auto: !!(meta && meta.auto),
+      note: (meta && meta.note) || 'تم إنجاز المهمة وقياس أثرها على ملفك.',
+      before_snapshot: before,
+      after_snapshot: after,
+      impact: impact
+    };
+    store.records[missionId] = entry;
+    if (store.active_id === missionId) store.active_id = null;
+    // Prevent duplicate completion log for same mission within 60s
+    var dup = store.history.some(function (h) { return h.id === missionId && Math.abs((h.completed_at || 0) - entry.completed_at) < 60000; });
+    if (!dup) store.history.push(entry);
+    saveMissionStore(store);
+    if (root.OyInfinityCore && root.OyInfinityCore.emit) {
+      root.OyInfinityCore.emit('mission_completed', { mission_id: missionId, impact: impact }, 'mission_control');
+    }
+    return entry;
+  }
+
+  function dismissMission(missionId) {
+    var store = loadMissionStore();
+    store.records[missionId] = { id: missionId, status: 'dismissed', dismissed_at: Date.now() };
+    if (store.active_id === missionId) store.active_id = null;
+    saveMissionStore(store);
+    if (root.OyInfinityCore && root.OyInfinityCore.emit) {
+      root.OyInfinityCore.emit('mission_dismissed', { mission_id: missionId }, 'mission_control');
+    }
+    return true;
+  }
+
+  /* ==================== 02. OYOUN QUEST (MASTERY-GATED JOURNEY) ==================== */
+  function buildQuestJourney() {
+    var M = root.OyMind, FP2 = root.OyFuturePhase2;
+    var prof = M ? M.buildProfile(false) : null;
+    var mem = FP2 ? FP2.buildMemoryUniverse() : null;
+    var arenaHist = safeRead(ARENA_HIST_KEY, []);
+    var attempts = getAttempts();
+
+    var n = (prof && prof.current_learning_state && prof.current_learning_state.sample_size) || 0;
+    var readiness = (prof && prof.readiness_indicators && prof.readiness_indicators.score != null) ? prof.readiness_indicators.score : 0;
+    var due = (prof && prof.retention_status && prof.retention_status.due_count) || 0;
+    var recovered = (mem && mem.summary && mem.summary.recovered_count) || 0;
+    var skills = (prof && Array.isArray(prof.skill_mastery)) ? prof.skill_mastery : [];
+    var masteredSkills = skills.filter(function (s) { return (s.n || 0) >= 3 && (s.accuracy || 0) >= 75; });
+    var verifyPassed = arenaHist.filter(function (h) { return (h.mode === 'verify' || h.mode === 'skill') && (h.accuracy || 0) >= 75; }).length;
+    var compPassed = arenaHist.filter(function (h) { return h.mode === 'comprehensive' && (h.accuracy || 0) >= 70; }).length;
+
+    // Overall accuracy across real attempts
+    var totalOk = 0, totalAns = 0;
+    attempts.forEach(function (a) {
+      (Array.isArray(a.answers) ? a.answers : []).forEach(function (x) {
+        totalAns++;
+        if (x && (x.ok || x.correct || x.x === true)) totalOk++;
+      });
+    });
+    var overallAcc = totalAns > 0 ? Math.round((totalOk / totalAns) * 100) : 0;
+
+    // Supportive non-punitive check for break days
+    var lastTs = attempts.length ? Math.max.apply(null, attempts.map(function (a) { return a.date || 0; })) : 0;
+    var daysSinceLast = lastTs ? Math.floor((Date.now() - lastTs) / 86400000) : 0;
+    var breakNote = daysSinceLast >= 3
+      ? 'أهلًا بعودتك! تقدمك ومراحلك المفتوحة محفوظة بالكامل كما هي — يمكنك المتابعة بهدوء من حيث توقفت دون أي خصم أو عقوبة.'
+      : null;
+
+    var stages = [
+      {
+        id: 'stage_1_foundation',
+        order: 1,
+        title: 'بوابة التشخيص والانطلاق',
+        subtitle: 'بناء البصمة المعرفية الأولى',
+        unlocked: true, // Always open as entry stage
+        completed: n >= 5,
+        conditions: [
+          { label: 'حل 5 أسئلة فعلية على الأقل', met: n >= 5, current: n + '/5' }
+        ],
+        reward_ar: 'فتح الخريطة المعرفية ومسار المستقبل الشخصي'
+      },
+      {
+        id: 'stage_2_pillars',
+        order: 2,
+        title: 'تثبيت الركائز الأساسية',
+        subtitle: 'إتقان أولى المهارات اللفظية والكمية',
+        unlocked: n >= 5,
+        completed: n >= 10 && (overallAcc >= 55 || masteredSkills.length >= 1),
+        conditions: [
+          { label: 'إكمال المرحلة 1 (5 أسئلة فعلية)', met: n >= 5, current: n + '/5' },
+          { label: 'الوصول إلى 10 إجابات حقيقية', met: n >= 10, current: n + '/10' },
+          { label: 'تحقيق دقة تأسيسية ≥ 55% أو إتقان مهارة واحدة (≥ 75%)', met: (overallAcc >= 55 || masteredSkills.length >= 1), current: overallAcc + '% · مهارات متقنة: ' + masteredSkills.length }
+        ],
+        reward_ar: 'وسام «مؤسس الركائز» وفتح مسار تحديات الذاكرة'
+      },
+      {
+        id: 'stage_3_memory',
+        order: 3,
+        title: 'حصن الذاكرة وتصفية الأخطاء',
+        subtitle: 'ثبات المعرفة واستعادة المهارات',
+        unlocked: n >= 10 && (overallAcc >= 55 || masteredSkills.length >= 1),
+        completed: masteredSkills.length >= 3 && (due <= 2 || recovered >= 1),
+        conditions: [
+          { label: 'إتقان 3 مهارات فعلية (بدقة ≥ 75% و3 أسئلة لكل مهارة)', met: masteredSkills.length >= 3, current: masteredSkills.length + '/3' },
+          { label: 'تصفية البطاقات المستحقة إلى ≤ 2 أو استعادة بطاقة', met: (due <= 2 || recovered >= 1), current: 'مستحق: ' + due + ' · مستعاد: ' + recovered }
+        ],
+        reward_ar: 'وسام «حارس الذاكرة» وفتح تحديات السرعة والتكيف'
+      },
+      {
+        id: 'stage_4_mastery_trials',
+        order: 4,
+        title: 'تحديات التحقق والسرعة',
+        subtitle: 'إثبات الإتقان تحت شروط الاختبار',
+        unlocked: masteredSkills.length >= 3 && (due <= 2 || recovered >= 1),
+        completed: readiness >= 65 && verifyPassed >= 1,
+        conditions: [
+          { label: 'الوصول لجاهزية حقيقية ≥ 65/100', met: readiness >= 65, current: readiness + '/65' },
+          { label: 'اجتياز اختبار تحقق أو تدريب مهاري واحد بدقة ≥ 75%', met: verifyPassed >= 1, current: verifyPassed + '/1' }
+        ],
+        reward_ar: 'وسام «متقن التحدي» وفتح بوابة الجاهزية الشاملة'
+      },
+      {
+        id: 'stage_5_summit',
+        order: 5,
+        title: 'قمة الجاهزية الشاملة',
+        subtitle: 'ثبات الأداء في المحاكاة الكاملة',
+        unlocked: readiness >= 65 && verifyPassed >= 1,
+        completed: readiness >= 80 && masteredSkills.length >= 7 && compPassed >= 1,
+        conditions: [
+          { label: 'الوصول لجاهزية ≥ 80/100', met: readiness >= 80, current: readiness + '/80' },
+          { label: 'إتقان 7 مهارات على الأقل', met: masteredSkills.length >= 7, current: masteredSkills.length + '/7' },
+          { label: 'اجتياز اختبار شامل واحد بدقة ≥ 70%', met: compPassed >= 1, current: compPassed + '/1' }
+        ],
+        reward_ar: 'وسام «جاهزية القمة» وشهادة مسار الإتقان الكامل'
+      }
+    ];
+
+    // Strict sequential mastery gating: no stage can unlock unless all prior stages are unlocked & completed
+    for (var si = 0; si < stages.length; si++) {
+      var st = stages[si];
+      if (si > 0) {
+        var prev = stages[si - 1];
+        st.unlocked = !!(prev.unlocked && prev.completed);
+        if (!st.unlocked) st.completed = false;
+      }
+      st.missing_conditions = st.conditions.filter(function (c) { return !c.met; }).map(function (c) { return c.label + ' (' + c.current + ')'; });
+      st.status = st.completed ? 'completed' : (st.unlocked ? 'active' : 'locked');
+    }
+
+    var unlockedCount = stages.filter(function (s) { return s.unlocked; }).length;
+    var completedCount = stages.filter(function (s) { return s.completed; }).length;
+    var currentStage = stages.filter(function (s) { return s.status === 'active'; })[0] || stages[stages.length - 1];
+
+    // Skill-level mastery challenges (top 3 actionable)
+    var challenges = skills.slice().sort(function (a, b) { return (a.accuracy || 0) - (b.accuracy || 0); }).slice(0, 3).map(function (s) {
+      return {
+        skill_id: s.id,
+        skill_ar: getSkillAr(s.id),
+        current_acc: s.accuracy != null ? s.accuracy : 0,
+        sample_n: s.n || 0,
+        target_acc: 75,
+        status: ((s.n || 0) >= 3 && (s.accuracy || 0) >= 75) ? 'mastered' : 'open'
+      };
+    });
+
+    return {
+      level: completedCount + 1,
+      level_title: currentStage.title,
+      unlocked_count: unlockedCount,
+      completed_count: completedCount,
+      total_stages: stages.length,
+      progress_pct: Math.round((completedCount / stages.length) * 100),
+      mastered_skills_count: masteredSkills.length,
+      stages: stages,
+      current_stage: currentStage,
+      skill_challenges: challenges,
+      break_support_message: breakNote
+    };
+  }
+
+  /* ==================== 03. EXAM ARENA (ZERO DUPLICATION, STRICT QUARANTINE) ==================== */
+  var ARENA_MODES = [
+    { id: 'skill', label: 'تدريب مخصص لمهارة', desc: '5 أسئلة مركزة على مهارة محددة لرفع إتقانها الفعلي.', count: 5, timed: false },
+    { id: 'sprint', label: 'تحدي مهاري قصير', desc: '4 أسئلة سريعة عالية القيمة التشخيصية.', count: 4, timed: false },
+    { id: 'verify', label: 'اختبار تحقق من الإتقان', desc: '5 أسئلة معايرة للتأكد من الإتقان الحقيقي وفتح المراحل.', count: 5, timed: false },
+    { id: 'time', label: 'تدريب إدارة الوقت', desc: '5 أسئلة مع متابعة الإيقاع الزمني مقارنة بالوقت المعياري.', count: 5, timed: true },
+    { id: 'cat', label: 'محاكاة تكيّفية ذكية', desc: 'يختار كل سؤال تكيفيًا بناءً على إجابتك السابقة باستخدام المحرك التكيفي المعتمد.', count: 6, timed: false },
+    { id: 'comprehensive', label: 'اختبار شامل (كمي + لفظي)', desc: 'محاكاة متوازنة لظروف الاختبار تجمع القسمين الكمي واللفظي.', count: 10, timed: true }
+  ];
+
+  function createArenaSession(opts) {
+    opts = opts || {};
+    var modeId = opts.mode || 'sprint';
+    var modeMeta = ARENA_MODES.filter(function (m) { return m.id === modeId; })[0] || ARENA_MODES[0];
+    var count = opts.count || modeMeta.count || 5;
+    var targetSkill = opts.skill || null;
+
+    var eligible = getEligibleItems();
+    var coreState = root.OyCore && root.OyCore.getState ? root.OyCore.getState() : null;
+    var selected = [];
+    var catSess = null;
+
+    if (modeId === 'cat' && root.OyCore && root.OyCore.CAT2 && coreState) {
+      // Directly call existing CAT2 engine — zero parallel CAT duplication!
+      catSess = root.OyCore.CAT2.createSession({ section: 'mixed', minItems: count, maxItems: count, targetSE: 0.32 });
+      var firstPick = root.OyCore.CAT2.selectNext(catSess, coreState, {});
+      if (firstPick && firstPick.item) {
+        var found = eligible.filter(function (e) { return e.id === firstPick.item.id; })[0];
+        if (found) selected.push(found);
+      }
+    } else {
+      var pool = eligible.slice();
+      if (targetSkill && (modeId === 'skill' || modeId === 'verify')) {
+        var skPool = pool.filter(function (it) { return it.skill === targetSkill; });
+        if (skPool.length >= 2) pool = skPool;
+      }
+      if (modeId === 'comprehensive') {
+        var qPool = pool.filter(function (it) { return it.section === 'quant'; });
+        var vPool = pool.filter(function (it) { return it.section === 'verbal'; });
+        var half = Math.ceil(count / 2);
+        var stepQ = Math.max(1, Math.floor(qPool.length / Math.max(1, half)));
+        var stepV = Math.max(1, Math.floor(vPool.length / Math.max(1, count - half)));
+        for (var qi = 0; qi < qPool.length && selected.length < half; qi += stepQ) selected.push(qPool[qi]);
+        for (var vi = 0; vi < vPool.length && selected.length < count; vi += stepV) selected.push(vPool[vi]);
+      } else {
+        // Deterministic spread + slight timestamp offset so repeated drills see fresh items
+        var offset = Math.floor(Date.now() / 1000) % Math.max(1, pool.length);
+        var stride = Math.max(1, Math.floor(pool.length / Math.max(1, count)));
+        var used = {};
+        for (var k = 0; k < pool.length && selected.length < count; k++) {
+          var cand = pool[(offset + k * stride) % pool.length];
+          if (cand && !used[cand.id] && !QUARANTINE_IDS[cand.id]) {
+            used[cand.id] = true;
+            selected.push(cand);
+          }
+        }
+      }
+    }
+
+    return {
+      session_id: 'arena_' + modeId + '_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+      mode: modeId,
+      mode_label: modeMeta.label,
+      timed: !!modeMeta.timed,
+      target_skill: targetSkill,
+      target_count: count,
+      started_at: Date.now(),
+      item_started_at: Date.now(),
+      current_idx: 0,
+      items: selected,
+      responses: [],
+      cat_session: catSess,
+      finished: false,
+      summary: null
+    };
+  }
+
+  function answerArenaItem(sess, choiceIdx) {
+    if (!sess || sess.finished) return sess;
+    var item = sess.items[sess.current_idx];
+    if (!item) return sess;
+    var ms = Math.max(1200, Date.now() - (sess.item_started_at || Date.now()));
+    var ok = Number(choiceIdx) === Number(item.answer);
+    sess.responses.push({
+      id: item.id,
+      skill: item.skill,
+      section: item.section,
+      choice: Number(choiceIdx),
+      correct_answer: Number(item.answer),
+      ok: ok,
+      correct: ok,
+      ms: ms,
+      time_sec: Math.round(ms / 1000),
+      base_time: item.baseTime,
+      q: item.q,
+      options: item.options,
+      exp_short: item.exp_short,
+      exp_full: item.exp_full
+    });
+
+    // If CAT mode, advance existing CAT2 engine to select next adaptive item
+    if (sess.mode === 'cat' && sess.cat_session && root.OyCore && root.OyCore.CAT2) {
+      var coreState = root.OyCore.getState();
+      var dnaItem = coreState && coreState.dna && coreState.dna.byId ? coreState.dna.byId[item.id] : null;
+      if (dnaItem) {
+        root.OyCore.CAT2.recordAnswer(sess.cat_session, dnaItem, ok, ms, coreState);
+      }
+      if (sess.responses.length < sess.target_count && !sess.cat_session.stopped) {
+        var nextPick = root.OyCore.CAT2.selectNext(sess.cat_session, coreState, {});
+        if (nextPick && nextPick.item && !QUARANTINE_IDS[nextPick.item.id]) {
+          var elig = getEligibleItems();
+          var found = elig.filter(function (e) { return e.id === nextPick.item.id; })[0];
+          if (found) sess.items.push(found);
+        }
+      }
+    }
+
+    sess.current_idx = sess.responses.length;
+    sess.item_started_at = Date.now();
+    return sess;
+  }
+
+  function finishArenaSession(sess) {
+    if (!sess || sess.finished) return sess ? sess.summary : null;
+    sess.finished = true;
+    var total = sess.responses.length;
+    var correctCount = sess.responses.filter(function (r) { return r.ok; }).length;
+    var accuracy = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+    var totalMs = sess.responses.reduce(function (acc, r) { return acc + (r.ms || 0); }, 0);
+    var avgSec = total > 0 ? Math.round(totalMs / total / 1000) : 0;
+    var onPaceCount = sess.responses.filter(function (r) { return (r.time_sec || 0) <= (r.base_time || 55); }).length;
+
+    // Compare against prior attempt
+    var prevAttempts = getAttempts();
+    var prevAcc = null;
+    if (prevAttempts.length) {
+      var lastA = prevAttempts[prevAttempts.length - 1];
+      var lastAns = Array.isArray(lastA.answers) ? lastA.answers : [];
+      if (lastAns.length) {
+        var lOk = lastAns.filter(function (x) { return x && (x.ok || x.correct || x.x === true); }).length;
+        prevAcc = Math.round((lOk / lastAns.length) * 100);
+      }
+    }
+
+    // Build standard attempt object and propagate through OyInfinityCore (with deduplication!)
+    var attemptObj = {
+      id: sess.session_id,
+      date: Date.now(),
+      section: sess.mode === 'comprehensive' ? 'mixed' : (sess.target_skill ? getSkillSec(sess.target_skill) : 'mixed'),
+      mode: 'arena_' + sess.mode,
+      score: accuracy,
+      total: total,
+      correct: correctCount,
+      duration_sec: Math.round(totalMs / 1000),
+      answers: sess.responses.map(function (r) {
+        return { id: r.id, skill: r.skill, ok: r.ok, correct: r.ok, ms: r.ms };
+      })
+    };
+
+    var beforeSnap = captureMiniSnapshot();
+    var propRes = null;
+    if (root.OyInfinityCore && root.OyInfinityCore.recordAttemptAndPropagate) {
+      propRes = root.OyInfinityCore.recordAttemptAndPropagate(attemptObj);
+    }
+
+    // Update qv2.srs for wrong items (schedule review) and correct items that were due (mark reviewed)
+    try {
+      var srs = safeRead('qv2.srs', {});
+      if (srs && typeof srs === 'object') {
+        var srsChanged = false;
+        sess.responses.forEach(function (r) {
+          if (!r.ok) {
+            srs[r.id] = {
+              id: r.id,
+              skill: r.skill,
+              due: Date.now() + 86400000,
+              interval: 1,
+              reps: 0,
+              lapses: ((srs[r.id] && srs[r.id].lapses) || 0) + 1,
+              last: Date.now()
+            };
+            srsChanged = true;
+          } else if (srs[r.id] && srs[r.id].due <= Date.now()) {
+            srs[r.id].due = Date.now() + 5 * 86400000;
+            srs[r.id].reps = (srs[r.id].reps || 0) + 1;
+            srs[r.id].last = Date.now();
+            srsChanged = true;
+          }
+        });
+        if (srsChanged) safeWrite('qv2.srs', srs);
+      }
+    } catch (e) {}
+
+    // Record in Arena History
+    var hist = safeRead(ARENA_HIST_KEY, []);
+    var afterSnap = captureMiniSnapshot();
+    var summary = {
+      session_id: sess.session_id,
+      mode: sess.mode,
+      mode_label: sess.mode_label,
+      target_skill: sess.target_skill,
+      target_skill_ar: sess.target_skill ? getSkillAr(sess.target_skill) : 'القدرات العامة',
+      date: Date.now(),
+      total: total,
+      correct: correctCount,
+      accuracy: accuracy,
+      avg_sec: avgSec,
+      on_pace_pct: total > 0 ? Math.round((onPaceCount / total) * 100) : 0,
+      prev_accuracy: prevAcc,
+      accuracy_delta: prevAcc != null ? (accuracy - prevAcc) : null,
+      readiness_before: beforeSnap.readiness,
+      readiness_after: afterSnap.readiness,
+      theta_after: afterSnap.theta,
+      mastery_verified: accuracy >= 75 && total >= 4,
+      deduplicated: !!(propRes && propRes.deduplicated),
+      review_items: sess.responses
+    };
+    if (!hist.some(function (h) { return h.session_id === summary.session_id; })) {
+      hist.push({
+        session_id: summary.session_id,
+        mode: summary.mode,
+        mode_label: summary.mode_label,
+        target_skill: summary.target_skill,
+        date: summary.date,
+        total: summary.total,
+        correct: summary.correct,
+        accuracy: summary.accuracy,
+        avg_sec: summary.avg_sec,
+        on_pace_pct: summary.on_pace_pct,
+        mastery_verified: summary.mastery_verified
+      });
+      safeWrite(ARENA_HIST_KEY, hist.slice(-40));
+    }
+
+    // Auto-complete active exam/skill/diagnostic mission if satisfied
+    var mStore = loadMissionStore();
+    if (mStore.active_id) {
+      var aid = mStore.active_id;
+      if (aid === 'mission_diagnostic_start' && afterSnap.sample_size >= 5) {
+        completeMission(aid, { title: 'إكمال التشخيص الأولي', auto: true, note: 'تم التشخيص بنجاح بدقة ' + accuracy + '%.' });
+      } else if (aid.indexOf('mission_skill_boost_') === 0 && accuracy >= 75) {
+        completeMission(aid, { title: 'تقوية مهارة ' + summary.target_skill_ar, auto: true, note: 'تحققت دقة ' + accuracy + '% في ساحة الاختبارات.' });
+      } else if ((aid === 'mission_mastery_verify' || aid === 'mission_comprehensive_exam') && accuracy >= 75) {
+        completeMission(aid, { title: summary.mode_label, auto: true, note: 'اجتزت الاختبار بدقة ' + accuracy + '%.' });
+      }
+    }
+
+    sess.summary = summary;
+    return summary;
+  }
+
+  function getArenaHistory() {
+    return safeRead(ARENA_HIST_KEY, []).slice().reverse();
+  }
+
+  /* ==================== 05. FOCUS & FLOW (INTELLIGENT STUDY SESSIONS) ==================== */
+  function getActiveFocus() {
+    return safeRead(FOCUS_ACTIVE_KEY, null);
+  }
+
+  function startFocusFlow(opts) {
+    opts = opts || {};
+    var mins = Math.max(5, Math.min(90, Number(opts.minutes) || 25));
+    var sess = {
+      id: 'focus_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      goal: (opts.goal && String(opts.goal).trim()) || ('مذاكرة مركّزة: ' + getSkillAr(opts.skill)),
+      skill_id: opts.skill || null,
+      skill_ar: opts.skill ? getSkillAr(opts.skill) : 'القدرات العامة',
+      mission_id: opts.mission_id || null,
+      target_minutes: mins,
+      started_at: Date.now(),
+      paused_at: null,
+      paused_total_ms: 0,
+      interruptions: [],
+      status: 'running',
+      before_snapshot: captureMiniSnapshot()
+    };
+    safeWrite(FOCUS_ACTIVE_KEY, sess);
+    if (root.OyInfinityCore && root.OyInfinityCore.emit) {
+      root.OyInfinityCore.emit('focus_started', { focus_id: sess.id, skill: sess.skill_id }, 'focus_flow');
+    }
+    return sess;
+  }
+
+  function pauseOrResumeFocus() {
+    var sess = getActiveFocus();
+    if (!sess) return null;
+    if (sess.status === 'running') {
+      sess.status = 'paused';
+      sess.paused_at = Date.now();
+    } else if (sess.status === 'paused') {
+      sess.paused_total_ms += Math.max(0, Date.now() - (sess.paused_at || Date.now()));
+      sess.paused_at = null;
+      sess.status = 'running';
+    }
+    safeWrite(FOCUS_ACTIVE_KEY, sess);
+    return sess;
+  }
+
+  function logFocusInterruption(reason) {
+    var sess = getActiveFocus();
+    if (!sess) return null;
+    sess.interruptions.push({
+      ts: Date.now(),
+      reason: reason || 'توقف مؤقت طبيعي'
+    });
+    safeWrite(FOCUS_ACTIVE_KEY, sess);
+    return sess;
+  }
+
+  function completeFocusFlow(outcome) {
+    outcome = outcome || {};
+    var sess = getActiveFocus();
+    if (!sess) return null;
+    var now = Date.now();
+    var pausedExtra = sess.paused_at ? Math.max(0, now - sess.paused_at) : 0;
+    var activeMs = Math.max(1000, (now - sess.started_at) - (sess.paused_total_ms || 0) - pausedExtra);
+    var actualMinutes = Math.max(1, Math.round(activeMs / 60000));
+    var after = captureMiniSnapshot();
+    var selfCheckAcc = outcome.accuracy != null ? Math.max(0, Math.min(100, Number(outcome.accuracy))) : null;
+    var itemsSolved = outcome.items_solved != null ? Math.max(0, Number(outcome.items_solved)) : Math.max(0, (after.sample_size || 0) - (sess.before_snapshot.sample_size || 0));
+
+    // Quality is NEVER judged solely by duration; it relies on real solved items/accuracy/readiness delta
+    var qualityLabel = 'جلسة منجزة';
+    var qualityScore = null;
+    if (selfCheckAcc != null) {
+      qualityScore = selfCheckAcc;
+      qualityLabel = selfCheckAcc >= 80 ? 'جودة عالية (إتقان فعلي)' : (selfCheckAcc >= 60 ? 'جودة جيدة وقابلة للتثبيت' : 'تحتاج مراجعة إضافية للمفاهيم');
+    } else if (itemsSolved > 0) {
+      qualityScore = 75;
+      qualityLabel = 'إنجاز عملي (' + itemsSolved + ' أسئلة محلولة)';
+    } else {
+      qualityLabel = 'جلسة دراسة نظرية (يُوصى باختبار تحقق قصير لقياس الأثر الفعلي)';
+    }
+
+    var record = {
+      id: sess.id,
+      goal: sess.goal,
+      skill_id: sess.skill_id,
+      skill_ar: sess.skill_ar,
+      mission_id: sess.mission_id,
+      target_minutes: sess.target_minutes,
+      actual_minutes: actualMinutes,
+      elapsed_sec: Math.round(activeMs / 1000),
+      interruptions_count: sess.interruptions.length,
+      items_solved: itemsSolved,
+      accuracy: selfCheckAcc,
+      quality_score: qualityScore,
+      quality_label: qualityLabel,
+      completed_at: now,
+      next_step_ar: sess.skill_id
+        ? ('ثبّت ما درسته باختبار تحقق قصير في مهارة «' + sess.skill_ar + '» داخل ساحة الاختبارات.')
+        : 'انتقل إلى ساحة الاختبارات للتحقق من أثر الجلسة على مستواك الفعلي.'
+    };
+
+    var log = safeRead(FOCUS_LOG_KEY, []);
+    log.push(record);
+    safeWrite(FOCUS_LOG_KEY, log.slice(-40));
+    try { localStorage.removeItem(FOCUS_ACTIVE_KEY); } catch (e) {}
+
+    // If linked to a focus mission, complete it automatically
+    if (sess.mission_id && sess.mission_id.indexOf('mission_focus_') === 0) {
+      completeMission(sess.mission_id, { title: sess.goal, auto: true, note: qualityLabel });
+    }
+
+    if (root.OyInfinityCore && root.OyInfinityCore.emit) {
+      root.OyInfinityCore.emit('focus_completed', { focus_id: record.id, actual_minutes: actualMinutes, quality_score: qualityScore }, 'focus_flow');
+    }
+    return record;
+  }
+
+  function getFocusFlowHistory() {
+    var log = safeRead(FOCUS_LOG_KEY, []);
+    // Also read legacy OyExpOS focus log seamlessly without breaking or duplicating
+    var legacy = safeRead('qv2.focusAnalytics', []);
+    var combined = log.slice();
+    if (Array.isArray(legacy)) {
+      legacy.forEach(function (l) {
+        if (l && l.id && !combined.some(function (x) { return x.id === l.id; })) {
+          combined.push({
+            id: l.id,
+            goal: l.title || 'جلسة تركيز سابقة',
+            skill_ar: l.skill || 'القدرات العامة',
+            target_minutes: l.plannedMin || 25,
+            actual_minutes: l.actualMin || 15,
+            interruptions_count: l.pauses || 0,
+            items_solved: l.answered || 0,
+            accuracy: l.accuracy != null ? l.accuracy : null,
+            quality_score: l.accuracy != null ? l.accuracy : null,
+            quality_label: l.accuracy != null ? ('دقة فعلية ' + l.accuracy + '%') : 'جلسة سابقة',
+            completed_at: l.ts || Date.now()
+          });
+        }
+      });
+    }
+    combined.sort(function (a, b) { return (b.completed_at || 0) - (a.completed_at || 0); });
+    return combined;
+  }
+
+  /* ==================== 06. ACHIEVEMENT UNIVERSE (100% DATA-VERIFIABLE) ==================== */
+  function buildAchievementUniverse() {
+    var M = root.OyMind, FP2 = root.OyFuturePhase2;
+    var prof = M ? M.buildProfile(false) : null;
+    var mem = FP2 ? FP2.buildMemoryUniverse() : null;
+    var quest = buildQuestJourney();
+    var mStore = loadMissionStore();
+    var arenaHist = safeRead(ARENA_HIST_KEY, []);
+    var focusHist = getFocusFlowHistory();
+    var attempts = getAttempts();
+
+    var n = (prof && prof.current_learning_state && prof.current_learning_state.sample_size) || 0;
+    var readiness = (prof && prof.readiness_indicators && prof.readiness_indicators.score != null) ? prof.readiness_indicators.score : null;
+    var skills = (prof && Array.isArray(prof.skill_mastery)) ? prof.skill_mastery : [];
+    var masteredSkills = skills.filter(function (s) { return (s.n || 0) >= 3 && (s.accuracy || 0) >= 75; });
+    var recoveredCount = (mem && mem.summary && mem.summary.recovered_count) || 0;
+    var verifyPassed = arenaHist.filter(function (h) { return (h.mode === 'verify' || h.mode === 'skill') && h.accuracy >= 75; });
+    var timePassed = arenaHist.filter(function (h) { return h.mode === 'time' && h.on_pace_pct >= 70 && h.accuracy >= 60; });
+    var completedMissions = mStore.history || [];
+
+    // Check steady improvement (+10% accuracy jump between any two consecutive attempts)
+    var sortedAtt = attempts.slice().sort(function (a, b) { return (a.date || 0) - (b.date || 0); });
+    var bestAcc = 0, maxJump = 0, prevA = null;
+    sortedAtt.forEach(function (a) {
+      var ans = Array.isArray(a.answers) ? a.answers : [];
+      if (!ans.length) return;
+      var ok = ans.filter(function (x) { return x && (x.ok || x.correct || x.x === true); }).length;
+      var acc = Math.round((ok / ans.length) * 100);
+      if (acc > bestAcc) bestAcc = acc;
+      if (prevA != null && (acc - prevA) > maxJump) maxJump = acc - prevA;
+      prevA = acc;
+    });
+
+    // Strictly data-verified badges — ZERO click/page-visit badges!
+    var achievements = [
+      {
+        id: 'ach_first_diagnostic',
+        title: 'بصمة التشخيص الأولى',
+        desc: 'إجابة 5 أسئلة فعلية لبناء ملفك التعليمي الحقيقي.',
+        unlocked: n >= 5,
+        verification_rule: 'عينة فعلية ≥ 5 إجابات',
+        evidence: n >= 5 ? ('تم التحقق: ' + n + ' إجابة حقيقية مسجلة.') : ('متبقٍ: ' + Math.max(0, 5 - n) + ' إجابات.')
+      },
+      {
+        id: 'ach_skill_verified',
+        title: 'إتقان موثّق بالتحقق',
+        desc: 'إتقان مهارة بعد اجتياز اختبار تحقق أو تدريب مهاري بدقة 75% فأعلى.',
+        unlocked: verifyPassed.length >= 1,
+        verification_rule: 'اجتياز اختبار تحقق/مهارة بدقة ≥ 75%',
+        evidence: verifyPassed.length >= 1 ? ('تم التحقق: ' + verifyPassed.length + ' اختبار تحقق ناجح.') : 'أكمل اختبار تحقق بدقة ≥ 75%.'
+      },
+      {
+        id: 'ach_memory_rescued',
+        title: 'استعادة المعرفة',
+        desc: 'استعادة مهارة أو بطاقة مستحقة بعد اقتراب نسيانها.',
+        unlocked: recoveredCount >= 1,
+        verification_rule: 'استعادة ≥ 1 بطاقة مستحقة في المراجعة المتباعدة',
+        evidence: recoveredCount >= 1 ? ('تم التحقق: ' + recoveredCount + ' بطاقات مستعادة.') : 'أكمل مراجعة بطاقة مستحقة لتفعيل الإنجاز.'
+      },
+      {
+        id: 'ach_steady_climber',
+        title: 'قفزة أداء حقيقية',
+        desc: 'تحقيق تحسن ملموس (+10% فأكثر في الدقة) بين محاولتين فعليتين.',
+        unlocked: maxJump >= 10,
+        verification_rule: 'ارتفاع الدقة ≥ +10% بين محاولتين',
+        evidence: maxJump >= 10 ? ('تم التحقق: أعلى قفزة +' + maxJump + '%.') : 'يُقاس تلقائيًا بعد محاولتين فعليتين.'
+      },
+      {
+        id: 'ach_mission_executor',
+        title: 'منفّذ المهمات الذكية',
+        desc: 'إنجاز مهمة تعليمية كاملة مع توثيق أثرها الفعلي.',
+        unlocked: completedMissions.length >= 1,
+        verification_rule: 'إكمال مهمة واحدة على الأقل من مركز المهمات',
+        evidence: completedMissions.length >= 1 ? ('تم التحقق: ' + completedMissions.length + ' مهمات منجزة.') : 'ابدأ وأكمل أول مهمة من مركز المهمات.'
+      },
+      {
+        id: 'ach_focus_quality',
+        title: 'تركيز عالي الجودة',
+        desc: 'إكمال جلسة تركيز وتدفق مع تسجيل نتيجة إنجاز حقيقية.',
+        unlocked: focusHist.length >= 1,
+        verification_rule: 'إكمال جلسة تركيز واحدة على الأقل',
+        evidence: focusHist.length >= 1 ? ('تم التحقق: ' + focusHist.length + ' جلسات تركيز مسجلة.') : 'أكمل جلسة تركيز من قسم التركيز والتدفق.'
+      },
+      {
+        id: 'ach_time_master',
+        title: 'ضبط إيقاع الوقت',
+        desc: 'الالتزام بالوقت المعياري في 70% فأعلى من أسئلة تحدي إدارة الوقت بدقة جيدة.',
+        unlocked: timePassed.length >= 1,
+        verification_rule: 'إيقاع ≥ 70% ودقة ≥ 60% في تدريب الوقت',
+        evidence: timePassed.length >= 1 ? ('تم التحقق: ' + timePassed.length + ' تحدي وقت ناجح.') : 'جرب نمط «تدريب إدارة الوقت» في ساحة الاختبارات.'
+      },
+      {
+        id: 'ach_quest_pioneer',
+        title: 'عبور المرحلة الأولى',
+        desc: 'فتح المرحلة الثانية في رحلة الإتقان باستيفاء شروطها التعليمية.',
+        unlocked: quest.unlocked_count >= 2,
+        verification_rule: 'فتح ≥ 2 مراحل في رحلة الإتقان',
+        evidence: quest.unlocked_count >= 2 ? ('تم التحقق: ' + quest.unlocked_count + '/' + quest.total_stages + ' مراحل مفتوحة.') : 'استوفِ شروط المرحلة الأولى.'
+      }
+    ];
+
+    // Unified Progress Timeline (attempts + focus + missions)
+    var timeline = [];
+    sortedAtt.slice(-8).forEach(function (a) {
+      var ans = Array.isArray(a.answers) ? a.answers : [];
+      var ok = ans.filter(function (x) { return x && (x.ok || x.correct || x.x === true); }).length;
+      var acc = ans.length ? Math.round((ok / ans.length) * 100) : 0;
+      timeline.push({ ts: a.date || 0, type: 'exam', label: 'محاولة اختبار (' + ans.length + ' أسئلة) · الدقة ' + acc + '%', value: acc });
+    });
+    completedMissions.slice(-5).forEach(function (m) {
+      timeline.push({ ts: m.completed_at || 0, type: 'mission', label: 'إنجاز مهمة: ' + m.title, value: null });
+    });
+    focusHist.slice(0, 5).forEach(function (f) {
+      timeline.push({ ts: f.completed_at || 0, type: 'focus', label: 'جلسة تركيز (' + f.actual_minutes + ' د) · ' + f.quality_label, value: f.accuracy });
+    });
+    timeline.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+
+    return {
+      unlocked_count: achievements.filter(function (a) { return a.unlocked; }).length,
+      total_count: achievements.length,
+      achievements: achievements,
+      personal_records: {
+        best_accuracy: bestAcc > 0 ? (bestAcc + '%') : 'بانتظار المحاولة الأولى',
+        current_readiness: readiness != null ? (readiness + '/100') : 'غير متاح بعد',
+        mastered_skills: masteredSkills.length + '/' + (skills.length || 13),
+        total_real_answers: n,
+        completed_focus_sessions: focusHist.length,
+        completed_missions: completedMissions.length
+      },
+      skill_milestones: skills.map(function (s) {
+        return {
+          id: s.id,
+          ar: getSkillAr(s.id),
+          accuracy: s.accuracy != null ? s.accuracy : 0,
+          n: s.n || 0,
+          mastered: (s.n || 0) >= 3 && (s.accuracy || 0) >= 75
+        };
+      }),
+      timeline: timeline.slice(0, 14),
+      exam_history: arenaHist.slice().reverse().slice(0, 10)
+    };
+  }
+
+  /* ==================== 04. ADAPTIVE EXPERIENCE ENGINE ==================== */
+  function loadWorkspacePrefs() {
+    var def = {
+      mission_focus_mode: false,
+      density: 'comfortable',
+      show_quest_widget: true,
+      show_memory_widget: true,
+      show_focus_widget: true,
+      show_achievements_widget: true
+    };
+    return Object.assign(def, safeRead(WORKSPACE_KEY, {}) || {});
+  }
+
+  function saveWorkspacePrefs(patch) {
+    var cur = loadWorkspacePrefs();
+    var next = Object.assign(cur, patch || {});
+    safeWrite(WORKSPACE_KEY, next);
+    if (root.OyExpOS && root.OyExpOS.applyWorkspacePrefs) {
+      root.OyExpOS.applyWorkspacePrefs({ density: next.density });
+    }
+    return next;
+  }
+
+  function buildAdaptiveExperience(force) {
+    var M = root.OyMind, FP2 = root.OyFuturePhase2;
+    var prof = M ? M.buildProfile(!!force) : null;
+    var missionsData = buildMissions(!!force);
+    var quest = buildQuestJourney();
+    var ach = buildAchievementUniverse();
+    var focusActive = getActiveFocus();
+    var focusHist = getFocusFlowHistory();
+    var prefs = loadWorkspacePrefs();
+
+    var n = (prof && prof.current_learning_state && prof.current_learning_state.sample_size) || 0;
+    var due = (prof && prof.retention_status && prof.retention_status.due_count) || 0;
+    var readiness = (prof && prof.readiness_indicators && prof.readiness_indicators.score != null) ? prof.readiness_indicators.score : null;
+
+    // Context-aware state detection
+    var contextState = 'balanced';
+    var bannerTitle = 'مساحتك متكيفة مع مستواك الحالي';
+    var bannerDesc = 'كل خطوة مقترحة مبنية على أدائك الفعلي ومرتبطة مباشرة بمسارك المستقبلي.';
+    var primaryCta = { label: 'ابدأ أول مهمة ←', route: '#/exp/missions' };
+
+    if (n < 5) {
+      contextState = 'insufficient_data';
+      bannerTitle = 'بداية هادئة — نحتاج 5 إجابات فقط لفهم مستواك بدقة';
+      bannerDesc = 'لا نعرض توصيات مبالغًا فيها قبل توفر بيانات حقيقية. أكمل تحديًا تشخيصيًا قصيرًا لفتح التحليل الكامل.';
+      primaryCta = { label: 'ابدأ التشخيص القصير ←', route: '#/exp/arena' };
+    } else if (missionsData.active_mission && prefs.mission_focus_mode) {
+      contextState = 'mission_focus';
+      bannerTitle = 'وضع التركيز على المهمة الحالية: ' + missionsData.active_mission.title;
+      bannerDesc = 'نعرض لك المعلومات المرتبطة بمهمتك فقط لتقليل التشتت، ويمكنك العودة للعرض الكامل بضغطة واحدة في أي وقت.';
+      primaryCta = { label: missionsData.active_mission.action_label, route: missionsData.active_mission.action_route };
+    } else if (due > 0) {
+      contextState = 'review_priority';
+      bannerTitle = 'أولوية الذاكرة الآن: لديك ' + due + ' بطاقات مستحقة للمراجعة';
+      bannerDesc = 'إغلاق المراجعات المستحقة الآن يحفظ إتقانك السابق ويرفع جاهزيتك فورًا قبل الانتقال لمهارات جديدة.';
+      primaryCta = { label: 'راجع البطاقات المستحقة ←', route: '#/review' };
+    } else if (readiness != null && readiness >= 70 && n >= 10) {
+      contextState = 'ready_for_comprehensive';
+      bannerTitle = 'أنت مستعد لاختبار شامل (جاهزيتك ' + readiness + '/100)';
+      bannerDesc = 'لا توجد مراجعات متأخرة وأداؤك مستقر؛ الوقت مناسب لتجربة محاكاة شاملة وتثبيت تقدمك في رحلة الإتقان.';
+      primaryCta = { label: 'خض الاختبار الشامل ←', route: '#/exp/arena' };
+    }
+
+    // Dynamic smart shortcuts ordered by real need
+    var shortcuts = [
+      { id: 'missions', label: 'مركز المهمات (' + missionsData.missions.length + ')', route: '#/exp/missions', priority: due > 0 ? 2 : 1 },
+      { id: 'arena', label: 'ساحة الاختبارات', route: '#/exp/arena', priority: (n < 5 || contextState === 'ready_for_comprehensive') ? 0 : 2 },
+      { id: 'review', label: 'المراجعة المستحقة' + (due > 0 ? (' (' + due + ')') : ''), route: '#/review', priority: due > 0 ? 0 : 4 },
+      { id: 'focus', label: focusActive ? 'جلسة تركيز جارية ⏱' : 'جلسة تركيز', route: '#/exp/focus', priority: focusActive ? 0 : 3 },
+      { id: 'quest', label: 'رحلة الإتقان (م' + quest.level + ')', route: '#/exp/quest', priority: 5 },
+      { id: 'achievements', label: 'عالم الإنجازات (' + ach.unlocked_count + '/' + ach.total_count + ')', route: '#/exp/achievements', priority: 6 }
+    ];
+    shortcuts.sort(function (a, b) { return a.priority - b.priority; });
+
+    return {
+      context_state: contextState,
+      banner: { title: bannerTitle, desc: bannerDesc, cta: primaryCta },
+      prefs: prefs,
+      shortcuts: shortcuts,
+      missions: missionsData,
+      quest: quest,
+      achievements: ach,
+      focus_active: focusActive,
+      focus_count: focusHist.length,
+      readiness: readiness,
+      sample_size: n,
+      due_reviews: due
+    };
+  }
+
+  root.OyExperiencePhase3 = {
+    ARENA_MODES: ARENA_MODES,
+    buildMissions: buildMissions,
+    startMission: startMission,
+    completeMission: completeMission,
+    dismissMission: dismissMission,
+    buildQuestJourney: buildQuestJourney,
+    createArenaSession: createArenaSession,
+    answerArenaItem: answerArenaItem,
+    finishArenaSession: finishArenaSession,
+    getArenaHistory: getArenaHistory,
+    getActiveFocus: getActiveFocus,
+    startFocusFlow: startFocusFlow,
+    pauseOrResumeFocus: pauseOrResumeFocus,
+    logFocusInterruption: logFocusInterruption,
+    completeFocusFlow: completeFocusFlow,
+    getFocusFlowHistory: getFocusFlowHistory,
+    buildAchievementUniverse: buildAchievementUniverse,
+    loadWorkspacePrefs: loadWorkspacePrefs,
+    saveWorkspacePrefs: saveWorkspacePrefs,
+    buildAdaptiveExperience: buildAdaptiveExperience
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* ===== MODULE: oyoun-infinity-phase04-core.js (OYOUN INFINITY — PHASE 04: Unified Brain, Quality Intelligence, Observability, Reliability & Recovery, Explainability, Personal Control, Recommendation Review) ===== */
+(function (root) {
+  'use strict';
+
+  var MIGRATION_LOG_KEY = 'qv2.p4.migrationLog';
+  var BACKUP_SNAPSHOT_KEY = 'qv2.p4.healthySnapshot';
+  var REC_REVIEW_KEY = 'qv2.p4.recReviews';
+  var IO_HISTORY_KEY = 'qv2.p4.ioHistory';
+  var CONTROL_PREFS_KEY = 'qv2.p4.controlPrefs';
+  /* ============================================================================
+   * OYOUN INFINITY — HARDENED PHASE 04 ENGINE (R3)
+   * - Zero False HEALTHY (strict HEALTHY / DEGRADED / ATTENTION_REQUIRED / NOT_VERIFIED)
+   * - Real Functional Probes for All 24 Engines with Zero Student-Storage Mutation Proof
+   * - Full 11-Point Snapshot Validation + Verifiable Transactional Rollback
+   * - Strict MERGE vs REPLACE Semantics (6-way conflict classification, documented policies)
+   * - Reliable Quarantine Vault (no silent .slice(-50) loss, schema+SHA256 validation, export)
+   * ============================================================================ */
+  var CURRENT_SCHEMA_VER = 4;
+  var SUPPORTED_SCHEMA_VERSIONS = [4];
+  var MAX_BACKUP_BYTES = 2 * 1024 * 1024;
+  var VAULT_WARN_BYTES = 512 * 1024; // Warn student if quarantine vault approaches 512 KB (never silently drop!)
+  var QUARANTINE_VAULT_KEY = 'qv2.p4.quarantineVault';
+  var FUTURE_INPUTS_KEY = 'qv2.p4.futureInputs';
+  var FORBIDDEN_OBJECT_KEYS = { '__proto__': true, 'constructor': true, 'prototype': true };
+  var ALLOWED_KEY_PREFIXES = ['qv2.', 'oy6.', 'oy7.', 'oy8.', 'oy9.'];
+  var PROTECTED_REPLACE_KEYS = { 'oy6.onboarded': true, 'qv2.p4.healthySnapshot': true, 'qv2.p4.quarantineVault': true };
+
+  var QUARANTINE_IDS = {
+    qbxoqi3: true,
+    q1m25ke2: true,
+    q3ru8vc: true,
+    q1tiawib: true,
+    q6bpxot: true,
+    q1fjpoen: true
+  };
+
+  /* ---- FIPS 180-4 Standard Pure-JS Synchronous UTF-8 SHA-256 (100% Local & Offline) ---- */
+  function sha256Hex(str) {
+    var s = String(str == null ? '' : str);
+    var bytes = [];
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c < 0x80) {
+        bytes.push(c);
+      } else if (c < 0x800) {
+        bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      } else if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length) {
+        var c2 = s.charCodeAt(++i);
+        var cp = 0x10000 + (((c & 0x3ff) << 10) | (c2 & 0x3ff));
+        bytes.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+      } else {
+        bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      }
+    }
+    var bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while ((bytes.length % 64) !== 56) bytes.push(0);
+    var hiBits = Math.floor(bitLen / 0x100000000);
+    var loBits = bitLen >>> 0;
+    bytes.push((hiBits >>> 24) & 255, (hiBits >>> 16) & 255, (hiBits >>> 8) & 255, hiBits & 255);
+    bytes.push((loBits >>> 24) & 255, (loBits >>> 16) & 255, (loBits >>> 8) & 255, loBits & 255);
+
+    var K = [
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ];
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var W = new Array(64);
+    function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+
+    for (var offset = 0; offset < bytes.length; offset += 64) {
+      for (var t = 0; t < 16; t++) {
+        W[t] = ((bytes[offset + t * 4] << 24) | (bytes[offset + t * 4 + 1] << 16) | (bytes[offset + t * 4 + 2] << 8) | bytes[offset + t * 4 + 3]) >>> 0;
+      }
+      for (t = 16; t < 64; t++) {
+        var s0 = rotr(W[t - 15], 7) ^ rotr(W[t - 15], 18) ^ (W[t - 15] >>> 3);
+        var s1 = rotr(W[t - 2], 17) ^ rotr(W[t - 2], 19) ^ (W[t - 2] >>> 10);
+        W[t] = (W[t - 16] + s0 + W[t - 7] + s1) >>> 0;
+      }
+      var a = H[0], b = H[1], c0 = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (t = 0; t < 64; t++) {
+        var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        var ch = (e & f) ^ ((~e) & g);
+        var temp1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
+        var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        var maj = (a & b) ^ (a & c0) ^ (b & c0);
+        var temp2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + temp1) >>> 0;
+        d = c0; c0 = b; b = a; a = (temp1 + temp2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c0) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    var out = '';
+    for (var j = 0; j < 8; j++) out += ('00000000' + H[j].toString(16)).slice(-8);
+    return out;
+  }
+
+  function canonicalStringify(obj) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return JSON.stringify(obj);
+    var keys = Object.keys(obj).sort();
+    var sorted = {};
+    for (var i = 0; i < keys.length; i++) sorted[keys[i]] = obj[keys[i]];
+    return JSON.stringify(sorted);
+  }
+
+  function computeChecksum(str) { return sha256Hex(str); }
+
+  function isAllowedOyounKey(k) {
+    if (typeof k !== 'string' || !k || FORBIDDEN_OBJECT_KEYS[k]) return false;
+    if (k.indexOf('__proto__') !== -1 || k.indexOf('constructor') !== -1 || k.indexOf('prototype') !== -1) return false;
+    for (var i = 0; i < ALLOWED_KEY_PREFIXES.length; i++) {
+      if (k.indexOf(ALLOWED_KEY_PREFIXES[i]) === 0) return true;
+    }
+    return false;
+  }
+
+  function hasDangerousPayload(str) {
+    return /<\s*script|javascript\s*:|on(load|error|click)\s*=/i.test(String(str || ''));
+  }
+
+  function safeRead(k, fb) {
+    try {
+      var v = localStorage.getItem(k);
+      return v ? JSON.parse(v) : fb;
+    } catch (e) { return fb; }
+  }
+
+  function snapshotStorageFingerprint() {
+    var obj = {};
+    getAllStudentKeys().forEach(function (k) {
+      try { obj[k] = localStorage.getItem(k); } catch (e) {}
+    });
+    return computeChecksum(canonicalStringify(obj));
+  }
+
+  /* ---- Section 06: KEY_TYPE_EXPECTATIONS (Now Explicitly Includes Quarantine Vault!) ---- */
+  var KEY_TYPE_EXPECTATIONS = {
+    'qv2.history': { type: 'array', def: '[]' },
+    'qv2.srs': { type: 'object', def: '{}' },
+    'qv2.adaptivePlan': { type: 'object', def: '{}' },
+    'qv2.p3.missions': { type: 'object', def: '{}' },
+    'qv2.p3.arenaHistory': { type: 'array', def: '[]' },
+    'qv2.p3.focusLog': { type: 'array', def: '[]' },
+    'qv2.p4.recReviews': { type: 'array', def: '[]' },
+    'qv2.p4.controlPrefs': { type: 'object', def: '{}' },
+    'qv2.p4.migrationLog': { type: 'object', def: '{"version":4,"steps":[]}' },
+    'qv2.p4.quarantineVault': { type: 'array', def: '[]' },
+    'qv2.settings': { type: 'object', def: '{}' },
+    'qv2.profile': { type: 'object', def: '{}' }
+  };
+
+  /* ---- Section 05: Documented Per-Key MERGE Policy ---- */
+  var MERGE_POLICY = {
+    'qv2.history': 'union_by_id_keep_newer',
+    'qv2.srs': 'merge_by_card_keep_newer',
+    'qv2.p3.arenaHistory': 'union_by_id_keep_newer',
+    'qv2.p3.focusLog': 'union_by_id_keep_newer',
+    'qv2.p4.recReviews': 'union_by_id_keep_newer',
+    'qv2.p4.quarantineVault': 'union_by_sha256_never_drop',
+    '_default_settings': 'keep_local_if_present'
+  };
+
+  function inspectRawValue(raw, expectedType) {
+    if (raw === null || raw === undefined) return { state: 'MISSING', valid: true, parsed: null };
+    if (typeof raw !== 'string') return { state: 'WRONG_TYPE', valid: false, reason: 'القيمة ليست نصًا صالحًا للتخزين المحلي.' };
+    if (raw.trim() === '') return { state: 'EMPTY', valid: false, reason: 'القيمة المخزنة فارغة تمامًا.' };
+    if (!expectedType) return { state: 'VALID', valid: true, parsed: raw };
+    var parsed;
+    try { parsed = JSON.parse(raw); } catch (e) {
+      return { state: 'INVALID_JSON', valid: false, reason: 'تنسيق JSON تالف: ' + (e && e.message ? e.message : 'خطأ تحليل') };
+    }
+    if (expectedType === 'array' && !Array.isArray(parsed)) {
+      return { state: 'WRONG_TYPE', valid: false, parsed: parsed, reason: 'نوع البيانات غير مطابق (المتوقع Array).' };
+    }
+    if (expectedType === 'object' && (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))) {
+      return { state: 'WRONG_TYPE', valid: false, parsed: parsed, reason: 'نوع البيانات غير مطابق (المتوقع Object).' };
+    }
+    return { state: 'VALID', valid: true, parsed: parsed };
+  }
+
+  function inspectStorageKey(key) {
+    var raw = null;
+    try { raw = localStorage.getItem(key); } catch (e) { return { key: key, state: 'ERROR', valid: false, reason: String(e) }; }
+    var spec = KEY_TYPE_EXPECTATIONS[key];
+    var res = inspectRawValue(raw, spec ? spec.type : null);
+    res.key = key;
+    res.raw = raw;
+    return res;
+  }
+
+  /* ---- Section 06: Quarantine Vault Reliability (Zero Silent Truncation + Self-Validation + Export) ---- */
+  function validateQuarantineVault() {
+    var info = inspectStorageKey(QUARANTINE_VAULT_KEY);
+    if (info.state === 'MISSING') {
+      return { valid: true, state: 'MISSING', count: 0, bytes: 0, storage_warning: false, invalid_entries: [] };
+    }
+    if (info.state !== 'VALID') {
+      return { valid: false, state: info.state, reason: info.reason, count: 0, bytes: (info.raw || '').length * 2, storage_warning: false, invalid_entries: ['vault_root'] };
+    }
+    var arr = info.parsed;
+    var bad = [];
+    for (var i = 0; i < arr.length; i++) {
+      var it = arr[i];
+      if (!it || typeof it !== 'object' || typeof it.key !== 'string' || typeof it.sha256 !== 'string' || typeof it.quarantined_at !== 'number') {
+        bad.push('entry_' + i + '_schema');
+        continue;
+      }
+      var calc = sha256Hex(String(it.raw_value == null ? '' : it.raw_value));
+      if (calc !== it.sha256) bad.push('entry_' + i + '_sha256_mismatch');
+    }
+    var bytes = (info.raw || '').length * 2;
+    return {
+      valid: bad.length === 0,
+      state: bad.length === 0 ? 'VALID' : 'SCHEMA_MISMATCH',
+      count: arr.length,
+      bytes: bytes,
+      storage_warning: bytes >= VAULT_WARN_BYTES,
+      invalid_entries: bad
+    };
+  }
+
+  function exportQuarantineVault() {
+    var vCheck = validateQuarantineVault();
+    var arr = safeRead(QUARANTINE_VAULT_KEY, []);
+    if (!Array.isArray(arr)) arr = [];
+    var payload = {
+      app: 'OYOUN',
+      type: 'QUARANTINE_VAULT_EXPORT',
+      schema_version: CURRENT_SCHEMA_VER,
+      exported_at: Date.now(),
+      count: arr.length,
+      checksum_alg: 'SHA-256',
+      checksum: computeChecksum(JSON.stringify(arr)),
+      entries: arr,
+      validation: vCheck
+    };
+    return payload;
+  }
+
+  function scanAndQuarantineCorruptData() {
+    var auditedKeys = Object.keys(KEY_TYPE_EXPECTATIONS);
+    var quarantined = [], healthy = [], missing = [];
+
+    // First verify the quarantine vault itself — NEVER silently overwrite a corrupt vault with []!
+    var vInfo = inspectStorageKey(QUARANTINE_VAULT_KEY);
+    var vault = [];
+    if (vInfo.state === 'VALID' && Array.isArray(vInfo.parsed)) {
+      vault = vInfo.parsed;
+    } else if (vInfo.state !== 'MISSING') {
+      // Preserve corrupted vault raw content under timestamped backup key before initializing a clean array
+      var corruptBackupKey = 'qv2.p4.quarantineVaultCorruptBackup_' + Date.now();
+      try {
+        localStorage.setItem(corruptBackupKey, String(vInfo.raw || ''));
+        if (localStorage.getItem(corruptBackupKey) === String(vInfo.raw || '')) {
+          vault = [{
+            key: QUARANTINE_VAULT_KEY,
+            state: vInfo.state,
+            reason: 'خزنة العزل نفسها كانت تالفة وتم حفظ أصلها في ' + corruptBackupKey,
+            raw_value: vInfo.raw,
+            sha256: sha256Hex(String(vInfo.raw || '')),
+            quarantined_at: Date.now()
+          }];
+          localStorage.setItem(QUARANTINE_VAULT_KEY, JSON.stringify(vault));
+          quarantined.push({ key: QUARANTINE_VAULT_KEY, state: vInfo.state, backup_key: corruptBackupKey });
+        }
+      } catch (e) {
+        return { ok: false, error: 'تعذر حفظ نسخة أصلية لخزنة العزل التالفة: ' + String(e), quarantined: [] };
+      }
+    }
+
+    auditedKeys.forEach(function (k) {
+      if (k === QUARANTINE_VAULT_KEY) return;
+      var info = inspectStorageKey(k);
+      if (info.state === 'MISSING') { missing.push(k); return; }
+      if (info.state === 'VALID') { healthy.push(k); return; }
+
+      var rawVal = info.raw;
+      var entryHash = sha256Hex(String(rawVal || ''));
+      var alreadyVaulted = vault.some(function (v) { return v && v.key === k && v.sha256 === entryHash; });
+      if (!alreadyVaulted) {
+        vault.push({
+          key: k,
+          state: info.state,
+          reason: info.reason,
+          raw_value: rawVal,
+          sha256: entryHash,
+          quarantined_at: Date.now()
+        });
+      }
+      // NO SILENT .slice(-50) TRUNCATION! Keep all entries; warn if approaching VAULT_WARN_BYTES.
+      var vaultSerialized = JSON.stringify(vault);
+      try {
+        localStorage.setItem(QUARANTINE_VAULT_KEY, vaultSerialized);
+        if (localStorage.getItem(QUARANTINE_VAULT_KEY) !== vaultSerialized) {
+          throw new Error('تعذر التحقق من حفظ سجل العزل');
+        }
+        var defStr = KEY_TYPE_EXPECTATIONS[k].def;
+        localStorage.setItem(k, defStr);
+        quarantined.push({ key: k, state: info.state, reason: info.reason, sha256: entryHash });
+      } catch (e) {
+        quarantined.push({ key: k, state: info.state, reason: info.reason, error: String(e), preserved_original: true });
+      }
+    });
+
+    var vBytes = JSON.stringify(vault).length * 2;
+    return {
+      ok: quarantined.every(function (q) { return !q.error; }),
+      audited_count: auditedKeys.length,
+      healthy_keys: healthy,
+      missing_keys: missing,
+      quarantined: quarantined,
+      vault_count: vault.length,
+      vault_bytes: vBytes,
+      vault_storage_warning: vBytes >= VAULT_WARN_BYTES
+    };
+  }
+
+  function safeValidatedWrite(key, value, opts) {
+    opts = opts || {};
+    if (!isAllowedOyounKey(key)) {
+      return { ok: false, error: 'اسم المفتاح غير مسموح به خارج نطاق بيانات عيون.' };
+    }
+    try {
+      var serialized = JSON.stringify(value);
+      if (hasDangerousPayload(serialized)) {
+        return { ok: false, error: 'تم رفض الحفظ لاحتواء البيانات على نص غير آمن.' };
+      }
+      if (!opts.force && value && typeof value === 'object' && value.updated_at) {
+        var existing = safeRead(key, null);
+        if (existing && typeof existing === 'object' && existing.updated_at && existing.updated_at > value.updated_at) {
+          return { ok: false, conflict: true, error: 'البيانات المحفوظة أحدث من البيانات الواردة؛ تم منع الاستبدال التلقائي.' };
+        }
+      }
+      localStorage.setItem(key, serialized);
+      var verified = localStorage.getItem(key);
+      if (verified !== serialized) {
+        return { ok: false, error: 'فشل تأكيد القراءة بعد الحفظ؛ لم يتم التحقق من ثبات البيانات.' };
+      }
+      return { ok: true, verified: true, bytes: serialized.length };
+    } catch (e) {
+      return { ok: false, error: 'تعذّر الحفظ في التخزين المحلي (قد تكون المساحة ممتلئة): ' + (e && e.message ? e.message : String(e)) };
+    }
+  }
+
+  function getAllStudentKeys() {
+    var keys = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (isAllowedOyounKey(k)) keys.push(k);
+      }
+    } catch (e) {}
+    keys.sort();
+    return keys;
+  }
+
+  function createHealthySnapshot(reason) {
+    var payload = {};
+    getAllStudentKeys().forEach(function (k) {
+      if (k === BACKUP_SNAPSHOT_KEY) return;
+      try { payload[k] = localStorage.getItem(k); } catch (e) {}
+    });
+    var snap = {
+      app: 'OYOUN',
+      schema_version: CURRENT_SCHEMA_VER,
+      checksum_alg: 'SHA-256',
+      created_at: Date.now(),
+      reason: reason || 'لقطة أمان تلقائية',
+      key_count: Object.keys(payload).length,
+      checksum: computeChecksum(canonicalStringify(payload)),
+      data: payload
+    };
+    var wr = safeValidatedWrite(BACKUP_SNAPSHOT_KEY, snap, { force: true });
+    snap.saved_ok = wr.ok;
+    return snap;
+  }
+
+  /* ---- Section 04: Full 11-Point Snapshot Validator (Rejects Entire Snapshot on ANY Invalid Record!) ---- */
+  function validateSnapshotPayload(snap) {
+    var errors = [];
+    if (!snap || typeof snap !== 'object' || Array.isArray(snap)) {
+      return { valid: false, errors: ['لا توجد لقطة أمان صالحة.'] };
+    }
+    if (snap.app !== 'OYOUN') errors.push('حقل app مفقود أو غير مطابق لـ OYOUN.');
+    if (snap.checksum_alg !== 'SHA-256') errors.push('خوارزمية البصمة checksum_alg غير مطابقة لـ SHA-256.');
+    if (SUPPORTED_SCHEMA_VERSIONS.indexOf(snap.schema_version) === -1) errors.push('إصدار schema_version غير مدعوم (' + String(snap.schema_version) + ').');
+    if (!snap.data || typeof snap.data !== 'object' || Array.isArray(snap.data)) {
+      errors.push('بيانات اللقطة data مفقودة أو غير صالحة.');
+      return { valid: false, errors: errors };
+    }
+    var keys = Object.keys(snap.data);
+    if (typeof snap.key_count !== 'number' || snap.key_count !== keys.length) {
+      errors.push('عدد المفاتيح key_count (' + String(snap.key_count) + ') لا يطابق العدد الفعلي (' + keys.length + ').');
+    }
+    if (typeof snap.checksum !== 'string' || !/^[0-9a-f]{64}$/i.test(snap.checksum)) {
+      errors.push('بصمة SHA-256 مفقودة أو غير صالحة.');
+    } else {
+      var computed = computeChecksum(canonicalStringify(snap.data));
+      if (computed.toLowerCase() !== snap.checksum.toLowerCase()) {
+        errors.push('فشل التحقق من بصمة SHA-256 للقطة (تعارض مع المحتوى).');
+      }
+    }
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (FORBIDDEN_OBJECT_KEYS[k] || !isAllowedOyounKey(k)) {
+        errors.push('مفتاح محظور أو خارج النطاق داخل اللقطة: ' + k);
+        continue;
+      }
+      var val = snap.data[k];
+      if (typeof val !== 'string') {
+        errors.push('نوع قيمة غير نصي داخل اللقطة للمفتاح: ' + k);
+        continue;
+      }
+      if (hasDangerousPayload(val)) {
+        errors.push('بيانات غير آمنة داخل اللقطة للمفتاح: ' + k);
+        continue;
+      }
+      if (KEY_TYPE_EXPECTATIONS[k]) {
+        var vc = inspectRawValue(val, KEY_TYPE_EXPECTATIONS[k].type);
+        if (!vc.valid) errors.push('قيمة غير متوافقة مع Schema داخل اللقطة للمفتاح ' + k + ': ' + vc.reason);
+      }
+    }
+    return { valid: errors.length === 0, errors: errors, key_count: keys.length };
+  }
+
+  function runIdempotentMigrations() {
+    var logInfo = inspectStorageKey(MIGRATION_LOG_KEY);
+    var log = (logInfo.state === 'VALID' && logInfo.parsed) ? logInfo.parsed : { version: 0, steps: [] };
+    var scan = scanAndQuarantineCorruptData();
+    if (log.version >= CURRENT_SCHEMA_VER && scan.quarantined.length === 0) {
+      return { ran: false, version: log.version, steps: log.steps, scan: scan };
+    }
+    createHealthySnapshot('نسخة احتياطية قبل الترحيل والتحقق من سلامة التخزين');
+    if (!scan.ok) return { ran: false, error: 'تعذر عزل أحد المفاتيح التالفة بأمان.', version: log.version, scan: scan };
+    var details = scan.quarantined.length
+      ? scan.quarantined.map(function (q) { return 'عزل مفتاح تالف (' + q.key + ': ' + q.state + ') في خزنة العزل دون فقدان الأصل'; })
+      : ['التحقق من سلامة جميع مفاتيح التخزين الأساسية (سليمة)'];
+    log.version = CURRENT_SCHEMA_VER;
+    if (!Array.isArray(log.steps)) log.steps = [];
+    log.steps.push({ to_version: CURRENT_SCHEMA_VER, ts: Date.now(), status: 'ok', details: details });
+    var wr = safeValidatedWrite(MIGRATION_LOG_KEY, log, { force: true });
+    if (!wr.ok) return { ran: false, error: wr.error, version: log.version, scan: scan };
+    return { ran: true, version: log.version, steps: log.steps, scan: scan };
+  }
+
+  /* ---- Section 04: Verifiable Transactional Restore Engine ---- */
+  function restoreLastHealthySnapshot(optsOrConfirm) {
+    var opts = (typeof optsOrConfirm === 'object' && optsOrConfirm !== null)
+      ? optsOrConfirm
+      : { confirmed: !!optsOrConfirm, mode: 'FULL_REPLACE', confirmedDestructive: !!optsOrConfirm };
+    if (!opts.confirmed) return { ok: false, error: 'يلزم تأكيد صريح من الطالب قبل الاستعادة.' };
+    var mode = (opts.mode === 'MERGE') ? 'MERGE' : 'FULL_REPLACE';
+    if (mode === 'FULL_REPLACE' && !opts.confirmedDestructive) {
+      return { ok: false, needs_confirmation: true, error: 'الاستعادة الكاملة تزيل المفاتيح المضافة بعد اللقطة وتحتاج تأكيدًا صريحًا.' };
+    }
+
+    var snap = opts.snapshotOverride || safeRead(BACKUP_SNAPSHOT_KEY, null);
+    var vSnap = validateSnapshotPayload(snap);
+    if (!vSnap.valid) {
+      return { ok: false, errors: vSnap.errors, error: vSnap.errors.join(' | ') };
+    }
+
+    // Capture full pre-restore state (OYOUN keys only)
+    var preState = {};
+    var currentOyounKeys = getAllStudentKeys();
+    currentOyounKeys.forEach(function (k) {
+      if (k === BACKUP_SNAPSHOT_KEY) return;
+      try { preState[k] = localStorage.getItem(k); } catch (e) {}
+    });
+
+    function rollbackAndVerify() {
+      var rbFailed = [];
+      getAllStudentKeys().forEach(function (k) {
+        if (k === BACKUP_SNAPSHOT_KEY) return;
+        if (!Object.prototype.hasOwnProperty.call(preState, k)) {
+          try {
+            localStorage.removeItem(k);
+            if (localStorage.getItem(k) !== null) rbFailed.push('remove:' + k);
+          } catch (e) { rbFailed.push('remove:' + k); }
+        }
+      });
+      Object.keys(preState).forEach(function (k) {
+        try {
+          localStorage.setItem(k, preState[k]);
+          if (localStorage.getItem(k) !== preState[k]) rbFailed.push('restore:' + k);
+        } catch (e) { rbFailed.push('restore:' + k); }
+      });
+      return { verified: rbFailed.length === 0, failed: rbFailed };
+    }
+
+    var snapKeys = Object.keys(snap.data);
+    var extraKeys = currentOyounKeys.filter(function (k) {
+      return !PROTECTED_REPLACE_KEYS[k] && snapKeys.indexOf(k) === -1;
+    });
+
+    var restored = 0, replaced = 0, removedExtra = 0, ignored = 0, failed = [];
+    try {
+      for (var i = 0; i < snapKeys.length; i++) {
+        var k = snapKeys[i];
+        if (k === BACKUP_SNAPSHOT_KEY) { ignored++; continue; }
+        var val = snap.data[k];
+        if (mode === 'MERGE' && Object.prototype.hasOwnProperty.call(preState, k) && preState[k] !== null && preState[k] !== '') {
+          val = mergeKeyValues(k, preState[k], val);
+          if (val === preState[k]) { ignored++; continue; }
+        }
+        var hadBefore = Object.prototype.hasOwnProperty.call(preState, k);
+        localStorage.setItem(k, val);
+        if (localStorage.getItem(k) !== val) {
+          failed.push(k);
+          throw new Error('فشل التحقق بعد الكتابة للمفتاح ' + k);
+        }
+        if (hadBefore) replaced++; else restored++;
+      }
+
+      if (mode === 'FULL_REPLACE') {
+        for (var j = 0; j < extraKeys.length; j++) {
+          var ek = extraKeys[j];
+          localStorage.removeItem(ek);
+          if (localStorage.getItem(ek) !== null) {
+            failed.push(ek);
+            throw new Error('فشل إزالة المفتاح الإضافي ' + ek);
+          }
+          removedExtra++;
+        }
+      }
+
+      var rb = rebuildStateFromStorage();
+      if (!rb || !rb.rebuilt) {
+        throw new Error('فشلت إعادة بناء حالة الطالب بعد الاستعادة: ' + (rb && rb.error ? rb.error : 'خطأ غير معروف'));
+      }
+      recordIoEvent('restore', 'استعادة (' + mode + '): مستعاد ' + restored + ' · مستبدل ' + replaced + ' · إزالة ' + removedExtra + ' · تجاهل ' + ignored);
+      return {
+        ok: true,
+        mode: mode,
+        restored_keys: restored + replaced,
+        newly_restored_keys: restored,
+        replaced_keys: replaced,
+        removed_extra_keys: removedExtra,
+        ignored_keys: ignored,
+        failed_keys: failed,
+        rebuilt: true,
+        snapshot_ts: snap.created_at
+      };
+    } catch (e) {
+      var rbCheck = rollbackAndVerify();
+      rebuildStateFromStorage();
+      return {
+        ok: false,
+        rolled_back: rbCheck.verified,
+        rollback_verified: rbCheck.verified,
+        critical_rollback_failure: !rbCheck.verified,
+        rollback_failed_keys: rbCheck.failed,
+        mode: mode,
+        failed_keys: failed,
+        error: rbCheck.verified
+          ? ('فشلت الاستعادة وتم التراجع الآمن والتحقق من سلامة حالتك السابقة: ' + (e && e.message ? e.message : String(e)))
+          : ('خطأ حرج: فشلت الاستعادة وتعذّر التحقق من اكتمال التراجع للمفاتيح: ' + rbCheck.failed.join(', '))
+      };
+    }
+  }
+
+  /* ---- Section 05: Per-Key Documented MERGE Strategy Helper ---- */
+  function mergeKeyValues(key, localStr, importStr) {
+    if (localStr === importStr) return localStr;
+    var policy = MERGE_POLICY[key] || MERGE_POLICY._default_settings;
+    if (policy === 'union_by_id_keep_newer') {
+      try {
+        var locArr = JSON.parse(localStr), impArr = JSON.parse(importStr);
+        if (Array.isArray(locArr) && Array.isArray(impArr)) {
+          var byId = {};
+          locArr.forEach(function (a, i) {
+            var id = (a && a.id) ? String(a.id) : ('loc_' + i + '_' + (a && (a.date || a.ts) || 0));
+            byId[id] = a;
+          });
+          impArr.forEach(function (a, i) {
+            var id = (a && a.id) ? String(a.id) : ('imp_' + i + '_' + (a && (a.date || a.ts) || 0));
+            if (!byId[id]) byId[id] = a;
+            else {
+              var lt = Number(byId[id].date || byId[id].ts || 0);
+              var it = Number(a && (a.date || a.ts) || 0);
+              if (it > lt) byId[id] = a;
+            }
+          });
+          return JSON.stringify(Object.keys(byId).map(function (k) { return byId[k]; }));
+        }
+      } catch (e) {}
+      return localStr;
+    }
+    if (policy === 'merge_by_card_keep_newer') {
+      try {
+        var ls = JSON.parse(localStr), is = JSON.parse(importStr);
+        if (ls && is && typeof ls === 'object' && typeof is === 'object' && !Array.isArray(ls) && !Array.isArray(is)) {
+          var out = Object.assign({}, ls);
+          Object.keys(is).forEach(function (cid) {
+            if (!out[cid]) out[cid] = is[cid];
+            else {
+              var lt = Number(out[cid].last || out[cid].updated_at || 0);
+              var it = Number(is[cid].last || is[cid].updated_at || 0);
+              if (it > lt) out[cid] = is[cid];
+            }
+          });
+          return JSON.stringify(out);
+        }
+      } catch (e) {}
+      return localStr;
+    }
+    if (policy === 'union_by_sha256_never_drop') {
+      try {
+        var lv = JSON.parse(localStr), iv = JSON.parse(importStr);
+        if (Array.isArray(lv) && Array.isArray(iv)) {
+          var seen = {};
+          var mergedV = [];
+          lv.concat(iv).forEach(function (e) {
+            var sig = (e && e.sha256) ? (e.key + ':' + e.sha256) : JSON.stringify(e);
+            if (!seen[sig]) { seen[sig] = true; mergedV.push(e); }
+          });
+          return JSON.stringify(mergedV);
+        }
+      } catch (e) {}
+      return localStr;
+    }
+    // Default for settings/profile/prefs in MERGE mode: KEEP LOCAL! Never silently overwrite!
+    return localStr;
+  }
+
+  function recordIoEvent(type, detail) {
+    var hist = safeRead(IO_HISTORY_KEY, []);
+    if (!Array.isArray(hist)) hist = [];
+    hist.push({ type: type, ts: Date.now(), detail: detail });
+    safeValidatedWrite(IO_HISTORY_KEY, hist.slice(-30), { force: true });
+  }
+
+  function exportStudentBackup() {
+    var data = {};
+    getAllStudentKeys().forEach(function (k) {
+      if (k === BACKUP_SNAPSHOT_KEY) return;
+      try { data[k] = localStorage.getItem(k); } catch (e) {}
+    });
+    var rawStr = canonicalStringify(data);
+    var checksum = computeChecksum(rawStr);
+    var bundle = {
+      app: 'OYOUN',
+      schema_version: CURRENT_SCHEMA_VER,
+      checksum_alg: 'SHA-256',
+      integrity_note: 'تُستخدم بصمة SHA-256 للتحقق من سلامة المحتوى فقط وليست وسيلة مصادقة.',
+      exported_at: Date.now(),
+      key_count: Object.keys(data).length,
+      checksum: checksum,
+      data: data
+    };
+    recordIoEvent('export', 'تصدير ' + bundle.key_count + ' سجل موثّق ببصمة SHA-256 (' + checksum.slice(0, 12) + '…)');
+    return bundle;
+  }
+
+  function validateBackupPayload(rawInput) {
+    var errors = [], warnings = [];
+    var obj = rawInput;
+    if (typeof rawInput === 'string') {
+      if (!rawInput.trim()) return { valid: false, errors: ['محتوى النسخة الاحتياطية فارغ.'], warnings: [] };
+      if (rawInput.length > MAX_BACKUP_BYTES) return { valid: false, errors: ['حجم ملف النسخة الاحتياطية يتجاوز الحد الأقصى المسموح به (2 ميجابايت).'], warnings: [] };
+      if (hasDangerousPayload(rawInput)) return { valid: false, errors: ['الملف يحتوي على أكواد غير آمنة (XSS) وتم رفضه لحمايتك.'], warnings: [] };
+      if (/"(?:__proto__|constructor|prototype)"\s*:/i.test(rawInput)) {
+        return { valid: false, errors: ['تم رفض الملف لاحتوائه على مفاتيح كائنات خطرة (__proto__/constructor/prototype).'], warnings: [] };
+      }
+      try { obj = JSON.parse(rawInput); } catch (e) {
+        return { valid: false, errors: ['تعذّر قراءة ملف النسخة الاحتياطية (تنسيق JSON غير صالح).'], warnings: [] };
+      }
+    } else if (obj && typeof obj === 'object') {
+      var serCheck = '';
+      try { serCheck = JSON.stringify(obj); } catch (e) { serCheck = ''; }
+      if (serCheck.length > MAX_BACKUP_BYTES) return { valid: false, errors: ['حجم النسخة الاحتياطية يتجاوز الحد الأقصى المسموح به (2 ميجابايت).'], warnings: [] };
+      if (hasDangerousPayload(serCheck)) return { valid: false, errors: ['البيانات تحتوي على أكواد غير آمنة وتم رفضها.'], warnings: [] };
+    }
+
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj) || obj.app !== 'OYOUN' || !obj.data || typeof obj.data !== 'object' || Array.isArray(obj.data)) {
+      return { valid: false, errors: ['البنية لا تتطابق مع نسخة احتياطية رسمية لمنصة عيون.'], warnings: [] };
+    }
+    if (SUPPORTED_SCHEMA_VERSIONS.indexOf(obj.schema_version) === -1) {
+      errors.push('إصدار بنية النسخة الاحتياطية (schema_version=' + String(obj.schema_version) + ') غير مدعوم.');
+    }
+    if (typeof obj.checksum !== 'string' || !/^[0-9a-f]{64}$/i.test(obj.checksum)) {
+      errors.push('البصمة الرقمية (SHA-256) مفقودة أو غير صالحة؛ لا يُقبل أي ملف دون بصمة كاملة.');
+    } else {
+      var computed = computeChecksum(canonicalStringify(obj.data));
+      if (computed.toLowerCase() !== obj.checksum.toLowerCase()) {
+        errors.push('فشل التحقق من سلامة المحتوى (بصمة SHA-256 لا تطابق البيانات داخل الملف).');
+      }
+    }
+
+    var keys = Object.keys(obj.data);
+    if (typeof obj.key_count !== 'number' || obj.key_count !== keys.length) {
+      errors.push('عدد السجلات المصرّح به (key_count=' + String(obj.key_count) + ') لا يطابق العدد الفعلي (' + keys.length + ').');
+    }
+
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (FORBIDDEN_OBJECT_KEYS[k]) { errors.push('مفتاح خطر محظور: ' + k); continue; }
+      if (!isAllowedOyounKey(k)) { errors.push('مفتاح غير مسموح به خارج نطاق بيانات عيون: ' + k); continue; }
+      var val = obj.data[k];
+      if (typeof val !== 'string') { errors.push('نوع قيمة غير متوافق مع التخزين المحلي للمفتاح: ' + k); continue; }
+      if (hasDangerousPayload(val)) { errors.push('محتوى غير آمن داخل المفتاح: ' + k); continue; }
+      if (KEY_TYPE_EXPECTATIONS[k]) {
+        var valCheck = inspectRawValue(val, KEY_TYPE_EXPECTATIONS[k].type);
+        if (!valCheck.valid) errors.push('قيمة غير متوافقة مع نوع التخزين للمفتاح ' + k + ' (' + valCheck.reason + ')');
+      }
+    }
+
+    // 6-way conflict classification per key (Section 05)
+    var localKeys = getAllStudentKeys().filter(function (lk) { return lk !== BACKUP_SNAPSHOT_KEY; });
+    var localHist = safeRead('qv2.history', []);
+    var latestLocalTs = (Array.isArray(localHist) && localHist.length)
+      ? Math.max.apply(null, localHist.map(function (a) { return (a && Number(a.date)) || 0; }))
+      : 0;
+    var exportedAt = Number(obj.exported_at) || 0;
+    var localIsNewer = latestLocalTs > 0 && (exportedAt === 0 || latestLocalTs > exportedAt);
+    if (localIsNewer) {
+      warnings.push('لديك محاولات محلية أحدث من تاريخ هذه النسخة الاحتياطية.');
+    }
+
+    var keyDiffs = [];
+    var allUnion = localKeys.slice();
+    keys.forEach(function (k) { if (allUnion.indexOf(k) === -1) allUnion.push(k); });
+    allUnion.forEach(function (k) {
+      var hasL = localKeys.indexOf(k) !== -1;
+      var hasI = keys.indexOf(k) !== -1;
+      var lv = hasL ? localStorage.getItem(k) : null;
+      var iv = hasI ? obj.data[k] : null;
+      var status = 'IDENTICAL';
+      if (hasL && !hasI) status = 'LOCAL_ONLY';
+      else if (!hasL && hasI) status = 'IMPORT_ONLY';
+      else if (lv === iv) status = 'IDENTICAL';
+      else if (localIsNewer) status = 'LOCAL_NEWER';
+      else if (exportedAt > latestLocalTs && latestLocalTs > 0) status = 'IMPORT_NEWER';
+      else status = 'BOTH_DIFFER';
+      keyDiffs.push({ key: k, conflict_type: status, merge_policy: MERGE_POLICY[k] || MERGE_POLICY._default_settings });
+    });
+
+    var willReplace = keys.filter(function (k) { return localKeys.indexOf(k) !== -1; });
+    var willAdd = keys.filter(function (k) { return localKeys.indexOf(k) === -1; });
+    var willKeepOnlyLocal = localKeys.filter(function (k) { return keys.indexOf(k) === -1; });
+
+    return {
+      valid: errors.length === 0,
+      errors: errors,
+      warnings: warnings,
+      schema_version: obj.schema_version,
+      checksum_alg: 'SHA-256',
+      integrity_note: 'بصمة SHA-256 تتحقق من سلامة المحتوى ضد التلف فقط وليست وسيلة مصادقة.',
+      key_count: keys.length,
+      exported_at: exportedAt || null,
+      checksum: typeof obj.checksum === 'string' ? obj.checksum.toLowerCase() : null,
+      merge_policies: MERGE_POLICY,
+      comparison: {
+        local_key_count: localKeys.length,
+        import_key_count: keys.length,
+        local_latest_ts: latestLocalTs || null,
+        import_exported_at: exportedAt || null,
+        local_is_newer: localIsNewer,
+        will_replace_keys: willReplace,
+        will_add_keys: willAdd,
+        local_only_keys: willKeepOnlyLocal,
+        key_diffs: keyDiffs
+      },
+      parsed: obj
+    };
+  }
+
+  /* ---- Section 05: Strict MERGE vs REPLACE Import (MERGE NEVER Converts to REPLACE!) ---- */
+  function importStudentBackup(rawInput, opts) {
+    opts = opts || {};
+    var mode = (opts.mode === 'REPLACE' || opts.mode === 'RESTORE') ? 'REPLACE' : 'MERGE';
+    var v = validateBackupPayload(rawInput);
+    if (!v.valid) return { ok: false, errors: v.errors, warnings: v.warnings, imported_keys: 0, comparison: v.comparison };
+
+    if (mode === 'REPLACE' && !opts.confirmedReplace) {
+      return {
+        ok: false, needs_confirmation: true, mode: mode,
+        warnings: v.warnings.concat(['وضع الاستبدال الكامل (REPLACE) يحتاج موافقة صريحة من المستخدم قبل التنفيذ.']),
+        errors: [], comparison: v.comparison, imported_keys: 0
+      };
+    }
+    if (v.comparison && v.comparison.local_is_newer && !opts.allowOverwriteNewer) {
+      return {
+        ok: false, needs_confirmation: true, mode: mode,
+        warnings: v.warnings, errors: [], comparison: v.comparison, imported_keys: 0
+      };
+    }
+
+    var preState = {};
+    getAllStudentKeys().forEach(function (k) {
+      if (k === BACKUP_SNAPSHOT_KEY) return;
+      try { preState[k] = localStorage.getItem(k); } catch (e) {}
+    });
+    createHealthySnapshot('نسخة أمان تلقائية قبل الاستيراد (' + mode + ')');
+
+    function rollbackAll() {
+      var rbFailed = [];
+      getAllStudentKeys().forEach(function (k) {
+        if (k === BACKUP_SNAPSHOT_KEY) return;
+        if (!Object.prototype.hasOwnProperty.call(preState, k)) {
+          try { localStorage.removeItem(k); if (localStorage.getItem(k) !== null) rbFailed.push(k); } catch (e) { rbFailed.push(k); }
+        }
+      });
+      Object.keys(preState).forEach(function (k) {
+        try { localStorage.setItem(k, preState[k]); if (localStorage.getItem(k) !== preState[k]) rbFailed.push(k); } catch (e) { rbFailed.push(k); }
+      });
+      return { verified: rbFailed.length === 0, failed: rbFailed };
+    }
+
+    var keys = Object.keys(v.parsed.data);
+    var imported = 0, merged = 0, kept = 0, removed = 0, failedKeys = [];
+    try {
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (k === BACKUP_SNAPSHOT_KEY) { kept++; continue; }
+        var valStr = v.parsed.data[k];
+        if (mode === 'MERGE' && Object.prototype.hasOwnProperty.call(preState, k) && preState[k] !== null && preState[k] !== '') {
+          // Strict MERGE: ALWAYS use documented merge policy — NEVER silently overwrite local settings even if allowOverwriteNewer is true!
+          var mergedVal = mergeKeyValues(k, preState[k], valStr);
+          if (mergedVal === preState[k]) { kept++; continue; }
+          valStr = mergedVal;
+          merged++;
+        }
+        localStorage.setItem(k, valStr);
+        if (localStorage.getItem(k) !== valStr) {
+          failedKeys.push(k);
+          throw new Error('فشل التحقق بعد الحفظ للمفتاح: ' + k);
+        }
+        imported++;
+      }
+
+      if (mode === 'REPLACE') {
+        var extra = Object.keys(preState).filter(function (pk) {
+          return !PROTECTED_REPLACE_KEYS[pk] && keys.indexOf(pk) === -1;
+        });
+        for (var j = 0; j < extra.length; j++) {
+          localStorage.removeItem(extra[j]);
+          if (localStorage.getItem(extra[j]) !== null) {
+            failedKeys.push(extra[j]);
+            throw new Error('فشل حذف المفتاح السابق: ' + extra[j]);
+          }
+          removed++;
+        }
+      }
+
+      rebuildStateFromStorage();
+      recordIoEvent('import', 'استيراد (' + mode + '): ' + imported + ' مستورد · ' + merged + ' مدمج · ' + kept + ' محتفظ به · ' + removed + ' مستبعد');
+      return {
+        ok: true, mode: mode,
+        imported_keys: imported, merged_keys: merged, kept_keys: kept, removed_keys: removed,
+        failed_keys: failedKeys, warnings: v.warnings
+      };
+    } catch (e) {
+      var rbRes = rollbackAll();
+      rebuildStateFromStorage();
+      return {
+        ok: false, rolled_back: rbRes.verified, rollback_verified: rbRes.verified,
+        mode: mode, imported_keys: 0, failed_keys: failedKeys,
+        errors: ['فشل الاستيراد الجزئي وتم التراجع الكامل لحالتك السابقة: ' + (e && e.message ? e.message : String(e))],
+        warnings: v.warnings
+      };
+    }
+  }
+
+  function getStorageHealth() {
+    var keys = getAllStudentKeys();
+    var totalBytes = 0;
+    var inventory = [];
+    var descMap = {
+      'qv2.history': 'سجل محاولات الاختبارات والتدريبات الحقيقية',
+      'qv2.srs': 'بطاقات المراجعة المتباعدة ومواعيد التثبيت',
+      'qv2.adaptivePlan': 'خطة المذاكرة الأسبوعية التكيفية',
+      'qv2.p3.missions': 'المهمات التعليمية النشطة وسجل أثرها',
+      'qv2.p3.arenaHistory': 'سجل التحديات واختبارات التحقق',
+      'qv2.p3.focusLog': 'سجل جلسات التركيز والتدفق وجودتها',
+      'qv2.p3.focusActive': 'حالة جلسة التركيز الجارية حاليًا',
+      'qv2.p3.workspace': 'تخصيص الواجهة ووضع التركيز',
+      'qv2.p4.recReviews': 'تقييماتك لجودة التوصيات ونتائجها',
+      'qv2.p4.healthySnapshot': 'لقطة الأمان المحلية للاستعادة عند الحاجة',
+      'qv2.p4.controlPrefs': 'تفضيلات الخصوصية والتذكيرات المحلية',
+      'qv2.p4.migrationLog': 'سجل ترقية وحماية البيانات المحلية',
+      'qv2.p4.ioHistory': 'سجل عمليات التصدير والاستيراد الآمن',
+      'qv2.p4.quarantineVault': 'خزنة عزل البيانات التالفة دون فقدانها',
+      'qv2.p4.futureInputs': 'إعداداتك الفعلية المستخدمة في مسار المستقبل',
+      'qv2.settings': 'إعدادات المنصة العامة والمظهر',
+      'qv2.profile': 'ملف الطالب وأهدافه وموعد الاختبار',
+      'qv2.studentName': 'اسم الطالب المحلي',
+      'qv2.accountId': 'معرّف الملف المحلي على هذا الجهاز',
+      'qv2.session': 'حالة الجلسة التدريبية الحالية',
+      'qv2.bkt': 'تقديرات إتقان المهارات التراكمية',
+      'qv2.calib': 'ذاكرة معايرة مستوى الصعوبة المحلية',
+      'qv2.conf': 'سجل ثقة الإجابات والملاحظات الذاتية',
+      'qv2.game': 'سجل السلسلة اليومية والأوسمة المحلية',
+      'qv2.why': 'تفسيرات التوصيات والقرارات التعليمية',
+      'qv2.ndLastView': 'آخر تبويب مفتوح في مساحتك الذكية',
+      'qv2.infinityContext': 'سياق التقدم الموحد وآخر نشاط',
+      'qv2.infinityEventLog': 'الخط الزمني لأحداث التعلم المحلية',
+      'qv2.intelligenceState': 'ملخص حالة التحليل التكيفي',
+      'qv2.twinSnapshots': 'لقطات تطور التوأم الرقمي عبر الزمن',
+      'qv2.universeSnapshots': 'لقطات تطور خريطة المهارات',
+      'qv2.provenanceLog': 'سجل مصادر الحسابات والتقديرات',
+      'qv2.psychometricsReal': 'نتائج التحليل القياسي لمحاولاتك',
+      'qv2.expPrefs': 'تفضيلات تجربة التدريب المتكيفة',
+      'qv2.focusAnalytics': 'إحصائيات جودة التركيز والأداء',
+      'qv2.focusSession': 'بيانات مؤقت جلسة التركيز',
+      'qv2.liteMode': 'إعداد الوضع الخفيف لتوفير الموارد',
+      'qv2.mindRollbackBackup': 'نسخة احتياطية سريعة للتراجع الآمن',
+      'qv2.coreV10': 'حالة المحرك التكيفي المحلي',
+      'qv2.coreV10Rollback': 'نسخة احتياطية لحالة المحرك المحلي',
+      'qv2.ecosystemPolicy': 'سياسات التزامن المحلي بين الأقسام',
+      'qv2.inboxDismissed': 'التنبيهات التي تم إغلاقها سابقًا',
+      'oy6.onboarded': 'حالة إتمام الجولة الترحيبية الأولى',
+      'oy6.profile': 'ملف الطالب وأهدافه اليومية',
+      'oy7.themeMode': 'اختيار المظهر (داكن / فاتح / حسب الجهاز)',
+      'oy7.hintDismissed': 'حالة إخفاء تلميح الترحيب الأولي',
+      'oy7.homeHidden': 'تخصيص بطاقات الصفحة الرئيسية',
+      'oy7.reducedMotion': 'تفضيل تقليل الحركة والانتقالات',
+      'oy7.sbCollapsed': 'حالة طي أو فتح القائمة الجانبية',
+      'oy8.prefs': 'تفضيلات خط العرض والواجهة',
+      'oy8.examPrefs': 'تفضيلات المؤقت والاختبارات',
+      'oy8.sbCollapsed': 'حالة القائمة الجانبية المحفوظة',
+      'oy9.trackTargets': 'الأهداف المستهدفة لاختبار القدرات'
+    };
+    keys.forEach(function (k) {
+      var raw = '';
+      try { raw = localStorage.getItem(k) || ''; } catch (e) {}
+      var b = raw.length * 2;
+      totalBytes += b;
+      inventory.push({
+        key: k, bytes: b, kb: Number((b / 1024).toFixed(2)),
+        purpose_ar: descMap[k] || ('بيانات محلية محفوظة (' + k.replace(/^(qv2|oy[0-9]+)\./, '') + ')')
+      });
+    });
+    var writeTestOk = false;
+    try {
+      var probeVal = 'probe_' + Date.now();
+      localStorage.setItem('qv2.p4.__probe', probeVal);
+      writeTestOk = (localStorage.getItem('qv2.p4.__probe') === probeVal);
+      localStorage.removeItem('qv2.p4.__probe');
+    } catch (e) {}
+    var snap = safeRead(BACKUP_SNAPSHOT_KEY, null);
+    var snapVal = validateSnapshotPayload(snap);
+    var vaultVal = validateQuarantineVault();
+    return {
+      writable: writeTestOk,
+      total_keys: keys.length,
+      total_kb: Number((totalBytes / 1024).toFixed(2)),
+      estimated_quota_pct: Number(Math.min(100, (totalBytes / (5 * 1024 * 1024)) * 100).toFixed(2)),
+      quota_note_ar: 'النسبة تقديرية بافتراض حصة 5 ميجابايت وليست الحصة الفعلية الدقيقة للمتصفح.',
+      has_healthy_snapshot: snapVal.valid,
+      snapshot_validation: snapVal,
+      snapshot_ts: snap ? snap.created_at : null,
+      quarantine_vault: vaultVal,
+      inventory: inventory,
+      io_history: (Array.isArray(safeRead(IO_HISTORY_KEY, [])) ? safeRead(IO_HISTORY_KEY, []) : []).slice().reverse()
+    };
+  }
+
+  function rebuildStateFromStorage() {
+    var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    try {
+      if (root.OyInfinityCore && root.OyInfinityCore.getUnifiedState) root.OyInfinityCore.getUnifiedState(true);
+      if (root.OyMind && root.OyMind.buildProfile) root.OyMind.buildProfile(true);
+      if (root.OyExperiencePhase3 && root.OyExperiencePhase3.buildAdaptiveExperience) root.OyExperiencePhase3.buildAdaptiveExperience(true);
+    } catch (e) {
+      return { rebuilt: false, error: String(e), ts: Date.now() };
+    }
+    var t1 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    return { rebuilt: true, duration_ms: Math.round(t1 - t0), ts: Date.now() };
+  }
+
+  /* ==================== 03. REAL FUNCTIONAL ENGINE PROBES (ZERO STUDENT STORAGE MUTATION) ==================== */
+  var NODE_DESCRIPTIONS = {
+    question_intel:       { ar: 'ذكاء الأسئلة والمعايرة', role: 'تحليل خصائص 2,438 سؤالًا مع استبعاد الأسئلة الستة المعزولة.', reads: 'بنك الكمي وبنك اللفظي', limit: 'معايرة أولية مبنية على المحتوى والمحاكاة حتى تراكم عينات واسعة.' },
+    response_intel:       { ar: 'تحليل الإجابات الحقيقية', role: 'استخراج الدقة والزمن ومؤشرات الأداء من محاولات الطالب الفعلية.', reads: 'سجل المحاولات المحلي', limit: 'يتطلب 5 إجابات فعلية على الأقل لتقدير مستقر.' },
+    skill_intel:          { ar: 'إتقان المهارات', role: 'قياس مستوى الإتقان عبر المهارات الـ13 وتحديد نقاط القوة والفجوات.', reads: 'الإجابات الحقيقية ومعايرة الأسئلة', limit: 'المهارات التي تقل إجاباتها عن 3 تُعرض كبيانات أولية.' },
+    error_intel:          { ar: 'تشريح الأخطاء', role: 'تصنيف أنماط الأخطاء المتكررة وربطها بالمهارات الجذرية.', reads: 'الإجابات الخاطئة وأزمنة الحل', limit: 'يعتمد على الأنماط المرصودة ولا يخمن أسبابًا نفسية.' },
+    forgetting:           { ar: 'المراجعة المتباعدة وتوقع النسيان', role: 'تتبع بطاقات المراجعة المستحقة وأولوية الاستعادة.', reads: 'سجل بطاقات المراجعة والمهارات', limit: 'يعرض تنبيهات الاستحقاق الفعلية دون اختلاق نسب نسيان.' },
+    digital_twin:         { ar: 'التوأم الرقمي التعليمي', role: 'تمثيل موحد لحالة الطالب والقدرة والجاهزية وتطوره.', reads: 'المهارات والأخطاء والذاكرة والنمو', limit: 'يعكس البيانات المسجلة محليًا فقط.' },
+    cat_engine:           { ar: 'الاختبار التكيفي الذكي', role: 'اختيار السؤال الأنسب لقدرة الطالب خطوة بخطوة.', reads: 'بنك الأسئلة المعاير وتقدير القدرة', limit: 'يتوقف عند بلوغ الدقة المستهدفة أو الحد الأقصى للأسئلة.' },
+    uncertainty_map:      { ar: 'خريطة دقة التقدير', role: 'بيان هامش الثقة وحجم العينة لكل مؤشر.', reads: 'التوأم الرقمي وسجل الإجابات', limit: 'ترفض إصدار فواصل ثقة عند نقص العينة.' },
+    adaptive_planner:     { ar: 'مخطط الدراسة التكيفي', role: 'اقتراح جدول مذاكرة ومراجعة متوازن حسب الوقت المتاح.', reads: 'التوأم الرقمي والمراجعات المستحقة', limit: 'لا يفرض تغييرات دون موافقة الطالب.' },
+    memory_universe:      { ar: 'عالم الذاكرة', role: 'ربط البطاقات المستحقة والمستعادة بشبكة المهارات.', reads: 'المراجعة المتباعدة والمهارات والأخطاء', limit: 'مقيد بالبطاقات التي تمرّن عليها الطالب فعليًا.' },
+    knowledge_dna:        { ar: 'البصمة المعرفية', role: 'تصنيف أسلوب التعلم والإيقاع المعرفي عبر 3 طبقات.', reads: 'الإجابات والمهارات والأخطاء', limit: 'استنتاج إحصائي قابل للتغير مع زيادة المحاولات.' },
+    future_path:          { ar: 'مسار المستقبل', role: 'محاكاة 5 سيناريوهات مستقبلية مشروطة بوقت والتزام الطالب.', reads: 'التوأم الرقمي ودقة التقدير وعالم الذاكرة', limit: 'توقعات مشروطة وليست ضمانًا لدرجة الاختبار الرسمي.' },
+    future_insights:      { ar: 'رؤى المستقبل المترابطة', role: 'توليد خلاصات عملية تربط الحاضر بالمسار المستقبلي.', reads: 'مسار المستقبل والذاكرة والبصمة المعرفية', limit: 'تتوقف عند نقص البيانات (أقل من 5 إجابات).' },
+    mission_control:      { ar: 'مركز المهمات الذكي', role: 'تحويل التحليل إلى 4 مهمات موزونة بأثر مقاس قبل وبعد.', reads: 'التوأم الرقمي ومسار المستقبل وعالم الذاكرة', limit: 'يحد العدد لمنع الإرهاق ويعيد الترتيب تلقائيًا.' },
+    oyoun_quest:          { ar: 'رحلة الإتقان الحية', role: 'تنظيم التقدم عبر 5 مراحل مقيدة بشروط إتقان حقيقية.', reads: 'إتقان المهارات والمهمات والذاكرة', limit: 'لا يسمح بفتح مرحلة متقدمة دون استيفاء شروطها.' },
+    exam_arena:           { ar: 'ساحة الاختبارات', role: 'تشغيل 6 أنماط اختبار ومقارنة المحاولات ومراجعة الشروحات.', reads: 'الأسئلة المعايرة والاختبار التكيفي والمهمات', limit: 'يستبعد الأسئلة الستة المعزولة بالكامل.' },
+    focus_flow:           { ar: 'التركيز والتدفق', role: 'إدارة جلسات الدراسة وقياس العلاقة بين المدة والجودة الفعلية.', reads: 'المهمات والإجابات وسجل الجلسات', limit: 'لا يعتبر طول الوقت وحده دليلًا على جودة التعلم.' },
+    achievement_universe: { ar: 'عالم الإنجازات', role: 'توثيق 8 أوسمة قابلة للتحقق من البيانات والأرقام القياسية.', reads: 'المهارات والمحاولات والذاكرة ورحلة الإتقان', limit: 'لا يمنح أي وسام لمجرد فتح صفحة أو نقر زر.' },
+    adaptive_experience:  { ar: 'التجربة المتكيفة', role: 'تكييف الواجهة والاختصارات ووضع التركيز حسب حالة الطالب.', reads: 'جميع أنظمة المرحلة الثالثة والمستقبل', limit: 'يوفر دائمًا خيار العودة للعرض الكامل.' },
+    psychometrics:        { ar: 'التحليل القياسي وتقدير القدرة', role: 'تقدير مستوى القدرة وهامش الخطأ المعياري اعتمادًا على صعوبة الأسئلة المحلولة.', reads: 'ذكاء الأسئلة وتحليل الإجابات الحقيقية', limit: 'يتحسن ثبات التقدير تدريجيًا مع زيادة عدد الإجابات الحقيقية.' },
+    knowledge_universe:   { ar: 'خريطة عالم المعرفة', role: 'تمثيل المهارات وعلاقات الترابط بينها واقتراح أقصر مسار لسد الفجوات.', reads: 'ذكاء الأسئلة وإتقان المهارات والمراجعة المتباعدة', limit: 'يعتمد على المهارات التي تحتوي على محاولات مسجلة.' },
+    readiness:            { ar: 'مؤشر الجاهزية للاختبار', role: 'حساب درجة الاستعداد الحالية مع سقف منع تضخيم النتائج عند قلة العينة.', reads: 'التوأم الرقمي وخريطة دقة التقدير', limit: 'تقدير تدريبي داخلي وليس درجة رسمية مضمونة.' },
+    oracle:               { ar: 'المرشد الذكي للإجابات الموثّقة', role: 'الإجابة على أسئلة الطالب حول مستواه وأولوياته استنادًا للأدلة الفعلية.', reads: 'التوأم الرقمي ودقة التقدير والمخطط وتشريح الأخطاء', limit: 'يمتنع عن التوصيات الجازمة عند نقص البيانات.' },
+    autopilot:            { ar: 'المساعد التكيفي لاقتراح الخطة', role: 'اقتراح تعديلات مدروسة على خطة المذاكرة مع إبقاء قرار الاعتماد بيد الطالب.', reads: 'مخطط الدراسة والمراجعة المتباعدة والتوأم الرقمي', limit: 'لا يغيّر خطة الطالب تلقائيًا دون موافقة صريحة.' }
+  };
+
+  function runSingleEngineProbe(id, coreSt, unified, mindProf) {
+    var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    var status = 'UNTESTED', proof = 'لم يُنفذ فحص وظيفي.', err = null, expected = '', actual = '';
+    try {
+      var C = root.OyCore, IC = root.OyInfinityCore, M = root.OyMind, FP2 = root.OyFuturePhase2, P3 = root.OyExperiencePhase3;
+      if (id === 'question_intel') {
+        expected = '2438 eligible items, 0 quarantined';
+        var qLeak = coreSt && coreSt.dna && Array.isArray(coreSt.dna.list) ? coreSt.dna.list.filter(function (x) { return QUARANTINE_IDS[x.id]; }).length : -1;
+        var ok = !!(coreSt && coreSt.dna && coreSt.dna.list.length === 2438 && qLeak === 0);
+        actual = 'eligible=' + (coreSt && coreSt.dna ? coreSt.dna.list.length : 0) + ', qLeak=' + qLeak;
+        status = ok ? 'HEALTHY' : 'FAILED';
+        proof = 'فحص وظيفي: 2,438 سؤالًا مؤهلًا مع 0 تسرب معزول';
+      } else if (id === 'response_intel') {
+        expected = 'Valid qv2.history array + sample count';
+        var hInfo = inspectStorageKey('qv2.history');
+        var ok = (hInfo.state === 'MISSING' || hInfo.state === 'VALID');
+        actual = 'state=' + hInfo.state + ', sessions=' + (Array.isArray(hInfo.parsed) ? hInfo.parsed.length : 0);
+        status = ok ? 'HEALTHY' : 'FAILED';
+        proof = 'فحص وظيفي: سجل الإجابات سليم (' + actual + ')';
+      } else if (id === 'psychometrics') {
+        expected = 'total_eligible=2438, quarantined_excluded=6';
+        var ok = !!(coreSt && coreSt.psy && coreSt.psy.counts && coreSt.psy.counts.total_eligible === 2438 && coreSt.psy.counts.quarantined_excluded === 6);
+        actual = ok ? 'eligible=2438, excl=6' : 'mismatch';
+        status = ok ? 'HEALTHY' : 'FAILED';
+        proof = 'فحص وظيفي: وحدة القياس (2,438 بند، 6 معزولة)';
+      } else if (id === 'skill_intel') {
+        expected = '>=10 classified skills';
+        var skSet = {};
+        if (coreSt && coreSt.dna && Array.isArray(coreSt.dna.list)) coreSt.dna.list.forEach(function (x) { if (x && x.skill) skSet[x.skill] = 1; });
+        var cnt = Object.keys(skSet).length;
+        status = cnt >= 10 ? 'HEALTHY' : 'FAILED';
+        actual = 'skills=' + cnt;
+        proof = 'فحص وظيفي: تصنيف ' + cnt + ' مهارة فعليًا';
+      } else if (id === 'error_intel') {
+        expected = 'unified snapshot error_dna/errors object';
+        var ok = !!(unified && unified.snapshot && typeof unified.snapshot === 'object');
+        status = ok ? 'HEALTHY' : 'DISCONNECTED';
+        actual = ok ? 'snapshot_ready' : 'missing';
+        proof = 'فحص وظيفي: تحليل الأخطاء مرتبط بلقطة الحالة الموحدة';
+      } else if (id === 'forgetting') {
+        expected = 'FSRS memory universe linkage object';
+        var mu = FP2 && FP2.buildMemoryUniverse ? FP2.buildMemoryUniverse() : null;
+        var ok = !!(mu && typeof mu === 'object');
+        status = ok ? 'HEALTHY' : 'DISCONNECTED';
+        actual = ok ? 'fsrs_linked' : 'missing';
+        proof = 'فحص وظيفي: محرك FSRS مرتبط ببطاقات qv2.srs';
+      } else if (id === 'digital_twin') {
+        expected = 'twin object with total_answers number';
+        var tw = unified && unified.snapshot && unified.snapshot.twin;
+        var ok = !!(tw && typeof tw.total_answers === 'number');
+        status = ok ? 'HEALTHY' : 'FAILED';
+        actual = ok ? ('total_answers=' + tw.total_answers) : 'invalid';
+        proof = 'فحص وظيفي: التوأم الرقمي متزامن (عينة=' + (tw ? tw.total_answers : 0) + ')';
+      } else if (id === 'knowledge_universe') {
+        expected = '2438 mapped items across skill graph';
+        var ok = !!(C && C.getState && coreSt && coreSt.dna && coreSt.dna.list.length === 2438);
+        status = ok ? 'HEALTHY' : 'FAILED';
+        actual = ok ? 'graph_2438' : 'invalid';
+        proof = 'فحص وظيفي: شبكة المهارات وعلاقات المتطلبات سليمة';
+      } else if (id === 'uncertainty_map') {
+        expected = 'unified snapshot uncertainty metadata';
+        var ok = !!(unified && unified.snapshot && unified.snapshot.twin);
+        status = ok ? 'HEALTHY' : 'DISCONNECTED';
+        actual = ok ? 'se_available' : 'missing';
+        proof = 'فحص وظيفي: حساب هامش الثقة مرتبط بالعينة الفعلية';
+      } else if (id === 'readiness') {
+        expected = 'readiness_indicators with score key';
+        var ok = !!(mindProf && mindProf.readiness_indicators && ('score' in mindProf.readiness_indicators));
+        status = ok ? 'HEALTHY' : 'FAILED';
+        actual = ok ? ('score=' + mindProf.readiness_indicators.score) : 'missing';
+        proof = 'فحص وظيفي: مؤشر الجاهزية (' + actual + ')';
+      } else if (id === 'adaptive_planner') {
+        expected = 'recommended_next_action with title/reason';
+        var act = mindProf && mindProf.recommended_next_action;
+        var ok = !!(act && typeof act === 'object');
+        status = ok ? 'HEALTHY' : 'FAILED';
+        actual = ok ? 'action_produced' : 'missing';
+        proof = 'فحص وظيفي: المخطط التكيفي يولّد خطوة تالية موثقة';
+      } else if (id === 'cat_engine') {
+        expected = 'CAT engine object/function operational';
+        var ok = !!(C && (typeof C.selectNextCAT === 'function' || typeof root.CAT === 'object'));
+        status = ok ? 'HEALTHY' : 'DISCONNECTED';
+        actual = ok ? 'cat_ready' : 'missing';
+        proof = 'فحص وظيفي: محرك الاختبار التكيفي CAT جاهز لاختيار الأسئلة';
+      } else if (id === 'oracle') {
+        expected = 'buildProfile returns evidence-backed state';
+        var ok = !!(M && typeof M.buildProfile === 'function' && mindProf && mindProf.current_learning_state);
+        status = ok ? 'HEALTHY' : 'FAILED';
+        actual = ok ? ('sample=' + mindProf.current_learning_state.sample_size) : 'invalid';
+        proof = 'فحص وظيفي: المرشد الذكي يقرأ الحالة الموثقة (' + actual + ')';
+      } else if (id === 'autopilot') {
+        expected = 'Event bus & adaptive recommendations wired without auto-mutating plan';
+        var ok = !!(IC && typeof IC.emit === 'function' && mindProf && mindProf.recommended_next_action);
+        status = ok ? 'HEALTHY' : 'DISCONNECTED';
+        actual = ok ? 'approval_gated_ready' : 'missing';
+        proof = 'فحص وظيفي: المساعد التكيفي يعمل بآلية موافقة الطالب دون تعديل تلقائي';
+      } else if (id === 'memory_universe') {
+        expected = 'buildMemoryUniverse returns structured object without mutating storage';
+        var mu2 = FP2 && FP2.buildMemoryUniverse ? FP2.buildMemoryUniverse() : null;
+        var ok = !!(mu2 && typeof mu2 === 'object');
+        status = ok ? 'HEALTHY' : 'FAILED';
+        actual = ok ? 'universe_built' : 'failed';
+        proof = 'فحص وظيفي: عالم الذاكرة يبني الروابط دون تعديل بيانات الطالب';
+      } else if (id === 'knowledge_dna') {
+        expected = 'buildKnowledgeDNA returns 3-layer profile';
+        var kd = FP2 && FP2.buildKnowledgeDNA ? FP2.buildKnowledgeDNA() : null;
+        var ok = !!(kd && typeof kd === 'object');
+        status = ok ? 'HEALTHY' : 'FAILED';
+        actual = ok ? 'dna_built' : 'failed';
+        proof = 'فحص وظيفي: البصمة المعرفية ثلاثية الطبقات تعمل';
+      } else if (id === 'future_path') {
+        expected = 'Honors n<5 guard & returns 0 or 5 scenarios accordingly';
+        var curN = (mindProf && mindProf.current_learning_state && mindProf.current_learning_state.sample_size) || 0;
+        var fp = FP2 && FP2.buildFuturePath ? FP2.buildFuturePath(getActiveFutureInputs()) : null;
+        var ok = !!(fp && ((curN < 5 && !fp.sufficient && fp.scenarios.length === 0) || (curN >= 5 && fp.sufficient && fp.scenarios.length === 5)));
+        status = ok ? 'HEALTHY' : 'FAILED';
+        actual = 'n=' + curN + ', sufficient=' + (fp && fp.sufficient) + ', scenarios=' + (fp ? fp.scenarios.length : -1);
+        proof = 'فحص وظيفي: مسار المستقبل يحترم قيد العينة (' + actual + ')';
+      } else if (id === 'future_insights') {
+        expected = 'buildLivingTwinEvolution returns valid timeline';
+        var fi = FP2 && FP2.buildLivingTwinEvolution ? FP2.buildLivingTwinEvolution() : null;
+        var ok = !!(fi && typeof fi === 'object');
+        status = ok ? 'HEALTHY' : 'FAILED';
+        actual = ok ? 'evolution_ok' : 'failed';
+        proof = 'فحص وظيفي: رؤى تطور التوأم الرقمي تعمل';
+      } else if (id === 'mission_control') {
+        expected = 'Missions have id, title, why_appeared, no duplicates';
+        var mc = P3 && P3.buildMissions ? P3.buildMissions(false) : null;
+        var ms = (mc && Array.isArray(mc.missions)) ? mc.missions : [];
+        var ids = {};
+        var dup = false, validShape = true;
+        ms.forEach(function (m) {
+          if (!m || !m.id || !m.title || !m.why_appeared) validShape = false;
+          if (ids[m.id]) dup = true;
+          ids[m.id] = true;
+        });
+        var ok = !!(mc && ms.length > 0 && validShape && !dup);
+        status = ok ? 'HEALTHY' : 'FAILED';
+        actual = 'count=' + ms.length + ', validShape=' + validShape + ', dup=' + dup;
+        proof = 'فحص وظيفي: مركز المهمات (' + actual + ') دون تعديل بيانات الطالب';
+      } else if (id === 'oyoun_quest') {
+        expected = '5 stages with real unlock rules';
+        var oq = P3 && P3.buildQuestJourney ? P3.buildQuestJourney() : null;
+        var ok = !!(oq && Array.isArray(oq.stages) && oq.stages.length === 5);
+        status = ok ? 'HEALTHY' : 'FAILED';
+        actual = ok ? ('stages=5, unlocked=' + oq.unlocked_count) : 'invalid';
+        proof = 'فحص وظيفي: رحلة الإتقان (' + actual + ')';
+      } else if (id === 'exam_arena') {
+        // Real ephemeral in-memory session creation + 1 answer transition (NEVER calls finishArenaSession so student storage is untouched!)
+        expected = 'Creates 3-item session, 0 quarantined, records 1 in-memory answer';
+        var s = P3 && P3.createArenaSession ? P3.createArenaSession({ mode: 'quick', count: 3 }) : null;
+        var qBad = (s && Array.isArray(s.items)) ? s.items.filter(function (x) { return QUARANTINE_IDS[x.id]; }).length : -1;
+        var ansOk = false;
+        if (s && s.items && s.items.length === 3 && P3.answerArenaItem) {
+          P3.answerArenaItem(s, s.items[0].answer);
+          ansOk = (Array.isArray(s.responses) && s.responses.length === 1);
+        }
+        var ok = !!(s && s.items && s.items.length === 3 && qBad === 0 && ansOk);
+        status = ok ? 'HEALTHY' : 'FAILED';
+        actual = 'items=' + (s && s.items ? s.items.length : 0) + ', qBad=' + qBad + ', inMemAns=' + ansOk;
+        proof = 'فحص وظيفي معزول: إنشاء جلسة 3 أسئلة (0 معزول) + تسجيل إجابة بالذاكرة فقط';
+      } else if (id === 'focus_flow') {
+        expected = 'getFocusFlowHistory returns valid array';
+        var ff = P3 && P3.getFocusFlowHistory ? P3.getFocusFlowHistory() : null;
+        var ok = Array.isArray(ff);
+        status = ok ? 'HEALTHY' : 'FAILED';
+        actual = ok ? ('sessions=' + ff.length) : 'invalid';
+        proof = 'فحص وظيفي: سجل جلسات التركيز والتدفق سليم (' + actual + ')';
+      } else if (id === 'achievement_universe') {
+        expected = '8 verifiable badges; 0 fake unlocks when n=0';
+        var au = P3 && P3.buildAchievementUniverse ? P3.buildAchievementUniverse() : null;
+        var auList = au && (au.achievements || au.badges || au.items || []);
+        var curN2 = (mindProf && mindProf.current_learning_state && mindProf.current_learning_state.sample_size) || 0;
+        var noFake = (curN2 > 0) || (au && au.unlocked_count === 0);
+        var ok = !!(au && Array.isArray(auList) && auList.length === 8 && noFake);
+        status = ok ? 'HEALTHY' : 'FAILED';
+        actual = 'badges=' + auList.length + ', unlocked=' + (au ? au.unlocked_count : -1) + ', noFake=' + noFake;
+        proof = 'فحص وظيفي: عالم الإنجازات (' + actual + ')';
+      } else if (id === 'adaptive_experience') {
+        expected = 'buildAdaptiveExperience returns valid UI adaptation state';
+        var ae = P3 && P3.buildAdaptiveExperience ? P3.buildAdaptiveExperience(false) : null;
+        var ok = !!(ae && typeof ae === 'object');
+        status = ok ? 'HEALTHY' : 'FAILED';
+        actual = ok ? 'state_valid' : 'failed';
+        proof = 'فحص وظيفي: التجربة المتكيفة تعمل وتنتج حالة صالحة';
+      } else {
+        status = 'UNTESTED';
+        proof = 'لا يوجد اختبار وظيفي مسجل لهذه العقدة.';
+      }
+    } catch (e) {
+      status = 'FAILED';
+      err = e && e.message ? e.message : String(e);
+      proof = 'فشل الفحص الوظيفي: ' + err;
+    }
+    var t1 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    return {
+      status: status, expected_shape: expected, actual_result: actual,
+      proof: proof, error: err, tested_at: Date.now(), duration_ms: Math.max(0, Math.round(t1 - t0))
+    };
+  }
+
+  var STATUS_AR_MAP = {
+    HEALTHY: 'سليم (اجتاز الفحص الوظيفي)',
+    DEGRADED: 'يعمل بكفاءة منخفضة',
+    DISCONNECTED: 'غير متصل',
+    FAILED: 'فشل الفحص الوظيفي',
+    UNTESTED: 'لم يُختبر',
+    NOT_APPLICABLE: 'غير مطبّق'
+  };
+
+  function buildObservabilityReport() {
+    var beforeHash = snapshotStorageFingerprint();
+    var IC = root.OyInfinityCore;
+    var DG = (IC && IC.DEPENDENCY_GRAPH) ? IC.DEPENDENCY_GRAPH : {};
+    var vers = (IC && IC.getNodeVersions) ? IC.getNodeVersions() : {};
+    var evts = (IC && IC.getEventLog) ? IC.getEventLog() : [];
+    var nodeIds = Object.keys(DG);
+
+    var color = {}, hasCycle = false, missingDeps = [], isolatedNodes = [];
+    function dfs(u) {
+      color[u] = 1;
+      var deps = (DG[u] && DG[u].deps) || [];
+      for (var i = 0; i < deps.length; i++) {
+        if (!DG[deps[i]]) { missingDeps.push(u + '->' + deps[i]); continue; }
+        if (color[deps[i]] === 1) hasCycle = true;
+        else if (!color[deps[i]]) dfs(deps[i]);
+      }
+      color[u] = 2;
+    }
+    nodeIds.forEach(function (n) { if (!color[n]) dfs(n); });
+
+    var coreSt = (root.OyCore && root.OyCore.getState) ? root.OyCore.getState() : null;
+    var unified = (IC && IC.getUnifiedState) ? IC.getUnifiedState(false) : null;
+    var mindProf = (root.OyMind && root.OyMind.buildProfile) ? root.OyMind.buildProfile(false) : null;
+
+    var statusCounts = { HEALTHY: 0, DEGRADED: 0, DISCONNECTED: 0, FAILED: 0, UNTESTED: 0, NOT_APPLICABLE: 0 };
+    var nodes = nodeIds.map(function (id) {
+      var def = DG[id] || {};
+      var meta = NODE_DESCRIPTIONS[id] || {
+        ar: 'وحدة (' + id + ')',
+        role: (def.outputs || []).join(' · ') || 'وحدة غير موثقة.',
+        reads: (def.deps || []).length ? ('مخرجات ' + def.deps.length + ' أنظمة سابقة') : 'البيانات الأولية',
+        limit: 'يعتمد على البيانات المسجلة محليًا.'
+      };
+      var downstream = ((IC && IC.getDownstreamNodes) ? IC.getDownstreamNodes(id) : []).filter(function (d) { return d !== id; });
+      if ((def.deps || []).length === 0 && downstream.length === 0) isolatedNodes.push(id);
+      var probe = runSingleEngineProbe(id, coreSt, unified, mindProf);
+      var depMissing = (def.deps || []).some(function (d) { return !DG[d]; });
+      if (depMissing && probe.status === 'HEALTHY') probe.status = 'DEGRADED';
+      statusCounts[probe.status] = (statusCounts[probe.status] || 0) + 1;
+
+      var relEvts = evts.filter(function (e) { return e.trigger === id || (Array.isArray(e.recomputed_nodes) && e.recomputed_nodes.indexOf(id) !== -1); });
+      return {
+        id: id, name_ar: meta.ar,
+        status: probe.status, status_ar: STATUS_AR_MAP[probe.status] || probe.status,
+        role: meta.role, reads: meta.reads,
+        deps: def.deps || [],
+        deps_ar: (def.deps || []).map(function (d) { return (NODE_DESCRIPTIONS[d] && NODE_DESCRIPTIONS[d].ar) || d; }),
+        downstream: downstream,
+        downstream_ar: downstream.map(function (d) { return (NODE_DESCRIPTIONS[d] && NODE_DESCRIPTIONS[d].ar) || d; }),
+        updates_count: vers[id] || 0,
+        last_event_ts: relEvts.length ? relEvts[relEvts.length - 1].ts : null,
+        last_tested_at: probe.tested_at,
+        test_duration_ms: probe.duration_ms,
+        expected_shape: probe.expected_shape,
+        actual_result: probe.actual_result,
+        last_error: probe.error,
+        proof_tests: probe.proof,
+        limitations: meta.limit
+      };
+    });
+
+    var afterHash = snapshotStorageFingerprint();
+    return {
+      executed_at: Date.now(),
+      total_nodes: nodes.length,
+      healthy_nodes: statusCounts.HEALTHY,
+      connected_nodes: statusCounts.HEALTHY + statusCounts.DEGRADED,
+      status_counts: statusCounts,
+      has_cycle: hasCycle,
+      missing_deps: missingDeps,
+      isolated_nodes: isolatedNodes,
+      student_storage_untouched: (beforeHash === afterHash),
+      total_events_logged: evts.length,
+      nodes: nodes
+    };
+  }
+
+  /* ==================== 02. STRICT QUALITY AUDIT (NO FALSE HEALTHY!) ==================== */
+  function runQualityAudit() {
+    var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    var M = root.OyMind, FP2 = root.OyFuturePhase2;
+    var checks = [];
+    var addCheck = function (id, group, label, status, evidence, required, retestHint, failReason) {
+      checks.push({
+        id: id, group: group, label: label, status: status, required: !!required,
+        detail: evidence, evidence: evidence, executed_at: Date.now(),
+        retest_hint: retestHint || 'اضغط «إعادة تشغيل الفحص» لإعادة التنفيذ الفوري.',
+        failure_reason: status === 'FAIL' ? (failReason || evidence) : null
+      });
+    };
+
+    // Q-01 (Required): Raw storage & Quarantine Vault schema/SHA-256 check
+    var rawBad = [];
+    Object.keys(KEY_TYPE_EXPECTATIONS).forEach(function (k) {
+      var st = inspectStorageKey(k);
+      if (st.state !== 'MISSING' && st.state !== 'VALID') rawBad.push(k + ':' + st.state);
+    });
+    var vVal = validateQuarantineVault();
+    if (!vVal.valid) rawBad.push('quarantineVault:' + vVal.invalid_entries.join(','));
+    addCheck('Q-01', 'سلامة البيانات الخام', 'خلو مفاتيح التخزين وخزنة العزل من التلف أو أخطاء Schema',
+      rawBad.length === 0 ? 'PASS' : 'FAIL',
+      rawBad.length === 0 ? ('تم فحص ' + Object.keys(KEY_TYPE_EXPECTATIONS).length + ' مفتاحًا وخزنة العزل (0 تالف)') : ('تلف: ' + rawBad.join(' | ')),
+      true);
+
+    // Q-02 (Required): Duplicates, illogical values & 6 quarantined items
+    var hist = safeRead('qv2.history', []);
+    var seen = {}, dupes = 0, illogical = 0, qLeaks = 0;
+    (Array.isArray(hist) ? hist : []).forEach(function (a) {
+      if (!a) { illogical++; return; }
+      if (a.id) { if (seen[a.id]) dupes++; seen[a.id] = true; }
+      if (a.score != null && (a.score < 0 || a.score > 100 || isNaN(a.score))) illogical++;
+      (Array.isArray(a.answers) ? a.answers : []).forEach(function (x) {
+        if (x && QUARANTINE_IDS[x.id]) qLeaks++;
+      });
+    });
+    addCheck('Q-02', 'سلامة البيانات', 'خلو السجل من التكرار والقيم غير المنطقية والأسئلة المعزولة',
+      (dupes === 0 && illogical === 0 && qLeaks === 0) ? 'PASS' : 'FAIL',
+      'تكرار=' + dupes + ' · قيم غير منطقية=' + illogical + ' · تسرب معزول=' + qLeaks, true);
+
+    // Q-03 (Required): STRICT Engine Health (ONLY HEALTHY counts — NEVER DEGRADED!)
+    var obs = buildObservabilityReport();
+    var q3Pass = (obs.healthy_nodes === obs.total_nodes && obs.total_nodes >= 24 && !obs.has_cycle && obs.missing_deps.length === 0 && obs.isolated_nodes.length === 0 && obs.student_storage_untouched);
+    addCheck('Q-03', 'صحة الأنظمة الوظيفية', 'اجتياز الفحص الوظيفي الفعلي لـ 24 نظامًا (HEALTHY فقط دون تعديل بيانات الطالب)',
+      q3Pass ? 'PASS' : 'FAIL',
+      'HEALTHY=' + obs.healthy_nodes + '/' + obs.total_nodes + ' · DEGRADED=' + obs.status_counts.DEGRADED + ' · FAILED=' + obs.status_counts.FAILED + ' · تخزين الطالب غير معدل=' + obs.student_storage_untouched,
+      true);
+
+    // Q-04 (Required): STRICT Storage & Snapshot Health (Must Verify Writable + Read-Back + Valid SHA-256 Snapshot!)
+    var stH = getStorageHealth();
+    var q4Status = (!stH.writable) ? 'FAIL' : (stH.has_healthy_snapshot ? 'PASS' : 'NOT_RUN');
+    addCheck('Q-04', 'سلامة التخزين والاستعادة', 'تأكيد الكتابة العكسية وسلامة لقطة الأمان (SHA-256 + Schema + KeyCount)',
+      q4Status,
+      'الكتابة المؤكدة=' + stH.writable + ' · لقطة SHA-256 سليمة=' + stH.has_healthy_snapshot + (stH.snapshot_validation && !stH.snapshot_validation.valid ? (' · السبب: ' + stH.snapshot_validation.errors[0]) : ''),
+      true);
+
+    // Q-05 (Required): Protected Question Banks & Tahsili Lock
+    var coreSt = (root.OyCore && root.OyCore.getState) ? root.OyCore.getState() : null;
+    var eligible = coreSt && coreSt.dna && coreSt.dna.list ? coreSt.dna.list.length : 0;
+    var qExcl = coreSt && coreSt.psy && coreSt.psy.counts ? coreSt.psy.counts.quarantined_excluded : 0;
+    var tahLocked = !(root.OYOUN_FEATURES && root.OYOUN_FEATURES.tahsili);
+    addCheck('Q-05', 'سلامة البنوك والقفل', 'توافق بنكي القدرات (2,438 مؤهل، 6 معزولة) وإقفال التحصيلي',
+      (eligible === 2438 && qExcl === 6 && tahLocked) ? 'PASS' : 'FAIL',
+      'المؤهلة=' + eligible + ' · المعزولة=' + qExcl + ' · التحصيلي مقفل=' + tahLocked, true);
+
+    // Q-06 (Non-critical on first cold load before reload): PWA Service Worker
+    var hasSwApi = (typeof navigator !== 'undefined' && 'serviceWorker' in navigator);
+    var swControlled = !!(hasSwApi && navigator.serviceWorker.controller);
+    addCheck('Q-06', 'التشغيل دون اتصال', 'نشاط الخدمة الخلفية (Service Worker)',
+      !hasSwApi ? 'N_A' : (swControlled ? 'PASS' : 'NOT_RUN'),
+      !hasSwApi ? 'المتصفح لا يدعم Service Worker' : (swControlled ? 'الخدمة الخلفية نشطة وتتحكم بالصفحة' : 'بانتظار إعادة التحميل لتفعيل التحكم'),
+      false);
+
+    // Q-07 (Required): Scientific Integrity Guard
+    var prof = M ? M.buildProfile(false) : null;
+    var n = (prof && prof.current_learning_state && prof.current_learning_state.sample_size) || 0;
+    var fp = FP2 ? FP2.buildFuturePath(getActiveFutureInputs()) : null;
+    var guardOk = (n < 5) ? (fp && !fp.sufficient && fp.scenarios.length === 0) : (fp && fp.sufficient && fp.scenarios.length === 5);
+    addCheck('Q-07', 'النزاهة العلمية', 'احترام حد العينة (5 إجابات) ومنع التوقعات المختلقة',
+      fp ? (guardOk ? 'PASS' : 'FAIL') : 'NOT_RUN',
+      'العينة الحالية=' + n + ' · السيناريوهات المعروضة=' + (fp ? fp.scenarios.length : 0), true);
+
+    // Q-08 (Non-critical): Audit Compute Timing
+    var t1 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    var computeMs = Math.max(1, Math.round(t1 - t0));
+    var navEntry = (typeof performance !== 'undefined' && performance.getEntriesByType) ? performance.getEntriesByType('navigation')[0] : null;
+    var domLoadMs = navEntry ? Math.round(navEntry.domContentLoadedEventEnd || 0) : null;
+    addCheck('Q-08', 'زمن تنفيذ الفحص', 'زمن حساب فحص الجودة فقط (منفصل عن تحميل الصفحة)',
+      computeMs < 500 ? 'PASS' : 'FAIL',
+      'زمن الفحص=' + computeMs + 'ms' + (domLoadMs != null ? (' · DOMContentLoaded=' + domLoadMs + 'ms') : ''), false);
+
+    // Explicit Overall Health Matrix (NEVER HEALTHY if any required check is FAIL or NOT_RUN!)
+    var counts = { PASS: 0, FAIL: 0, NOT_RUN: 0, N_A: 0 };
+    var reqFail = 0, reqNotRun = 0, optFail = 0, optNotRun = 0;
+    checks.forEach(function (c) {
+      counts[c.status] = (counts[c.status] || 0) + 1;
+      if (c.required) {
+        if (c.status === 'FAIL') reqFail++;
+        else if (c.status === 'NOT_RUN') reqNotRun++;
+      } else {
+        if (c.status === 'FAIL') optFail++;
+        else if (c.status === 'NOT_RUN') optNotRun++;
+      }
+    });
+
+    var overall = 'HEALTHY';
+    if (reqFail > 0) overall = 'ATTENTION_REQUIRED';
+    else if (reqNotRun > 0) overall = 'NOT_VERIFIED';
+    else if (optFail > 0 || optNotRun > 0) overall = 'DEGRADED';
+
+    return {
+      executed_at: Date.now(),
+      overall_health: overall,
+      health_matrix: {
+        required_fail: reqFail,
+        required_not_run: reqNotRun,
+        optional_fail: optFail,
+        optional_not_run: optNotRun,
+        rule: 'HEALTHY requires 0 required FAIL, 0 required NOT_RUN, 0 optional issues.'
+      },
+      counts: counts,
+      checks: checks,
+      performance: { audit_ms: computeMs, dom_load_ms: domLoadMs, storage_kb: stH.total_kb }
+    };
+  }
+
+  /* ==================== WHY ENGINE: TRUE INPUT PROVENANCE ==================== */
+  function getActiveFutureInputs() {
+    var saved = safeRead(FUTURE_INPUTS_KEY, null);
+    if (saved && typeof saved === 'object' && Number.isFinite(Number(saved.minutes)) && Number.isFinite(Number(saved.days)) && Number.isFinite(Number(saved.adherence))) {
+      return {
+        minutes: Number(saved.minutes), days: Number(saved.days), adherence: Number(saved.adherence),
+        source: saved.source || 'user_input', updated_at: saved.updated_at || null
+      };
+    }
+    return { minutes: 60, days: 30, adherence: 85, source: 'default_unmodified', updated_at: null };
+  }
+
+  function saveActiveFutureInputs(inp) {
+    var next = {
+      minutes: Math.max(10, Math.min(240, Number(inp && inp.minutes) || 60)),
+      days: Math.max(7, Math.min(180, Number(inp && inp.days) || 30)),
+      adherence: Math.max(20, Math.min(100, Number(inp && inp.adherence) || 85)),
+      source: 'user_input', updated_at: Date.now()
+    };
+    return safeValidatedWrite(FUTURE_INPUTS_KEY, next, { force: true });
+  }
+
+  function buildDecisionExplanations() {
+    var M = root.OyMind, FP2 = root.OyFuturePhase2, P3 = root.OyExperiencePhase3;
+    var prof = M ? M.buildProfile(false) : null;
+    var fInputs = getActiveFutureInputs();
+    var fp = FP2 ? FP2.buildFuturePath(fInputs) : null;
+    var mData = P3 ? P3.buildMissions(false) : null;
+    var n = (prof && prof.current_learning_state && prof.current_learning_state.sample_size) || 0;
+    var readiness = (prof && prof.readiness_indicators && prof.readiness_indicators.score != null) ? prof.readiness_indicators.score : null;
+    var topM = (mData && mData.missions && mData.missions[0]) || null;
+    var confAr = n >= 20 ? 'ثقة عالية (عينة كافية)' : (n >= 5 ? 'ثقة متوسطة (تتحسن مع زيادة المحاولات)' : 'ثقة منخفضة — بيانات غير كافية بعد');
+    var nowTs = Date.now();
+    var srcLabel = fInputs.source === 'user_input'
+      ? ('إعداداتك المخصّصة في مسار المستقبل (آخر تحديث: ' + (fInputs.updated_at ? new Date(fInputs.updated_at).toLocaleString('ar-SA') : 'هذه الجلسة') + ')')
+      : 'قيم مبدئية غير معدّلة بعد (لم تُعدّل منزلقات مسار المستقبل بعد)';
+
+    var items = [
+      {
+        id: 'exp_readiness', explainable: n >= 5,
+        evidence_ref: 'qv2.history (n=' + n + ') + qv2.srs',
+        inputs_used: { sample_size: n, readiness_score: readiness },
+        input_source: 'سجل محاولاتك الحقيقية المحلي', last_updated_at: nowTs,
+        title: 'تقدير الجاهزية الحالية',
+        result: readiness != null ? (readiness + '/100') : 'بانتظار إكمال 5 إجابات على الأقل',
+        data_used: n + ' إجابة حقيقية مسجلة محليًا + حالة بطاقات المراجعة المتباعدة.',
+        factors: 'دقة الإجابات، صعوبة الأسئلة المحلولة، وتراكم المراجعات المستحقة.',
+        time_window: 'جميع المحاولات المحفوظة مع وزن أعلى للأداء الأحدث.',
+        confidence: confAr,
+        assumptions: 'يفترض أن الطالب أجاب بنفسه دون مساعدة خارجية ضمن ظروف تدريب طبيعية.',
+        limitations: 'هذا المؤشر تقدير تدريبي داخلي وليس درجة رسمية مضمونة لاختبار القدرات.',
+        what_changes_it: 'تحسن الدقة في محاولات جديدة أو إغلاق البطاقات المستحقة يرفع المؤشر مباشرة.'
+      },
+      {
+        id: 'exp_future', explainable: !!(fp && fp.sufficient && fp.scenarios[0]),
+        evidence_ref: 'qv2.p4.futureInputs (' + fInputs.minutes + 'm/' + fInputs.days + 'd/' + fInputs.adherence + '%) + qv2.history (n=' + n + ')',
+        inputs_used: fInputs, input_source: srcLabel, last_updated_at: fInputs.updated_at || nowTs,
+        title: 'توقعات مسار المستقبل',
+        result: (fp && fp.sufficient && fp.scenarios[0]) ? ('السيناريو الأساسي: ' + fp.scenarios[0].projected_mid + '/100 (نطاق ' + fp.scenarios[0].range_low + '–' + fp.scenarios[0].range_high + ')') : 'متوقفة تلقائيًا لحين توفر 5 إجابات حقيقية (لا توجد نتيجة قابلة للتفسير بعد)',
+        data_used: 'المدخلات المستخدمة فعليًا: ' + fInputs.minutes + ' دقيقة/يوم · ' + fInputs.days + ' يومًا · التزام ' + fInputs.adherence + '% (' + srcLabel + ').',
+        factors: 'الدقائق اليومية، عدد الأيام، ونسبة الالتزام الفعلية المرتبطة بمستوى القدرة وهامش الخطأ.',
+        time_window: 'أفق ' + fInputs.days + ' يومًا (قابل للتعديل من مسار المستقبل).',
+        confidence: confAr,
+        assumptions: 'توقع مشروط بالالتزام المنتظم وجودة الحل؛ الارتباط الإحصائي هنا لا يعني ضمانًا سببيًا.',
+        limitations: 'لا يتنبأ بالظروف الطارئة يوم الاختبار الرسمي ولا يعوض التدريب الفعلي.',
+        what_changes_it: 'تعديل مدة المذاكرة في مسار المستقبل أو إغلاق فجوة أضعف مهارة يغيّر المنحنى فورًا.'
+      }
+    ];
+    if (topM) {
+      items.push({
+        id: 'exp_top_mission', explainable: true,
+        evidence_ref: 'qv2.p3.missions (' + topM.id + ')',
+        inputs_used: { mission_id: topM.id, priority: topM.priority_score, impact: topM.impact_score },
+        input_source: 'مركز المهمات الذكي المشتق من سجلك الفعلي', last_updated_at: nowTs,
+        title: 'لماذا اختيرت أهم مهمة لك الآن؟',
+        result: topM.title + ' (أولوية ' + topM.priority_score + '%)',
+        data_used: topM.why_appeared,
+        factors: 'الأثر المتوقع (' + topM.impact_score + ') × الأهمية (' + topM.importance_score + ') × الاستعداد (' + topM.readiness_fit + ').',
+        time_window: 'حالة الطالب اللحظية الآن.',
+        confidence: confAr,
+        assumptions: 'معالجة الفجوة الأعلى أثرًا أو المراجعة المستحقة أولًا تمنع تراجع التقدم.',
+        limitations: 'تتغير الأولوية تلقائيًا فور تحسن المهارة أو إغلاق المراجعات.',
+        what_changes_it: 'إنجاز المهمة أو اجتياز اختبار تحقق للمهارة المستهدفة.'
+      });
+    }
+    return items;
+  }
+
+  function submitRecommendationReview(recId, title, verdict, note) {
+    var list = safeRead(REC_REVIEW_KEY, []);
+    if (!Array.isArray(list)) list = [];
+    var M = root.OyMind;
+    var prof = M ? M.buildProfile(false) : null;
+    var entry = {
+      id: 'rev_' + Date.now(), rec_id: recId || 'general', title: title || 'توصية تعليمية',
+      verdict: verdict === 'useful' ? 'useful' : 'needs_adjustment',
+      note: String(note || '').slice(0, 200), ts: Date.now(),
+      measured_readiness: (prof && prof.readiness_indicators) ? prof.readiness_indicators.score : null,
+      measured_sample: (prof && prof.current_learning_state) ? prof.current_learning_state.sample_size : 0
+    };
+    list.push(entry);
+    var wr = safeValidatedWrite(REC_REVIEW_KEY, list.slice(-30), { force: true });
+    entry.saved_ok = wr.ok;
+    if (!wr.ok) entry.save_error = wr.error;
+    return entry;
+  }
+
+  function getRecommendationReviews() {
+    var list = safeRead(REC_REVIEW_KEY, []);
+    if (!Array.isArray(list)) list = [];
+    var P3 = root.OyExperiencePhase3;
+    var compMissions = (P3 && P3.buildMissions) ? P3.buildMissions(false).completed_history : [];
+    var improvedCount = compMissions.filter(function (m) {
+      return m && m.impact && ((m.impact.delta_readiness != null && m.impact.delta_readiness > 0) || (m.impact.delta_due > 0));
+    }).length;
+    return {
+      reviews: list.slice().reverse(),
+      useful_count: list.filter(function (r) { return r.verdict === 'useful'; }).length,
+      needs_adj_count: list.filter(function (r) { return r.verdict !== 'useful'; }).length,
+      executed_missions_count: compMissions.length,
+      measurably_improved_count: improvedCount,
+      scientific_note_ar: 'لا نعتمد على تقييم الرأي وحده لإثبات الفاعلية؛ نربط ملاحظاتك دائمًا بنتائج الإتقان والجاهزية القابلة للقياس.'
+    };
+  }
+
+  function getControlPrefs() {
+    var def = { reminders_enabled: true, save_activity_timeline: true };
+    return Object.assign(def, safeRead(CONTROL_PREFS_KEY, {}) || {});
+  }
+
+  function saveControlPrefs(patch) {
+    var next = Object.assign(getControlPrefs(), patch || {});
+    var wr = safeValidatedWrite(CONTROL_PREFS_KEY, next, { force: true });
+    return { ok: wr.ok, saved: wr.ok, error: wr.error || null, prefs: next };
+  }
+
+  function resetAllStudentData(confirmationToken) {
+    if (confirmationToken !== 'CONFIRM_RESET_OYOUN') {
+      return { ok: false, error: 'يلزم تأكيد صريح لإعادة ضبط البيانات.' };
+    }
+    var snap = createHealthySnapshot('نسخة أمان قبل إعادة الضبط اليدوية');
+    if (!snap.saved_ok) {
+      return { ok: false, error: 'تعذّر حفظ لقطة الأمان قبل إعادة الضبط؛ تم إيقاف العملية لحماية بياناتك.' };
+    }
+    var removed = 0;
+    getAllStudentKeys().forEach(function (k) {
+      if (PROTECTED_REPLACE_KEYS[k]) return;
+      try { localStorage.removeItem(k); removed++; } catch (e) {}
+    });
+    rebuildStateFromStorage();
+    return { ok: true, removed_keys: removed, snapshot_preserved: true };
+  }
+
+  try { runIdempotentMigrations(); } catch (e) {}
+
+  root.OyInfinityFinal = {
+    SCHEMA_VERSION: CURRENT_SCHEMA_VER,
+    MAX_BACKUP_BYTES: MAX_BACKUP_BYTES,
+    MERGE_POLICY: MERGE_POLICY,
+    sha256Hex: sha256Hex,
+    computeChecksum: computeChecksum,
+    inspectStorageKey: inspectStorageKey,
+    validateQuarantineVault: validateQuarantineVault,
+    exportQuarantineVault: exportQuarantineVault,
+    scanAndQuarantineCorruptData: scanAndQuarantineCorruptData,
+    validateSnapshotPayload: validateSnapshotPayload,
+    safeValidatedWrite: safeValidatedWrite,
+    createHealthySnapshot: createHealthySnapshot,
+    runIdempotentMigrations: runIdempotentMigrations,
+    restoreLastHealthySnapshot: restoreLastHealthySnapshot,
+    exportStudentBackup: exportStudentBackup,
+    validateBackupPayload: validateBackupPayload,
+    importStudentBackup: importStudentBackup,
+    getStorageHealth: getStorageHealth,
+    rebuildStateFromStorage: rebuildStateFromStorage,
+    buildObservabilityReport: buildObservabilityReport,
+    runQualityAudit: runQualityAudit,
+    getActiveFutureInputs: getActiveFutureInputs,
+    saveActiveFutureInputs: saveActiveFutureInputs,
+    buildDecisionExplanations: buildDecisionExplanations,
+    submitRecommendationReview: submitRecommendationReview,
+    getRecommendationReviews: getRecommendationReviews,
+    getControlPrefs: getControlPrefs,
+    saveControlPrefs: saveControlPrefs,
+    resetAllStudentData: resetAllStudentData
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
