@@ -3683,9 +3683,31 @@
     if (!app || !Core || !Psy) return;
     var state = Core.getState();
     if (!state) {
-      app.innerHTML = '<div class="oy6-page"><div class="oy98-card">جاري تهيئة منظومة OYOUN الذكية...</div></div>';
+      window.__oyIntelRetries = (window.__oyIntelRetries || 0) + 1;
+      if (window.__oyIntelRetries <= 15) {
+        app.innerHTML = '<div class="oy6-page"><div class="oy98-card">جاري تهيئة منظومة OYOUN الذكية... (' + window.__oyIntelRetries + '/15)</div></div>';
+        setTimeout(renderIntelligenceCenter, 350);
+        return;
+      }
+      var hasQ = Array.isArray(window.OYOUN_QUANT_BANK) && window.OYOUN_QUANT_BANK.length > 0;
+      var hasV = Array.isArray(window.OYOUN_VERBAL_BANK) && window.OYOUN_VERBAL_BANK.length > 0;
+      app.innerHTML =
+        '<div class="oy6-page"><div class="oy98-card" style="text-align:center;padding:24px">' +
+          '<h3 style="margin:0 0 8px">⚠️ تعذّر إكمال تحميل بنوك الأسئلة</h3>' +
+          '<p style="opacity:0.85;font-size:0.88rem;line-height:1.7">حالة التحميل: الكمي (' + (hasQ ? 'جاهز' : 'لم يكتمل') + ') · اللفظي (' + (hasV ? 'جاهز' : 'لم يكتمل') + '). يحدث هذا أحيانًا بسبب كاش قديم في المتصفح أو انقطاع الشبكة أثناء تنزيل البنوك.</p>' +
+          '<button type="button" class="oy8-btn oy8-btn-gold oy8-btn-sm" id="oy10-hard-reload">تحديث الكاش وإعادة التحميل ↻</button>' +
+        '</div></div>';
+      var rb = document.getElementById('oy10-hard-reload');
+      if (rb) rb.onclick = function () {
+        Promise.resolve()
+          .then(function () { return navigator.serviceWorker ? navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }) : null; })
+          .then(function () { return window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }) : null; })
+          .catch(function () {})
+          .then(function () { location.reload(); });
+      };
       return;
     }
+    window.__oyIntelRetries = 0;
 
     var attempts = getAttempts();
     var srsMap = getSrs();
